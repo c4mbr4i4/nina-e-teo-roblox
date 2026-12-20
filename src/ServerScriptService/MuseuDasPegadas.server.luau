@@ -248,4 +248,4 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-print("[Museu das Pegadas] Protótipo pronto: encontre as " .. TOTAL .. " pegadas!")
+print("[Museu das Pegadas] v4 pronto: " .. #girando .. " estacoes criadas, encontre as " .. TOTAL .. " pegadas!")
