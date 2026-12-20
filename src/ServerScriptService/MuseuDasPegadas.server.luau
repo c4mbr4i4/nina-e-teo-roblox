@@ -192,6 +192,7 @@ local function criarHud(jogador)
 end
 
 local progresso = {} -- [jogador] = { encontradas = {[indice]=true}, total = n, rotulo = TextLabel }
+local iniciarBoss -- definido mais abaixo, chamado ao completar as 6 pegadas
 
 local function garantirProgresso(jogador)
 	if progresso[jogador] then
@@ -373,15 +374,12 @@ for indice, estacao in ipairs(ESTACOES) do
 			dados.feedback = (dados.feedback or 0) + 1
 
 			if dados.total >= TOTAL then
-				dados.rotulo.Text = "Você completou o Museu das Pegadas!"
+				dados.rotulo.Text = "Você completou o Museu das Pegadas! 🐉 Algo acordou..."
 				comemorar(personagem)
-				-- Recomeca a brincadeira depois de alguns segundos
-				task.delay(6, function()
-					if progresso[jogador] then
-						dados.encontradas = {}
-						dados.total = 0
-						dados.stats.Value = 0
-						dados.rotulo.Text = "Pegadas encontradas: 0/" .. TOTAL
+				-- Fase do boss dragao; o reset completo vem apos a vitoria
+				task.delay(2.5, function()
+					if progresso[jogador] and iniciarBoss then
+						iniciarBoss(jogador)
 					end
 				end)
 			else
@@ -390,6 +388,381 @@ for indice, estacao in ipairs(ESTACOES) do
 		end)
 	end
 end
+
+-- Fase do boss: o Dragao do Museu --------------------------------------
+-- Dragao oriental generico (inspirado, sem copiar personagem protegido).
+-- Apos as 6 pegadas ele acorda e sobrevoa o quintal; a crianca desvia
+-- dos circulos de fogo e pisa nas pegadas brilhantes para acalma-lo.
+
+local Debris = game:GetService("Debris")
+local vitoriaBoss -- definido abaixo
+
+local boss = {
+	ativo = false,
+	amigo = false,
+	coracoes = 3,
+	angulo = 0,
+	velocidade = 0.35,
+	altura = 23,
+	pasta = nil,
+	segmentos = {}, -- { parte, s } corpo ondulante
+	cabeca = {}, -- { parte, deslocamento (CFrame local) }
+	participantes = {}, -- [jogador] = true
+	pegadaBrilhante = nil,
+	geracao = 0, -- invalida loops antigos ao resetar
+}
+
+local PONTOS_PEGADA = {
+	Vector3.new(-24, 0, -18), Vector3.new(24, 0, -14), Vector3.new(0, 0, 18),
+	Vector3.new(-26, 0, 10), Vector3.new(26, 0, 12), Vector3.new(0, 0, -16),
+	Vector3.new(-14, 0, 24), Vector3.new(14, 0, 24),
+}
+
+local function rotuloBoss(jogador)
+	local dados = progresso[jogador]
+	if not dados then
+		return
+	end
+	local coragem = dados.coragem or 3
+	dados.rotulo.Text = "🐉 Acalme o dragão! "
+		.. string.rep("❤️", math.max(boss.coracoes, 0))
+		.. "  Coragem: " .. string.rep("💛", math.max(coragem, 0))
+end
+
+local function atualizarRotulosBoss()
+	for jogador in pairs(boss.participantes) do
+		rotuloBoss(jogador)
+	end
+end
+
+local function corDragao()
+	if boss.amigo then
+		return Color3.fromRGB(130, 220, 140)
+	elseif boss.coracoes == 3 then
+		return Color3.fromRGB(40, 140, 160) -- azul-esverdeado
+	elseif boss.coracoes == 2 then
+		return Color3.fromRGB(60, 170, 150)
+	else
+		return Color3.fromRGB(100, 200, 140)
+	end
+end
+
+local function pintarDragao()
+	local cor = corDragao()
+	for _, seg in ipairs(boss.segmentos) do
+		seg.parte.Color = cor
+	end
+	for _, item in ipairs(boss.cabeca) do
+		if item.pintavel then
+			item.parte.Color = cor
+		end
+	end
+end
+
+local function construirDragao()
+	local pasta = Instance.new("Folder")
+	pasta.Name = "DragaoBoss"
+	pasta.Parent = mundo
+	boss.pasta = pasta
+	boss.segmentos = {}
+	boss.cabeca = {}
+
+	-- Corpo longo segmentado (esferas que afinam ate a cauda)
+	for s = 0, 15 do
+		local escala = 5.2 - s * 0.24
+		local seg = parte("DragaoCorpo" .. s, Vector3.new(escala, escala, escala), Vector3.new(0, boss.altura, 0), corDragao(), pasta)
+		seg.Shape = Enum.PartType.Ball
+		seg.CanCollide = false
+		table.insert(boss.segmentos, { parte = seg, s = s })
+		-- Escama dorsal (pequena esfera mais clara no topo)
+		if s > 0 and s % 2 == 0 then
+			local escama = parte("DragaoEscama" .. s, Vector3.new(1.4, 1.4, 1.4), Vector3.new(0, boss.altura, 0), Color3.fromRGB(170, 230, 210), pasta)
+			escama.Shape = Enum.PartType.Ball
+			escama.CanCollide = false
+			table.insert(boss.segmentos, { parte = escama, s = s, topo = escala / 2 })
+		end
+	end
+
+	-- Cabeca: focinho, chifres, bigodes longos, olhos (deslocamentos locais;
+	-- a cabeca olha na direcao do voo, -Z local e a frente)
+	local function pecaCabeca(nome, tamanho, deslocamento, cor, pintavel, forma)
+		local p = parte(nome, tamanho, Vector3.new(0, boss.altura, 0), cor, pasta)
+		if forma then
+			p.Shape = forma
+		end
+		p.CanCollide = false
+		table.insert(boss.cabeca, { parte = p, deslocamento = deslocamento, pintavel = pintavel })
+		return p
+	end
+
+	pecaCabeca("DragaoFocinho", Vector3.new(3.6, 2.6, 4.2), CFrame.new(0, -0.4, -3.4), corDragao(), true)
+	pecaCabeca("DragaoNariz", Vector3.new(1.6, 1.2, 1.2), CFrame.new(0, 0.7, -5.2), Color3.fromRGB(255, 170, 170), false, Enum.PartType.Ball)
+	for _, lado in ipairs({ -1, 1 }) do
+		-- Olho branco + pupila
+		pecaCabeca("DragaoOlho", Vector3.new(1.5, 1.5, 1.5), CFrame.new(lado * 1.9, 1.3, -2.2), Color3.new(1, 1, 1), false, Enum.PartType.Ball)
+		pecaCabeca("DragaoPupila", Vector3.new(0.7, 0.7, 0.7), CFrame.new(lado * 2.2, 1.3, -2.9), Color3.fromRGB(30, 30, 40), false, Enum.PartType.Ball)
+		-- Chifre (cilindro inclinado para tras)
+		pecaCabeca("DragaoChifre", Vector3.new(4.6, 0.8, 0.8), CFrame.new(lado * 1.7, 3.1, 0.6) * CFrame.Angles(0, 0, math.rad(90)) * CFrame.Angles(math.rad(35), 0, 0), Color3.fromRGB(240, 225, 190), false, Enum.PartType.Cylinder)
+		-- Bigode longo (cilindro fino para o lado)
+		pecaCabeca("DragaoBigode", Vector3.new(7, 0.28, 0.28), CFrame.new(lado * 5.2, -0.6, -4.6) * CFrame.Angles(0, math.rad(lado * -18), 0), Color3.new(1, 1, 1), false, Enum.PartType.Cylinder)
+		-- Orelha/barbatana
+		pecaCabeca("DragaoOrelha", Vector3.new(0.4, 2.2, 1.8), CFrame.new(lado * 2.9, 1.6, 0.4), Color3.fromRGB(255, 190, 120), false)
+	end
+end
+
+local function posicaoSegmento(s, t)
+	local a = boss.angulo - s * 0.17
+	local raio = 25
+	local y = boss.altura + math.sin(t * 2.2 - s * 0.7) * 1.6
+	return Vector3.new(math.cos(a) * raio, y, -2 + math.sin(a) * raio * 0.72), a
+end
+
+-- Pegada brilhante: pisar nela acalma o dragao
+local function novaPegadaBrilhante()
+	if boss.pegadaBrilhante then
+		boss.pegadaBrilhante:Destroy()
+		boss.pegadaBrilhante = nil
+	end
+	if not boss.ativo or boss.amigo then
+		return
+	end
+	local ponto = PONTOS_PEGADA[math.random(1, #PONTOS_PEGADA)]
+	local pegada = parte("PegadaBrilhante", Vector3.new(0.5, 5.5, 5.5), ponto + Vector3.new(0, 0.35, 0), Color3.fromRGB(255, 215, 60))
+	pegada.Shape = Enum.PartType.Cylinder
+	pegada.CFrame = CFrame.new(ponto + Vector3.new(0, 0.35, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	pegada.CanCollide = false
+	pegada.Material = Enum.Material.Neon
+	boss.pegadaBrilhante = pegada
+
+	local billboard = Instance.new("BillboardGui")
+	billboard.Size = UDim2.new(0, 90, 0, 90)
+	billboard.StudsOffset = Vector3.new(0, 3.4, 0)
+	billboard.AlwaysOnTop = true
+	billboard.Parent = pegada
+	local estrela = Instance.new("TextLabel")
+	estrela.Size = UDim2.fromScale(1, 1)
+	estrela.BackgroundTransparency = 1
+	estrela.Font = Enum.Font.FredokaOne
+	estrela.TextScaled = true
+	estrela.Text = "⭐"
+	estrela.Parent = billboard
+
+	local usada = false
+	pegada.Touched:Connect(function(toque)
+		if usada or not boss.ativo or boss.amigo then
+			return
+		end
+		local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
+		if not jogador or not boss.participantes[jogador] then
+			return
+		end
+		usada = true
+		boss.coracoes -= 1
+		boss.velocidade = math.max(0.16, boss.velocidade - 0.09)
+		pintarDragao()
+		comemorar(toque.Parent)
+		if boss.coracoes <= 0 then
+			vitoriaBoss()
+		else
+			atualizarRotulosBoss()
+			novaPegadaBrilhante()
+		end
+	end)
+end
+
+local function encerrarBossEResetar()
+	boss.geracao += 1
+	boss.ativo = false
+	boss.amigo = false
+	if boss.pegadaBrilhante then
+		boss.pegadaBrilhante:Destroy()
+		boss.pegadaBrilhante = nil
+	end
+	if boss.pasta then
+		boss.pasta:Destroy()
+		boss.pasta = nil
+	end
+	for jogador in pairs(boss.participantes) do
+		local dados = progresso[jogador]
+		if dados then
+			dados.encontradas = {}
+			dados.total = 0
+			dados.coragem = 3
+			dados.stats.Value = 0
+			dados.rotulo.Text = "Pegadas encontradas: 0/" .. TOTAL
+		end
+	end
+	boss.participantes = {}
+end
+
+vitoriaBoss = function()
+	boss.amigo = true
+	pintarDragao()
+	if boss.pegadaBrilhante then
+		boss.pegadaBrilhante:Destroy()
+		boss.pegadaBrilhante = nil
+	end
+	for jogador in pairs(boss.participantes) do
+		local dados = progresso[jogador]
+		if dados then
+			dados.rotulo.Text = "🎉 O dragão virou amigo do Museu! Você venceu!"
+		end
+		if jogador.Character then
+			comemorar(jogador.Character)
+		end
+	end
+	task.delay(9, function()
+		if boss.amigo then
+			encerrarBossEResetar()
+		end
+	end)
+end
+
+local function reiniciarFaseBoss()
+	boss.coracoes = 3
+	boss.velocidade = 0.35
+	pintarDragao()
+	for jogador in pairs(boss.participantes) do
+		local dados = progresso[jogador]
+		if dados then
+			dados.coragem = 3
+			dados.rotulo.Text = "💛 A coragem voltou! Tente de novo!"
+		end
+	end
+	task.delay(1.8, function()
+		if boss.ativo and not boss.amigo then
+			atualizarRotulosBoss()
+		end
+	end)
+	novaPegadaBrilhante()
+end
+
+-- Circulo de fogo telegrafado: avisa, pisca e "explode" empurrando de leve
+local function circuloDeFogo(geracao)
+	local alvos = {}
+	for jogador in pairs(boss.participantes) do
+		local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
+		if raiz then
+			table.insert(alvos, raiz.Position)
+		end
+	end
+	if #alvos == 0 then
+		return
+	end
+	local centro = alvos[math.random(1, #alvos)]
+	centro = Vector3.new(
+		math.clamp(centro.X + math.random(-7, 7), -36, 36),
+		0,
+		math.clamp(centro.Z + math.random(-7, 7), -32, 28)
+	)
+
+	local aviso = parte("AvisoFogo", Vector3.new(0.3, 11, 11), centro + Vector3.new(0, 0.3, 0), Color3.fromRGB(255, 120, 40))
+	aviso.Shape = Enum.PartType.Cylinder
+	aviso.CFrame = CFrame.new(centro + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	aviso.CanCollide = false
+	aviso.Transparency = 0.45
+	aviso.Material = Enum.Material.Neon
+
+	for i = 1, 5 do
+		task.wait(0.3)
+		if geracao ~= boss.geracao or not boss.ativo or boss.amigo then
+			aviso:Destroy()
+			return
+		end
+		aviso.Transparency = (i % 2 == 0) and 0.45 or 0.15
+	end
+	aviso:Destroy()
+
+	-- Explosao de confete de fogo (sem dano de verdade)
+	for _ = 1, 26 do
+		local chama = parte(
+			"Chama",
+			Vector3.new(0.7, 0.7, 0.7),
+			centro + Vector3.new(math.random(-4, 4), math.random(1, 3), math.random(-4, 4)),
+			Color3.fromRGB(255, math.random(110, 190), 40)
+		)
+		chama.Shape = Enum.PartType.Ball
+		chama.CanCollide = false
+		chama.Anchored = false
+		chama.AssemblyLinearVelocity = Vector3.new(math.random(-6, 6), math.random(12, 20), math.random(-6, 6))
+		Debris:AddItem(chama, 1.6)
+	end
+
+	for jogador in pairs(boss.participantes) do
+		local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
+		local dados = progresso[jogador]
+		if raiz and dados then
+			local dx, dz = raiz.Position.X - centro.X, raiz.Position.Z - centro.Z
+			if math.sqrt(dx * dx + dz * dz) <= 6 then
+				-- Empurrao leve para longe do centro + perde 1 coracao de coragem
+				local direcao = Vector3.new(dx, 0, dz)
+				direcao = (direcao.Magnitude > 0.1) and direcao.Unit or Vector3.new(0, 0, 1)
+				raiz.AssemblyLinearVelocity = direcao * 34 + Vector3.new(0, 26, 0)
+				dados.coragem = (dados.coragem or 3) - 1
+				if dados.coragem <= 0 then
+					reiniciarFaseBoss()
+					return
+				end
+				rotuloBoss(jogador)
+			end
+		end
+	end
+end
+
+iniciarBoss = function(jogador)
+	local dados = garantirProgresso(jogador)
+	dados.coragem = 3
+	boss.participantes[jogador] = true
+	if boss.ativo then
+		rotuloBoss(jogador)
+		return
+	end
+	boss.ativo = true
+	boss.amigo = false
+	boss.coracoes = 3
+	boss.velocidade = 0.35
+	boss.altura = 23
+	boss.geracao += 1
+	local geracao = boss.geracao
+	construirDragao()
+	atualizarRotulosBoss()
+	novaPegadaBrilhante()
+
+	task.spawn(function()
+		while boss.ativo and not boss.amigo and geracao == boss.geracao do
+			task.wait(2.4)
+			if boss.ativo and not boss.amigo and geracao == boss.geracao then
+				circuloDeFogo(geracao)
+			end
+		end
+	end)
+end
+
+-- Movimento do dragao: voo circular ondulante; amigo desce devagar
+RunService.Heartbeat:Connect(function(dt)
+	if not boss.ativo or not boss.pasta then
+		return
+	end
+	local t = os.clock()
+	if boss.amigo then
+		boss.velocidade = math.max(0.08, boss.velocidade - dt * 0.05)
+		boss.altura = math.max(9, boss.altura - dt * 2.2)
+	end
+	boss.angulo += boss.velocidade * dt
+
+	local posCabeca, aCabeca = posicaoSegmento(0, t)
+	-- Direcao do voo (tangente do circulo)
+	local tangente = Vector3.new(-math.sin(aCabeca), 0, math.cos(aCabeca) * 0.72).Unit
+	local cframeCabeca = CFrame.lookAt(posCabeca, posCabeca + tangente)
+
+	for _, seg in ipairs(boss.segmentos) do
+		local pos = posicaoSegmento(seg.s, t)
+		seg.parte.Position = pos + Vector3.new(0, seg.topo or 0, 0)
+	end
+	for _, item in ipairs(boss.cabeca) do
+		item.parte.CFrame = cframeCabeca * item.deslocamento
+	end
+end)
 
 -- Animacao dos discos
 RunService.Heartbeat:Connect(function()
@@ -401,4 +774,4 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-print("[Museu das Pegadas] v7 pronto: " .. #girando .. " estacoes criadas, encontre as " .. TOTAL .. " pegadas!")
+print("[Museu das Pegadas] v8 pronto: " .. #girando .. " estacoes criadas + boss dragao apos as " .. TOTAL .. " pegadas!")
