@@ -19,6 +19,11 @@ local ESTACOES = {
 
 -- Cenario ---------------------------------------------------------------
 
+local antigo = workspace:FindFirstChild("MuseuDasPegadas")
+if antigo then
+	antigo:Destroy()
+end
+
 local mundo = Instance.new("Folder")
 mundo.Name = "MuseuDasPegadas"
 mundo.Parent = workspace
@@ -172,8 +177,14 @@ for indice, estacao in ipairs(ESTACOES) do
 	nome.Text = estacao.nome
 	nome.Parent = billboard
 
+	-- Zona invisivel de coleta: basta chegar perto do banquinho
+	local zona = parte("ZonaColeta" .. indice, Vector3.new(10, 7, 10), centro + Vector3.new(0, 3, 0), estacao.cor)
+	zona.Transparency = 1
+	zona.CanCollide = false
+	zona.CanQuery = false
+
 	local coletando = false
-	disco.Touched:Connect(function(toque)
+	zona.Touched:Connect(function(toque)
 		if coletando then
 			return
 		end
