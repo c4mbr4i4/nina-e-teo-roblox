@@ -38,7 +38,7 @@ local function parte(nome, tamanho, posicao, cor, pai)
 end
 
 -- Chao do quintal-museu
-parte("Chao", Vector3.new(90, 1, 90), Vector3.new(0, -0.5, 0), Color3.fromRGB(120, 200, 110))
+parte("Chao", Vector3.new(90, 1, 90), Vector3.new(0, -0.45, 0), Color3.fromRGB(120, 200, 110))
 
 -- Placa de entrada
 local placa = parte("Placa", Vector3.new(22, 6, 1), Vector3.new(0, 7, -34), Color3.fromRGB(150, 105, 65))
@@ -138,14 +138,20 @@ end
 local girando = {}
 
 for indice, estacao in ipairs(ESTACOES) do
-	local angulo = (indice - 1) / TOTAL * math.pi * 2
-	local centro = Vector3.new(math.cos(angulo) * 28, 0, math.sin(angulo) * 28)
+	-- Semicirculo em frente a entrada, bem visivel de quem nasce
+	local angulo = math.rad(-75 + (indice - 1) * 30)
+	local centro = Vector3.new(math.sin(angulo) * 20, 0, -6 + math.cos(angulo) * 14)
 
-	-- Banquinho do museu
-	parte("Banquinho" .. indice, Vector3.new(7, 2, 7), centro + Vector3.new(0, 1, 0), Color3.fromRGB(170, 125, 80))
+	-- Banquinho do museu: tampo + 4 pernas
+	parte("Banquinho" .. indice, Vector3.new(6, 0.6, 6), centro + Vector3.new(0, 2.2, 0), Color3.fromRGB(170, 125, 80))
+	for _, dx in ipairs({ -2.4, 2.4 }) do
+		for _, dz in ipairs({ -2.4, 2.4 }) do
+			parte("Perna" .. indice, Vector3.new(0.7, 2.2, 0.7), centro + Vector3.new(dx, 1.1, dz), Color3.fromRGB(120, 85, 50))
+		end
+	end
 
-	-- Placa de barro com a pegada (disco que gira e flutua)
-	local disco = parte("Pegada" .. indice, Vector3.new(4, 0.6, 4), centro + Vector3.new(0, 4, 0), estacao.cor)
+	-- Placa de barro com a pegada (disco achatado que gira e flutua)
+	local disco = parte("Pegada" .. indice, Vector3.new(0.6, 4.5, 4.5), centro + Vector3.new(0, 4.2, 0), estacao.cor)
 	disco.Shape = Enum.PartType.Cylinder
 	disco.CFrame = CFrame.new(disco.Position) * CFrame.Angles(0, 0, math.rad(90))
 	disco.CanCollide = false
