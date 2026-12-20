@@ -103,17 +103,31 @@ end
 
 local progresso = {} -- [jogador] = { encontradas = {[indice]=true}, total = n, rotulo = TextLabel }
 
-Players.PlayerAdded:Connect(function(jogador)
-	local stats = Instance.new("Folder")
-	stats.Name = "leaderstats"
-	local pegadas = Instance.new("IntValue")
-	pegadas.Name = "Pegadas"
-	pegadas.Value = 0
-	pegadas.Parent = stats
-	stats.Parent = jogador
-
+local function garantirProgresso(jogador)
+	if progresso[jogador] then
+		return progresso[jogador]
+	end
+	local stats = jogador:FindFirstChild("leaderstats")
+	if not stats then
+		stats = Instance.new("Folder")
+		stats.Name = "leaderstats"
+		stats.Parent = jogador
+	end
+	local pegadas = stats:FindFirstChild("Pegadas")
+	if not pegadas then
+		pegadas = Instance.new("IntValue")
+		pegadas.Name = "Pegadas"
+		pegadas.Value = 0
+		pegadas.Parent = stats
+	end
 	progresso[jogador] = { encontradas = {}, total = 0, rotulo = criarHud(jogador), stats = pegadas }
-end)
+	return progresso[jogador]
+end
+
+Players.PlayerAdded:Connect(garantirProgresso)
+for _, jogador in ipairs(Players:GetPlayers()) do
+	task.spawn(garantirProgresso, jogador)
+end
 
 Players.PlayerRemoving:Connect(function(jogador)
 	progresso[jogador] = nil
@@ -193,8 +207,8 @@ for indice, estacao in ipairs(ESTACOES) do
 		if not jogador then
 			return
 		end
-		local dados = progresso[jogador]
-		if not dados or dados.encontradas[indice] then
+		local dados = garantirProgresso(jogador)
+		if dados.encontradas[indice] then
 			return
 		end
 
