@@ -43,7 +43,7 @@ local function parte(nome, tamanho, posicao, cor, pai)
 end
 
 -- Chao do quintal-museu
-parte("Chao", Vector3.new(90, 1, 90), Vector3.new(0, -0.45, 0), Color3.fromRGB(120, 200, 110))
+parte("Chao", Vector3.new(100, 1, 100), Vector3.new(0, -0.45, 0), Color3.fromRGB(120, 200, 110))
 
 -- Placa de entrada
 local placa = parte("Placa", Vector3.new(22, 6, 1), Vector3.new(0, 7, -34), Color3.fromRGB(150, 105, 65))
@@ -95,11 +95,11 @@ local function trechoCerca(x1, z1, x2, z2)
 	end
 end
 
-trechoCerca(-38, -38, -7, -38) -- frente, esquerda da entrada
-trechoCerca(7, -38, 38, -38) -- frente, direita da entrada
-trechoCerca(-38, -38, -38, 30) -- lateral esquerda
-trechoCerca(38, -38, 38, 30) -- lateral direita
-trechoCerca(-38, 30, 38, 30) -- fundo
+trechoCerca(-42, -38, -7, -38) -- frente, esquerda da entrada
+trechoCerca(7, -38, 42, -38) -- frente, direita da entrada
+trechoCerca(-42, -38, -42, 34) -- lateral esquerda
+trechoCerca(42, -38, 42, 34) -- lateral direita
+trechoCerca(-42, 34, 42, 34) -- fundo
 
 -- Arvores nos cantos (tronco + copa)
 local function arvore(x, z, escala)
@@ -249,7 +249,7 @@ local girando = {}
 for indice, estacao in ipairs(ESTACOES) do
 	-- Semicirculo em frente a entrada, bem visivel de quem nasce
 	local angulo = math.rad(-75 + (indice - 1) * 30)
-	local centro = Vector3.new(math.sin(angulo) * 20, 0, -6 + math.cos(angulo) * 14)
+	local centro = Vector3.new(math.sin(angulo) * 32, 0, -8 + math.cos(angulo) * 21)
 
 	-- Banquinho do museu: tampo + 4 pernas
 	parte("Banquinho" .. indice, Vector3.new(6, 0.6, 6), centro + Vector3.new(0, 2.2, 0), Color3.fromRGB(170, 125, 80))
@@ -299,8 +299,11 @@ for indice, estacao in ipairs(ESTACOES) do
 		opcoes[i], opcoes[j] = opcoes[j], opcoes[i]
 	end
 
-	local direcao = (Vector3.new(0, 0, -24) - centro)
-	direcao = Vector3.new(direcao.X, 0, direcao.Z).Unit
+	-- Tapetes ficam do lado da entrada de cada banquinho, mas sem apontar
+	-- todos para o spawn: isso fazia os conjuntos convergirem e se
+	-- sobreporem no centro. A direcao e quase reta para a entrada (-Z),
+	-- com leve inclinacao para o centro, mantendo os conjuntos afastados.
+	local direcao = Vector3.new(-math.sin(angulo) * 0.35, 0, -1).Unit
 	local lateral = Vector3.new(-direcao.Z, 0, direcao.X)
 	local yawTapete = math.atan2(direcao.X, direcao.Z)
 	local coresTapetes = {
@@ -312,14 +315,14 @@ for indice, estacao in ipairs(ESTACOES) do
 	local ultimoToque = {} -- [jogador] = instante do ultimo toque nesta estacao
 
 	for posicao, opcao in ipairs(opcoes) do
-		local centroTapete = centro + direcao * 7 + lateral * ((posicao - 2) * 4.6)
+		local centroTapete = centro + direcao * 6.5 + lateral * ((posicao - 2) * 4.8)
 		local tapete = parte(
 			"Tapete" .. indice .. "_" .. posicao,
-			Vector3.new(4, 0.35, 4),
-			centroTapete + Vector3.new(0, 0.25, 0),
+			Vector3.new(4.4, 0.3, 3.2),
+			centroTapete + Vector3.new(0, 0.22, 0),
 			coresTapetes[posicao]
 		)
-		tapete.CFrame = CFrame.new(centroTapete + Vector3.new(0, 0.25, 0)) * CFrame.Angles(0, yawTapete, 0)
+		tapete.CFrame = CFrame.new(centroTapete + Vector3.new(0, 0.22, 0)) * CFrame.Angles(0, yawTapete, 0)
 		tapete.CanCollide = false
 
 		local guiTapete = Instance.new("SurfaceGui")
@@ -398,4 +401,4 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-print("[Museu das Pegadas] v6 pronto: " .. #girando .. " estacoes criadas, encontre as " .. TOTAL .. " pegadas!")
+print("[Museu das Pegadas] v7 pronto: " .. #girando .. " estacoes criadas, encontre as " .. TOTAL .. " pegadas!")
