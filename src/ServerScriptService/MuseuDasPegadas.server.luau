@@ -89,7 +89,7 @@ local function criarHud(jogador)
 	rotulo.BackgroundTransparency = 0.25
 	rotulo.Font = Enum.Font.FredokaOne
 	rotulo.TextScaled = true
-	rotulo.TextColor3 = Color3.white
+	rotulo.TextColor3 = Color3.new(1, 1, 1)
 	rotulo.Text = "Pegadas encontradas: 0/" .. TOTAL
 	rotulo.Parent = gui
 
@@ -186,7 +186,7 @@ for indice, estacao in ipairs(ESTACOES) do
 	nome.BackgroundTransparency = 1
 	nome.Font = Enum.Font.FredokaOne
 	nome.TextScaled = true
-	nome.TextColor3 = Color3.white
+	nome.TextColor3 = Color3.new(1, 1, 1)
 	nome.TextStrokeTransparency = 0.4
 	nome.Text = estacao.nome
 	nome.Parent = billboard
@@ -248,4 +248,4 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-print("[Museu das Pegadas] v4 pronto: " .. #girando .. " estacoes criadas, encontre as " .. TOTAL .. " pegadas!")
+print("[Museu das Pegadas] v5 pronto: " .. #girando .. " estacoes criadas, encontre as " .. TOTAL .. " pegadas!")
