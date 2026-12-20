@@ -1,0 +1,9 @@
+{
+  "name": "nina-e-teo-roblox",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "$path": "src/ServerScriptService"
+    }
+  }
+}
