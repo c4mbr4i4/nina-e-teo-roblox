@@ -43,12 +43,12 @@ local function parte(nome, tamanho, posicao, cor, pai)
 end
 
 -- Chao do quintal-museu
-parte("Chao", Vector3.new(100, 1, 100), Vector3.new(0, -0.45, 0), Color3.fromRGB(120, 200, 110))
+parte("Chao", Vector3.new(140, 1, 140), Vector3.new(0, -0.45, 0), Color3.fromRGB(120, 200, 110))
 
 -- Placa de entrada
-local placa = parte("Placa", Vector3.new(22, 6, 1), Vector3.new(0, 7, -34), Color3.fromRGB(150, 105, 65))
-parte("PosteEsq", Vector3.new(1, 8, 1), Vector3.new(-9, 4, -34), Color3.fromRGB(110, 75, 45))
-parte("PosteDir", Vector3.new(1, 8, 1), Vector3.new(9, 4, -34), Color3.fromRGB(110, 75, 45))
+local placa = parte("Placa", Vector3.new(22, 6, 1), Vector3.new(0, 7, -50), Color3.fromRGB(150, 105, 65))
+parte("PosteEsq", Vector3.new(1, 8, 1), Vector3.new(-9, 4, -50), Color3.fromRGB(110, 75, 45))
+parte("PosteDir", Vector3.new(1, 8, 1), Vector3.new(9, 4, -50), Color3.fromRGB(110, 75, 45))
 
 local guiPlaca = Instance.new("SurfaceGui")
 guiPlaca.Face = Enum.NormalId.Front
@@ -66,7 +66,7 @@ textoPlaca.Parent = guiPlaca
 local spawn = Instance.new("SpawnLocation")
 spawn.Name = "Entrada"
 spawn.Size = Vector3.new(8, 1, 8)
-spawn.Position = Vector3.new(0, 0.5, -24)
+spawn.Position = Vector3.new(0, 0.5, -42)
 spawn.Anchored = true
 spawn.Neutral = true
 spawn.Color = Color3.fromRGB(240, 225, 180)
@@ -95,11 +95,11 @@ local function trechoCerca(x1, z1, x2, z2)
 	end
 end
 
-trechoCerca(-42, -38, -7, -38) -- frente, esquerda da entrada
-trechoCerca(7, -38, 42, -38) -- frente, direita da entrada
-trechoCerca(-42, -38, -42, 34) -- lateral esquerda
-trechoCerca(42, -38, 42, 34) -- lateral direita
-trechoCerca(-42, 34, 42, 34) -- fundo
+trechoCerca(-58, -54, -7, -54) -- frente, esquerda da entrada
+trechoCerca(7, -54, 58, -54) -- frente, direita da entrada
+trechoCerca(-58, -54, -58, 52) -- lateral esquerda
+trechoCerca(58, -54, 58, 52) -- lateral direita
+trechoCerca(-58, 52, 58, 52) -- fundo
 
 -- Arvores nos cantos (tronco + copa)
 local function arvore(x, z, escala)
@@ -114,27 +114,28 @@ local function arvore(x, z, escala)
 	copa2.CanCollide = false
 end
 
-arvore(-31, 22, 1.1)
-arvore(31, 22, 1)
-arvore(-33, -16, 0.9)
-arvore(33, -16, 1.05)
-arvore(-20, 26, 0.85)
-arvore(20, 26, 0.9)
+arvore(-48, 40, 1.2)
+arvore(48, 42, 1.1)
+arvore(-50, -34, 1)
+arvore(50, 8, 1.15)
+arvore(-48, 6, 0.95)
+arvore(8, 44, 1)
+arvore(-16, 44, 0.9)
 
 -- Lagoa da Pati num canto
-local lagoa = parte("Lagoa", Vector3.new(0.4, 15, 15), Vector3.new(27, 0.25, -27), Color3.fromRGB(90, 180, 240))
+local lagoa = parte("Lagoa", Vector3.new(0.4, 19, 19), Vector3.new(45, 0.25, -40), Color3.fromRGB(90, 180, 240))
 lagoa.Shape = Enum.PartType.Cylinder
-lagoa.CFrame = CFrame.new(27, 0.25, -27) * CFrame.Angles(0, 0, math.rad(90))
+lagoa.CFrame = CFrame.new(45, 0.25, -40) * CFrame.Angles(0, 0, math.rad(90))
 lagoa.CanCollide = false
 lagoa.Material = Enum.Material.Glass
 lagoa.Transparency = 0.25
 
 -- Caminho de pedrinhas do spawn ate o semicirculo
-for i = 0, 7 do
+for i = 0, 16 do
 	local pedra = parte(
 		"Pedrinha",
-		Vector3.new(0.35, 2.6, 2.6),
-		Vector3.new((i % 2 == 0) and -1.4 or 1.4, 0.2, -19 + i * 1.9),
+		Vector3.new(0.35, 2.8, 2.8),
+		Vector3.new(math.sin(i * 0.7) * 3.2, 0.2, -37 + i * 2.6),
 		Color3.fromRGB(205, 195, 175)
 	)
 	pedra.Shape = Enum.PartType.Cylinder
@@ -151,16 +152,90 @@ local coresFlores = {
 	Color3.new(1, 1, 1),
 }
 local posicoesFlores = {
-	{ -34, -30 }, { -28, -33 }, { -14, -35 }, { 14, -35 }, { 18, -31 },
-	{ -35, -4 }, { -35, 8 }, { -34, 16 }, { 35, -4 }, { 35, 8 }, { 34, 16 },
-	{ -26, 27 }, { -10, 28 }, { 0, 28 }, { 10, 28 }, { 26, 27 },
-	{ -30, -24 }, { -24, -28 }, { 33, 26 }, { -33, 26 },
+	{ -52, -48 }, { -40, -50 }, { -18, -50 }, { 16, -50 }, { 30, -48 },
+	{ -53, -20 }, { -53, 18 }, { -52, 44 }, { 53, -16 }, { 53, 24 }, { 52, 46 },
+	{ -36, 47 }, { -4, 48 }, { 22, 47 }, { 40, 47 },
+	{ -44, -44 }, { -24, -34 }, { 12, -34 }, { -6, 22 }, { 44, 18 },
 }
 for i, pos in ipairs(posicoesFlores) do
 	parte("FlorCaule", Vector3.new(0.18, 0.9, 0.18), Vector3.new(pos[1], 0.45, pos[2]), Color3.fromRGB(60, 150, 70)).CanCollide = false
 	local flor = parte("Flor", Vector3.new(0.85, 0.85, 0.85), Vector3.new(pos[1], 1.1, pos[2]), coresFlores[(i - 1) % #coresFlores + 1])
 	flor.Shape = Enum.PartType.Ball
 	flor.CanCollide = false
+end
+
+
+-- Nina e Teo na entrada (NPCs de pecas, acenando) ------------------------
+
+local acenando = {} -- { parte, pivo, deslocamento, fase }
+
+local function billboardBoasVindas(alvo, texto, altura)
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.new(0, 300, 0, 52)
+	bb.StudsOffset = Vector3.new(0, altura, 0)
+	bb.AlwaysOnTop = true
+	bb.Parent = alvo
+	local rotulo = Instance.new("TextLabel")
+	rotulo.Size = UDim2.fromScale(1, 1)
+	rotulo.BackgroundTransparency = 1
+	rotulo.Font = Enum.Font.FredokaOne
+	rotulo.TextScaled = true
+	rotulo.TextColor3 = Color3.new(1, 1, 1)
+	rotulo.TextStrokeTransparency = 0.35
+	rotulo.Text = texto
+	rotulo.Parent = bb
+end
+
+local function pecaNpc(nome, tamanho, posicao, cor, forma)
+	local p = parte(nome, tamanho, posicao, cor)
+	if forma then
+		p.Shape = forma
+	end
+	p.CanCollide = false
+	return p
+end
+
+-- Nina, a capivara (a esquerda de quem entra, olhando para o spawn)
+do
+	local base = Vector3.new(-7.5, 0, -36)
+	local marrom = Color3.fromRGB(150, 105, 70)
+	local marromClaro = Color3.fromRGB(190, 145, 100)
+	local corpo = pecaNpc("NinaCorpo", Vector3.new(3.4, 2.6, 4.2), base + Vector3.new(0, 1.7, 0), marrom, Enum.PartType.Ball)
+	pecaNpc("NinaCabeca", Vector3.new(2.4, 2.1, 2.2), base + Vector3.new(0, 3.3, -1.4), marrom, Enum.PartType.Ball)
+	pecaNpc("NinaFocinho", Vector3.new(1.7, 1.2, 1.4), base + Vector3.new(0, 2.9, -2.7), marromClaro, Enum.PartType.Ball)
+	pecaNpc("NinaNariz", Vector3.new(0.55, 0.4, 0.4), base + Vector3.new(0, 3.15, -3.4), Color3.fromRGB(90, 55, 40), Enum.PartType.Ball)
+	for _, lado in ipairs({ -1, 1 }) do
+		pecaNpc("NinaOrelha", Vector3.new(0.7, 0.7, 0.35), base + Vector3.new(lado * 0.95, 4.35, -1.2), marromClaro, Enum.PartType.Ball)
+		pecaNpc("NinaOlho", Vector3.new(0.42, 0.42, 0.42), base + Vector3.new(lado * 0.75, 3.7, -2.35), Color3.fromRGB(35, 25, 20), Enum.PartType.Ball)
+		pecaNpc("NinaPata", Vector3.new(0.85, 1.1, 0.85), base + Vector3.new(lado * 1.15, 0.55, -1.3), marromClaro)
+		pecaNpc("NinaPataTras", Vector3.new(0.85, 1.1, 0.85), base + Vector3.new(lado * 1.15, 0.55, 1.4), marromClaro)
+	end
+	-- Patinha acenando (gira em volta do ombro)
+	local pivo = base + Vector3.new(-1.8, 2.6, -0.8)
+	local patinha = pecaNpc("NinaPatinhaAcenando", Vector3.new(0.65, 1.7, 0.65), pivo + Vector3.new(-0.5, 0.8, 0), marromClaro)
+	table.insert(acenando, { parte = patinha, pivo = pivo, deslocamento = Vector3.new(-0.5, 0.8, 0), fase = 0 })
+	billboardBoasVindas(corpo, "Oi! Eu sou a Nina 🦫", 4.6)
+end
+
+-- Teo, o sapo (a direita de quem entra)
+do
+	local base = Vector3.new(7.5, 0, -36)
+	local verde = Color3.fromRGB(85, 190, 95)
+	local verdeClaro = Color3.fromRGB(215, 245, 190)
+	local corpo = pecaNpc("TeoCorpo", Vector3.new(3, 2.7, 2.8), base + Vector3.new(0, 1.6, 0), verde, Enum.PartType.Ball)
+	pecaNpc("TeoBarriga", Vector3.new(2, 2, 1.2), base + Vector3.new(0, 1.35, -1.15), verdeClaro, Enum.PartType.Ball)
+	for _, lado in ipairs({ -1, 1 }) do
+		pecaNpc("TeoOlhoBase", Vector3.new(0.95, 0.95, 0.95), base + Vector3.new(lado * 0.8, 3.15, -0.7), verde, Enum.PartType.Ball)
+		pecaNpc("TeoOlho", Vector3.new(0.72, 0.72, 0.72), base + Vector3.new(lado * 0.8, 3.3, -1.05), Color3.new(1, 1, 1), Enum.PartType.Ball)
+		pecaNpc("TeoPupila", Vector3.new(0.36, 0.36, 0.36), base + Vector3.new(lado * 0.8, 3.35, -1.42), Color3.fromRGB(30, 30, 40), Enum.PartType.Ball)
+		pecaNpc("TeoBochecha", Vector3.new(0.6, 0.45, 0.3), base + Vector3.new(lado * 1.25, 2.15, -1.25), Color3.fromRGB(255, 170, 180), Enum.PartType.Ball)
+		pecaNpc("TeoPerna", Vector3.new(1.5, 0.8, 2.2), base + Vector3.new(lado * 1.7, 0.4, 0.5), verde, Enum.PartType.Ball)
+		pecaNpc("TeoPe", Vector3.new(1.3, 0.45, 1.1), base + Vector3.new(lado * 1.8, 0.25, -1.2), verdeClaro, Enum.PartType.Ball)
+	end
+	local pivo = base + Vector3.new(1.6, 2.3, -0.5)
+	local bracinho = pecaNpc("TeoBracinhoAcenando", Vector3.new(0.55, 1.6, 0.55), pivo + Vector3.new(0.5, 0.75, 0), verde)
+	table.insert(acenando, { parte = bracinho, pivo = pivo, deslocamento = Vector3.new(0.5, 0.75, 0), fase = 1.6 })
+	billboardBoasVindas(corpo, "Eu sou o Téo 🐸", 3.9)
 end
 
 -- HUD + placar ----------------------------------------------------------
@@ -247,10 +322,25 @@ end
 
 local girando = {}
 
+-- Posicoes organicas pelo quintal (jardim de verdade, nao semicirculo):
+-- distancia minima entre estacoes ~28 studs; tapetes vizinhos a >=17 studs
+local POSICOES_ESTACOES = {
+	Vector3.new(-36, 0, -14), -- Pati
+	Vector3.new(30, 0, -24), -- Bento
+	Vector3.new(-14, 0, 8), -- Mimi
+	Vector3.new(18, 0, 2), -- Lili
+	Vector3.new(-34, 0, 30), -- Formiga
+	Vector3.new(34, 0, 32), -- Nina e Teo
+}
+local PONTO_ENTRADA = Vector3.new(0, 0, -42)
+
 for indice, estacao in ipairs(ESTACOES) do
-	-- Semicirculo em frente a entrada, bem visivel de quem nasce
-	local angulo = math.rad(-75 + (indice - 1) * 30)
-	local centro = Vector3.new(math.sin(angulo) * 32, 0, -8 + math.cos(angulo) * 21)
+	local centro = POSICOES_ESTACOES[indice]
+	-- Tapetes e pegada voltados para a entrada/caminho
+	local direcao = (PONTO_ENTRADA - centro)
+	direcao = Vector3.new(direcao.X, 0, direcao.Z).Unit
+	local lateral = Vector3.new(-direcao.Z, 0, direcao.X)
+	local yawEstacao = math.atan2(direcao.X, direcao.Z)
 
 	-- Banquinho do museu: tampo + 4 pernas
 	parte("Banquinho" .. indice, Vector3.new(6, 0.6, 6), centro + Vector3.new(0, 2.2, 0), Color3.fromRGB(170, 125, 80))
@@ -258,6 +348,64 @@ for indice, estacao in ipairs(ESTACOES) do
 		for _, dz in ipairs({ -2.4, 2.4 }) do
 			parte("Perna" .. indice, Vector3.new(0.7, 2.2, 0.7), centro + Vector3.new(dx, 1.1, dz), Color3.fromRGB(120, 85, 50))
 		end
+	end
+
+	-- Pegada desenhada sobre o tampo do banquinho (referencia ao livro)
+	local corPegada = Color3.fromRGB(95, 65, 40)
+	local function pontoPegada(dx, dz, altura)
+		return centro + lateral * dx + direcao * dz + Vector3.new(0, altura or 2.62, 0)
+	end
+	local function pecaPegada(tamanho, dx, dz, cor, forma, giroExtra)
+		local p = parte("PegadaDesenho" .. indice, tamanho, pontoPegada(dx, dz), cor or corPegada)
+		if forma then
+			p.Shape = forma
+		end
+		p.CFrame = CFrame.new(pontoPegada(dx, dz)) * CFrame.Angles(0, yawEstacao + (giroExtra or 0), 0)
+		p.CanCollide = false
+		return p
+	end
+	if indice == 1 then
+		-- Pati: leque de 3 dedos de pata
+		for _, giro in ipairs({ -0.55, 0, 0.55 }) do
+			pecaPegada(Vector3.new(0.85, 0.22, 3.1), math.sin(giro) * 1.5, math.cos(giro) * 0.6, nil, nil, giro)
+		end
+		pecaPegada(Vector3.new(1.7, 0.22, 1.2), 0, -1.5, nil, Enum.PartType.Ball)
+	elseif indice == 2 then
+		-- Bento: duas marcas ovais paralelas + pontinhos
+		pecaPegada(Vector3.new(1.15, 0.22, 2.9), -1.05, 0.5, nil, Enum.PartType.Ball)
+		pecaPegada(Vector3.new(1.15, 0.22, 2.9), 1.05, 0.5, nil, Enum.PartType.Ball)
+		pecaPegada(Vector3.new(0.62, 0.22, 0.62), -0.7, -1.9, nil, Enum.PartType.Ball)
+		pecaPegada(Vector3.new(0.62, 0.22, 0.62), 0.7, -1.9, nil, Enum.PartType.Ball)
+	elseif indice == 3 then
+		-- Mimi: rastro brilhante sinuoso prateado
+		for i = 0, 6 do
+			local rastro = pecaPegada(
+				Vector3.new(0.95, 0.16, 1.15),
+				math.sin(i * 1.1) * 1.15,
+				-2.3 + i * 0.78,
+				Color3.fromRGB(225, 232, 240),
+				Enum.PartType.Ball
+			)
+			rastro.Material = Enum.Material.Neon
+			rastro.Transparency = 0.25
+		end
+	elseif indice == 4 then
+		-- Lili: fileira de pontinhos redondos
+		for i = 0, 5 do
+			pecaPegada(Vector3.new(0.78, 0.22, 0.78), math.sin(i * 0.9) * 0.55, -2.2 + i * 0.9, nil, Enum.PartType.Ball)
+		end
+	elseif indice == 5 then
+		-- Formiga: pontinhos miudinhos em zigue-zague
+		for i = 0, 7 do
+			pecaPegada(Vector3.new(0.42, 0.2, 0.42), (i % 2 == 0) and -0.65 or 0.65, -2.4 + i * 0.68, nil, Enum.PartType.Ball)
+		end
+	else
+		-- Nina e Teo: pegada redonda grande + pezinho de sapo de 3 dedos
+		pecaPegada(Vector3.new(2.5, 0.22, 2.5), -1.15, 0.2, nil, Enum.PartType.Ball)
+		for _, giro in ipairs({ -0.6, 0, 0.6 }) do
+			pecaPegada(Vector3.new(0.5, 0.2, 1.7), 1.7 + math.sin(giro) * 0.75, 0.55 + math.cos(giro) * 0.3, Color3.fromRGB(70, 150, 80), nil, giro)
+		end
+		pecaPegada(Vector3.new(1.05, 0.2, 1.05), 1.7, -0.9, Color3.fromRGB(70, 150, 80), Enum.PartType.Ball)
 	end
 
 	-- Placa de barro com a pegada (disco achatado que gira e flutua)
@@ -300,13 +448,10 @@ for indice, estacao in ipairs(ESTACOES) do
 		opcoes[i], opcoes[j] = opcoes[j], opcoes[i]
 	end
 
-	-- Tapetes ficam do lado da entrada de cada banquinho, mas sem apontar
-	-- todos para o spawn: isso fazia os conjuntos convergirem e se
-	-- sobreporem no centro. A direcao e quase reta para a entrada (-Z),
-	-- com leve inclinacao para o centro, mantendo os conjuntos afastados.
-	local direcao = Vector3.new(-math.sin(angulo) * 0.35, 0, -1).Unit
-	local lateral = Vector3.new(-direcao.Z, 0, direcao.X)
-	local yawTapete = math.atan2(direcao.X, direcao.Z)
+	-- Tapetes do lado da entrada de cada banquinho (direcao/lateral ja
+	-- calculadas no inicio da estacao); com as estacoes bem espacadas,
+	-- os conjuntos ficam longe uns dos outros
+	local yawTapete = yawEstacao
 	local coresTapetes = {
 		Color3.fromRGB(255, 205, 120),
 		Color3.fromRGB(160, 220, 255),
@@ -316,7 +461,7 @@ for indice, estacao in ipairs(ESTACOES) do
 	local ultimoToque = {} -- [jogador] = instante do ultimo toque nesta estacao
 
 	for posicao, opcao in ipairs(opcoes) do
-		local centroTapete = centro + direcao * 6.5 + lateral * ((posicao - 2) * 4.8)
+		local centroTapete = centro + direcao * 7 + lateral * ((posicao - 2) * 5)
 		local tapete = parte(
 			"Tapete" .. indice .. "_" .. posicao,
 			Vector3.new(4.4, 0.3, 3.2),
@@ -413,9 +558,9 @@ local boss = {
 }
 
 local PONTOS_PEGADA = {
-	Vector3.new(-24, 0, -18), Vector3.new(24, 0, -14), Vector3.new(0, 0, 18),
-	Vector3.new(-26, 0, 10), Vector3.new(26, 0, 12), Vector3.new(0, 0, -16),
-	Vector3.new(-14, 0, 24), Vector3.new(14, 0, 24),
+	Vector3.new(-40, 0, -28), Vector3.new(38, 0, -20), Vector3.new(0, 0, 30),
+	Vector3.new(-42, 0, 14), Vector3.new(42, 0, 16), Vector3.new(0, 0, -26),
+	Vector3.new(-22, 0, 40), Vector3.new(22, 0, 40), Vector3.new(0, 0, 6),
 }
 
 local function rotuloBoss(jogador)
@@ -512,9 +657,9 @@ end
 
 local function posicaoSegmento(s, t)
 	local a = boss.angulo - s * 0.17
-	local raio = 25
+	local raio = 38
 	local y = boss.altura + math.sin(t * 2.2 - s * 0.7) * 1.6
-	return Vector3.new(math.cos(a) * raio, y, -2 + math.sin(a) * raio * 0.72), a
+	return Vector3.new(math.cos(a) * raio, y, math.sin(a) * raio * 0.78), a
 end
 
 -- Pegada brilhante: pisar nela acalma o dragao
@@ -651,9 +796,9 @@ local function circuloDeFogo(geracao)
 	end
 	local centro = alvos[math.random(1, #alvos)]
 	centro = Vector3.new(
-		math.clamp(centro.X + math.random(-7, 7), -36, 36),
+		math.clamp(centro.X + math.random(-7, 7), -50, 50),
 		0,
-		math.clamp(centro.Z + math.random(-7, 7), -32, 28)
+		math.clamp(centro.Z + math.random(-7, 7), -46, 44)
 	)
 
 	local aviso = parte("AvisoFogo", Vector3.new(0.3, 11, 11), centro + Vector3.new(0, 0.3, 0), Color3.fromRGB(255, 120, 40))
@@ -721,7 +866,7 @@ iniciarBoss = function(jogador)
 	boss.amigo = false
 	boss.coracoes = 3
 	boss.velocidade = 0.35
-	boss.altura = 23
+	boss.altura = 27
 	boss.geracao += 1
 	local geracao = boss.geracao
 	construirDragao()
@@ -764,6 +909,15 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 end)
 
+-- Nina e Teo acenando
+RunService.Heartbeat:Connect(function()
+	local t = os.clock()
+	for _, item in ipairs(acenando) do
+		local balanco = math.sin(t * 3.2 + item.fase) * 0.55
+		item.parte.CFrame = CFrame.new(item.pivo) * CFrame.Angles(0, 0, balanco) * CFrame.new(item.deslocamento)
+	end
+end)
+
 -- Animacao dos discos
 RunService.Heartbeat:Connect(function()
 	local t = os.clock()
@@ -774,4 +928,4 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-print("[Museu das Pegadas] v8 pronto: " .. #girando .. " estacoes criadas + boss dragao apos as " .. TOTAL .. " pegadas!")
+print("[Museu das Pegadas] v9 pronto: Nina e Teo na entrada, " .. #girando .. " estacoes organicas com pegadas desenhadas + boss dragao!")
