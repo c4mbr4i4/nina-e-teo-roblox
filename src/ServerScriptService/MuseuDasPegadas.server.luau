@@ -1,4 +1,4 @@
--- Mundo da Nina e do Teo (v47 bilingue PT/EN): hub central com 6 portais
+-- Mundo da Nina e do Teo (v48 bilingue PT/EN): hub central com 6 portais
 -- para as aventuras de cada livro. Tudo num lugar so: hub na origem,
 -- Museu x=1200, Nuvem x=-1200, Chaleira z=1200, Semente z=-1200,
 -- Biblioteca (1200,1200), Baile (-1200,1200) (bem longe
@@ -4804,33 +4804,33 @@ do
 		pecaCarrinho("desenho", "DesenhoLateralPapel", Vector3.new(0.28, 4.3, 5.6), Vector3.new(5.72, 4.5, 0.3),
 			Color3.fromRGB(255, 252, 240))
 		local azulDesenho = Color3.fromRGB(55, 135, 225)
-		pecaCarrinho("desenho", "DesenhoLateralBaleia", Vector3.new(0.34, 1.7, 2.5), Vector3.new(5.85, 4.85, 0.95),
+		pecaCarrinho("desenho", "DesenhoLateralBaleia", Vector3.new(0.5, 2.1, 3.1), Vector3.new(6.12, 4.85, 0.95),
 			azulDesenho, Enum.PartType.Ball, Vector3.new(-16, 0, 0))
-		pecaCarrinho("desenho", "DesenhoLateralBaleiaMeio", Vector3.new(0.34, 1.45, 2.15), Vector3.new(5.85, 5.2, -0.35),
+		pecaCarrinho("desenho", "DesenhoLateralBaleiaMeio", Vector3.new(0.5, 1.8, 2.7), Vector3.new(6.12, 5.2, -0.35),
 			azulDesenho, Enum.PartType.Ball, Vector3.new(-34, 0, 0))
-		pecaCarrinho("desenho", "DesenhoLateralBaleiaCaudaCorpo", Vector3.new(0.34, 1.0, 1.65), Vector3.new(5.85, 5.7, -1.35),
+		pecaCarrinho("desenho", "DesenhoLateralBaleiaCaudaCorpo", Vector3.new(0.5, 1.25, 2.05), Vector3.new(6.12, 5.7, -1.35),
 			azulDesenho, Enum.PartType.Ball, Vector3.new(-52, 0, 0))
-		pecaCarrinho("desenho", "DesenhoLateralBarriga", Vector3.new(0.37, 0.9, 2.3), Vector3.new(5.87, 4.35, 1.0),
+		pecaCarrinho("desenho", "DesenhoLateralBarriga", Vector3.new(0.54, 1.1, 2.85), Vector3.new(6.14, 4.35, 1.0),
 			Color3.fromRGB(205, 235, 252), Enum.PartType.Ball, Vector3.new(-16, 0, 0))
 		for _, lado in ipairs({ -1, 1 }) do
-			pecaCarrinho("desenho", "DesenhoLateralCauda", Vector3.new(0.34, 0.68, 1.45),
-				Vector3.new(5.85, 6.35 + lado * 0.34, -2.05), azulDesenho,
+			pecaCarrinho("desenho", "DesenhoLateralCauda", Vector3.new(0.5, 0.85, 1.8),
+				Vector3.new(6.12, 6.35 + lado * 0.34, -2.05), azulDesenho,
 				Enum.PartType.Ball, Vector3.new(-58 - lado * 38, 0, 0))
 		end
-		pecaCarrinho("desenho", "DesenhoLateralNadadeira", Vector3.new(0.36, 0.5, 1.05), Vector3.new(5.88, 4.0, 0.55),
+		pecaCarrinho("desenho", "DesenhoLateralNadadeira", Vector3.new(0.52, 0.65, 1.3), Vector3.new(6.14, 4.0, 0.55),
 			Color3.fromRGB(40, 110, 200), Enum.PartType.Ball, Vector3.new(38, 0, 0))
-		pecaCarrinho("desenho", "DesenhoLateralOlho", Vector3.new(0.4, 0.34, 0.34), Vector3.new(5.9, 5.05, 1.85),
+		pecaCarrinho("desenho", "DesenhoLateralOlho", Vector3.new(0.56, 0.45, 0.45), Vector3.new(6.16, 5.05, 1.85),
 			Color3.fromRGB(25, 30, 48), Enum.PartType.Ball)
-		pecaCarrinho("desenho", "DesenhoLateralBochecha", Vector3.new(0.38, 0.32, 0.45), Vector3.new(5.9, 4.68, 1.55),
+		pecaCarrinho("desenho", "DesenhoLateralBochecha", Vector3.new(0.54, 0.42, 0.58), Vector3.new(6.16, 4.68, 1.55),
 			Color3.fromRGB(255, 170, 190), Enum.PartType.Ball)
 		for i, desloc in ipairs({ { 6.15, 1.35 }, { 6.55, 1.7 }, { 6.18, 2.05 } }) do
 			pecaCarrinho("desenho", "DesenhoLateralJato", Vector3.new(0.34, 0.68, 0.28),
-				Vector3.new(5.86, desloc[1], desloc[2]), Color3.fromRGB(140, 215, 255),
+				Vector3.new(6.12, desloc[1], desloc[2]), Color3.fromRGB(140, 215, 255),
 				Enum.PartType.Ball, Vector3.new((i - 2) * 20, 0, 0))
 		end
 		for i = 0, 3 do
-			pecaCarrinho("desenho", "DesenhoLateralOnda", Vector3.new(0.34, 0.45, 1.2),
-				Vector3.new(5.86, 3.05 + (i % 2) * 0.2, -1.8 + i * 1.25), Color3.fromRGB(90, 190, 245), Enum.PartType.Ball)
+			pecaCarrinho("desenho", "DesenhoLateralOnda", Vector3.new(0.5, 0.58, 1.5),
+				Vector3.new(6.12, 3.05 + (i % 2) * 0.2, -1.8 + i * 1.25), Color3.fromRGB(90, 190, 245), Enum.PartType.Ball)
 		end
 		for _, canto in ipairs({ { 5.8, 6.05, -1.9 }, { 5.8, 6.05, 2.5 } }) do
 			pecaCarrinho("desenho", "DesenhoLateralFita", Vector3.new(0.4, 0.7, 0.7),
@@ -5088,7 +5088,14 @@ do
 		papel.CFrame = CFrame.new(papel.Position) * CFrame.Angles(math.rad(-7), 0, 0)
 		papel.CanCollide = false
 		local function pecaDesenho(etapa, nome, tamanho, desloc, cor, forma, giro)
-			local p = parte(nome, tamanho, base + desloc, cor, forma)
+			-- O papel e inclinado -7 graus (topo para o jogador): o z de
+			-- cada peca precisa acompanhar o plano inclinado, senao as
+			-- pecas de cima afundam atras do papel e so aparecem
+			-- pontinhos (bug v47). Frente do papel em y=5: z=-0.29;
+			-- sobe tan(7) por stud de altura. Peca inteira na frente.
+			local zFrente = -0.29 - math.tan(math.rad(7)) * (desloc.Y - 5.0)
+			local pos = Vector3.new(desloc.X, desloc.Y, zFrente - tamanho.Z / 2 - 0.05)
+			local p = parte(nome, tamanho, base + pos, cor, forma)
 			if giro then
 				p.CFrame = CFrame.new(p.Position)
 					* CFrame.Angles(math.rad(giro.X - 7), math.rad(giro.Y), math.rad(giro.Z))
@@ -5105,24 +5112,24 @@ do
 		-- bifurcada, nadadeira, olhinho com brilho, sorriso e esguicho;
 		-- 3 ondas do mar e gotinhas do salto
 		local azulBaleia = Color3.fromRGB(55, 135, 225)
-		pecaDesenho(1, "DesenhoBaleiaCorpo", Vector3.new(3.1, 2.15, 0.34), Vector3.new(0.85, 5.35, -0.48),
+		pecaDesenho(1, "DesenhoBaleiaCorpo", Vector3.new(3.9, 2.7, 0.5), Vector3.new(0.85, 5.35, -0.48),
 			azulBaleia, Enum.PartType.Ball, Vector3.new(0, 0, 16))
-		pecaDesenho(1, "DesenhoBaleiaCorpoMeio", Vector3.new(2.7, 1.85, 0.34), Vector3.new(-0.75, 5.75, -0.48),
+		pecaDesenho(1, "DesenhoBaleiaCorpoMeio", Vector3.new(3.4, 2.3, 0.5), Vector3.new(-0.75, 5.75, -0.48),
 			azulBaleia, Enum.PartType.Ball, Vector3.new(0, 0, 34))
-		pecaDesenho(1, "DesenhoBaleiaCorpoCauda", Vector3.new(2.1, 1.25, 0.34), Vector3.new(-2.0, 6.35, -0.48),
+		pecaDesenho(1, "DesenhoBaleiaCorpoCauda", Vector3.new(2.6, 1.6, 0.5), Vector3.new(-2.0, 6.35, -0.48),
 			azulBaleia, Enum.PartType.Ball, Vector3.new(0, 0, 52))
-		pecaDesenho(1, "DesenhoBaleiaBarriga", Vector3.new(2.9, 1.15, 0.37), Vector3.new(0.95, 4.72, -0.52),
+		pecaDesenho(1, "DesenhoBaleiaBarriga", Vector3.new(3.6, 1.45, 0.54), Vector3.new(0.95, 4.72, -0.52),
 			Color3.fromRGB(205, 235, 252), Enum.PartType.Ball, Vector3.new(0, 0, 16))
-		pecaDesenho(1, "DesenhoBaleiaBarrigaMeio", Vector3.new(2.15, 0.9, 0.37), Vector3.new(-0.55, 5.18, -0.52),
+		pecaDesenho(1, "DesenhoBaleiaBarrigaMeio", Vector3.new(2.7, 1.15, 0.54), Vector3.new(-0.55, 5.18, -0.52),
 			Color3.fromRGB(205, 235, 252), Enum.PartType.Ball, Vector3.new(0, 0, 34))
 		for _, lado in ipairs({ -1, 1 }) do
-			pecaDesenho(2, "DesenhoBaleiaCauda", Vector3.new(1.85, 0.85, 0.34),
+			pecaDesenho(2, "DesenhoBaleiaCauda", Vector3.new(2.3, 1.05, 0.5),
 				Vector3.new(-2.95, 7.15 + lado * 0.42, -0.48), azulBaleia,
 				Enum.PartType.Ball, Vector3.new(0, 0, 58 + lado * 38))
 		end
-		pecaDesenho(2, "DesenhoBaleiaNadadeira", Vector3.new(1.35, 0.62, 0.36), Vector3.new(0.55, 4.28, -0.56),
+		pecaDesenho(2, "DesenhoBaleiaNadadeira", Vector3.new(1.7, 0.8, 0.52), Vector3.new(0.55, 4.28, -0.56),
 			Color3.fromRGB(40, 110, 200), Enum.PartType.Ball, Vector3.new(0, 0, -38))
-		pecaDesenho(2, "DesenhoBaleiaOlho", Vector3.new(0.42, 0.42, 0.3), Vector3.new(1.95, 5.62, -0.68),
+		pecaDesenho(2, "DesenhoBaleiaOlho", Vector3.new(0.55, 0.55, 0.56), Vector3.new(1.95, 5.62, -0.68),
 			Color3.fromRGB(25, 30, 48), Enum.PartType.Ball)
 		pecaDesenho(2, "DesenhoBaleiaOlhoBrilho", Vector3.new(0.16, 0.16, 0.32), Vector3.new(2.06, 5.74, -0.7),
 			Color3.fromRGB(255, 255, 255), Enum.PartType.Ball)
@@ -5131,12 +5138,12 @@ do
 		pecaDesenho(2, "DesenhoBaleiaBochecha", Vector3.new(0.55, 0.4, 0.3), Vector3.new(1.55, 5.12, -0.64),
 			Color3.fromRGB(255, 170, 190), Enum.PartType.Ball)
 		for i, desloc in ipairs({ { 1.05, 7.0 }, { 1.5, 7.55 }, { 1.98, 7.05 }, { 1.28, 7.85 }, { 1.75, 7.9 } }) do
-			pecaDesenho(2, "DesenhoBaleiaJato", Vector3.new(0.34, 0.85, 0.3),
+			pecaDesenho(2, "DesenhoBaleiaJato", Vector3.new(0.45, 1.1, 0.5),
 				Vector3.new(desloc[1], desloc[2], -0.48), Color3.fromRGB(140, 215, 255),
 				Enum.PartType.Ball, Vector3.new(0, 0, (i - 3) * 20))
 		end
 		for i = 0, 3 do
-			pecaDesenho(3, "DesenhoOnda", Vector3.new(1.55, 0.6, 0.34),
+			pecaDesenho(3, "DesenhoOnda", Vector3.new(1.9, 0.75, 0.5),
 				Vector3.new(-2.35 + i * 1.55, 3.05 + (i % 2) * 0.28, -0.48),
 				Color3.fromRGB(90, 190, 245), Enum.PartType.Ball, Vector3.new(0, 0, i % 2 == 0 and 10 or -10))
 		end
@@ -9618,4 +9625,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v47 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
+print("[Mundo da Nina e do Teo] v48 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
