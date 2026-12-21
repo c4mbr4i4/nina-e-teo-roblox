@@ -1,4 +1,4 @@
--- Mundo da Nina e do Teo (v48 bilingue PT/EN): hub central com 6 portais
+-- Mundo da Nina e do Teo (v49 bilingue PT/EN): hub central com 6 portais
 -- para as aventuras de cada livro. Tudo num lugar so: hub na origem,
 -- Museu x=1200, Nuvem x=-1200, Chaleira z=1200, Semente z=-1200,
 -- Biblioteca (1200,1200), Baile (-1200,1200) (bem longe
@@ -5074,7 +5074,7 @@ do
 	-- Cavalete com o papel do desenho da baleia (aparece por etapas) --
 	local desenhoPecas = {}
 	do
-		local base = Vector3.new(16, 6, 56)
+		local base = Vector3.new(36, 6, 86) -- atras, fora da rota do carrinho (v49)
 		for _, lado in ipairs({ -1, 1 }) do
 			local perna = parte("CavaletePerna", Vector3.new(0.55, 7.6, 0.55),
 				base + Vector3.new(lado * 2.6, 3.4, 0.4), corMadeiraEscura)
@@ -5970,7 +5970,7 @@ do
 			hudTodosBib("bibDesenhando")
 			for etapa = 1, 3 do
 				mostrarDesenho(etapa)
-				respingosBib(OFFSET_BIBLIOTECA + Vector3.new(16, 13, 55), 14, Color3.fromRGB(255, 220, 120))
+				respingosBib(OFFSET_BIBLIOTECA + Vector3.new(36, 13, 85), 14, Color3.fromRGB(255, 220, 120))
 				if not esperarBib(1.5, geracao) then return end
 			end
 			-- O desenho vai preso na lateral do carrinho
@@ -9625,4 +9625,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v48 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
+print("[Mundo da Nina e do Teo] v49 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
