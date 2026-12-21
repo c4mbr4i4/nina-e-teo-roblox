@@ -7583,7 +7583,9 @@ do
 	local guiaClareiraBaile = criarGuiaBaile("ClareiraBaile", Vector3.new(34, 0, 36), Color3.fromRGB(255, 205, 90), "baileLanternaBtn")
 	local guiaLamaBaile = criarGuiaBaile("LamaBaile", Vector3.new(-16, 0, -36), Color3.fromRGB(255, 160, 100), "baileLamaBtn")
 	local guiaPalcoBaile = criarGuiaBaile("PalcoBaile", Vector3.new(-24, 0, 52), Color3.fromRGB(150, 190, 255), "baileTamborDevagarBtn")
-	local guiaTamborBaile = criarGuiaBaile("TamborBaile", Vector3.new(18, 0, 60), Color3.fromRGB(255, 130, 150), "baileBaterBtn")
+	-- Botao do tambor na margem leste da lagoa: e de la que os
+	-- patinhos ouvem as batidas e vem assistir ao baile
+	local guiaTamborBaile = criarGuiaBaile("TamborBaile", Vector3.new(-20, 0, -22), Color3.fromRGB(255, 130, 150), "baileBaterBtn")
 	local guiaRodaBaile = criarGuiaBaile("RodaBaile", Vector3.new(28, 0, -10), Color3.fromRGB(190, 150, 255), "bailePatinhosBtn")
 	local guiasBaile = {
 		guiaPreparoBaile, guiaClareiraBaile, guiaLamaBaile,
@@ -8236,6 +8238,10 @@ do
 			end
 			hudTodosBaile("baileBolinhas")
 			if not esperarBaile(2.4, geracao) then return end
+			-- Teo leva o tambor de lata para a margem da lagoa,
+			-- ao lado do botao: as batidas chamam os patinhos
+			moverGrupoBaile(teo, Vector3.new(-26, 0, -22), 0, 3, geracao, { pulo = 0.8, pulos = 6 })
+			if geracao ~= aventuraBaile.geracao then return end
 			aventuraBaile.fase = 11
 			aventuraBaile.batidas = 0
 			aventuraBaile.ocupado = false
@@ -9885,4 +9891,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v56 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
+print("[Mundo da Nina e do Teo] v57 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
