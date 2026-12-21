@@ -1,6 +1,7 @@
 -- Mundo da Nina e do Teo (v20 bilingue PT/EN): hub central com portais para as
 -- aventuras de cada livro. Tudo num lugar so: hub na origem, Museu das
--- Pegadas em x=400, Nuvem em x=-400, Chaleira em z=400.
+-- Pegadas em x=1200, Nuvem em x=-1200, Chaleira em z=1200 (bem longe
+-- umas das outras para nenhuma area/legenda vazar na tela da vizinha).
 -- Como usar: Rojo sincroniza este script; aperte Play no Studio.
 -- Nao precisa montar nada no mapa: o cenario nasce deste script.
 
@@ -162,9 +163,9 @@ mundo.Parent = workspace
 -- deslocamentoAtual e somado em parte() durante a construcao de cada
 -- area (em tempo de jogo volta a zero, entao confetes/fogo usam
 -- posicoes reais do jogador).
-local OFFSET_MUSEU = Vector3.new(400, 0, 0)
-local OFFSET_NUVEM = Vector3.new(-400, 0, 0)
-local OFFSET_CHALEIRA = Vector3.new(0, 0, 400)
+local OFFSET_MUSEU = Vector3.new(1200, 0, 0)
+local OFFSET_NUVEM = Vector3.new(-1200, 0, 0)
+local OFFSET_CHALEIRA = Vector3.new(0, 0, 1200)
 local deslocamentoAtual = Vector3.zero
 local garantirProgresso -- definido na secao do HUD, usado pelos portais
 local progresso -- idem (usado pela placa de idiomas)
@@ -252,7 +253,7 @@ local function criarPortal(posicao, cor, chavePlaca, destino, olharPara, chaveRo
 	-- Bem acima do arco (topo ~10.3): painel em y=4.1 + 8.4 = 12.5
 	bb.StudsOffset = Vector3.new(0, 8.4, 0)
 	bb.AlwaysOnTop = true
-	bb.MaxDistance = 110
+	bb.MaxDistance = 120
 	bb.Parent = painel
 	local nomePortal = Instance.new("TextLabel")
 	nomePortal.Size = UDim2.fromScale(1, 1)
@@ -926,6 +927,7 @@ for indice, estacao in ipairs(ESTACOES) do
 	billboard.Size = UDim2.new(0, 340, 0, 56)
 	billboard.StudsOffset = Vector3.new(0, 3.2, 0)
 	billboard.AlwaysOnTop = true
+	billboard.MaxDistance = 80
 	billboard.Parent = disco
 	local nome = Instance.new("TextLabel")
 	nome.Size = UDim2.fromScale(1, 1)
@@ -1192,6 +1194,7 @@ local function novaPegadaBrilhante()
 	billboard.Size = UDim2.new(0, 90, 0, 90)
 	billboard.StudsOffset = Vector3.new(0, 3.4, 0)
 	billboard.AlwaysOnTop = true
+	billboard.MaxDistance = 80
 	billboard.Parent = pegada
 	local estrela = Instance.new("TextLabel")
 	estrela.Size = UDim2.fromScale(1, 1)
@@ -1650,7 +1653,7 @@ do
 	bbBrasa.Size = UDim2.new(0, 230, 0, 46)
 	bbBrasa.StudsOffset = Vector3.new(0, 4.2, 0)
 	bbBrasa.AlwaysOnTop = false
-	bbBrasa.MaxDistance = 90
+	bbBrasa.MaxDistance = 80
 	bbBrasa.Enabled = false
 	bbBrasa.Parent = brasaCabeca
 	local rotuloBrasa = Instance.new("TextLabel")
@@ -1796,7 +1799,7 @@ do
 	bbSoprar.Size = UDim2.new(0, 105, 0, 30)
 	bbSoprar.StudsOffset = Vector3.new(0, 2.6, 0)
 	bbSoprar.AlwaysOnTop = true
-	bbSoprar.MaxDistance = 100
+	bbSoprar.MaxDistance = 70
 	bbSoprar.Parent = tapeteSoprar
 	local textoSoprar = Instance.new("TextLabel")
 	textoSoprar.Size = UDim2.fromScale(1, 1)
@@ -1831,7 +1834,7 @@ do
 	bbAcordar.Size = UDim2.new(0, 150, 0, 34)
 	bbAcordar.StudsOffset = Vector3.new(0, 2.6, 0)
 	bbAcordar.AlwaysOnTop = true
-	bbAcordar.MaxDistance = 100
+	bbAcordar.MaxDistance = 70
 	bbAcordar.Parent = botaoAcordar
 	local textoAcordar = Instance.new("TextLabel")
 	textoAcordar.Size = UDim2.fromScale(1, 1)
@@ -1899,7 +1902,7 @@ do
 	local bbSol = Instance.new("BillboardGui")
 	bbSol.Size = UDim2.new(0, 180, 0, 40)
 	bbSol.StudsOffset = Vector3.new(0, 7.7, 0)
-	bbSol.MaxDistance = 90
+	bbSol.MaxDistance = 80
 	bbSol.Enabled = false
 	bbSol.Parent = solCorpo
 	local rotuloSol = Instance.new("TextLabel")
@@ -1943,7 +1946,7 @@ do
 		local bbItem = Instance.new("BillboardGui")
 		bbItem.Size = UDim2.new(0, 95, 0, 26)
 		bbItem.AlwaysOnTop = true
-		bbItem.MaxDistance = 120
+		bbItem.MaxDistance = 70
 		bbItem.Enabled = false
 		bbItem.Parent = ancora
 		local rotuloItem = Instance.new("TextLabel")
@@ -2147,6 +2150,7 @@ do
 	local bbEstrela = Instance.new("BillboardGui")
 	bbEstrela.Size = UDim2.new(0, 130, 0, 130)
 	bbEstrela.AlwaysOnTop = true
+	bbEstrela.MaxDistance = 80
 	bbEstrela.Enabled = false
 	bbEstrela.Parent = estrelaParte
 	local rotuloEstrela = Instance.new("TextLabel")
@@ -2512,4 +2516,4 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-print("[Mundo da Nina e do Teo] v25 pronto: bilingue PT/EN, hub com 3 portais, area da Chaleira jogavel, " .. #girando .. " estacoes no museu + boss dragao!")
+print("[Mundo da Nina e do Teo] v26 pronto: bilingue PT/EN, hub com 3 portais, area da Chaleira jogavel, " .. #girando .. " estacoes no museu + boss dragao!")
