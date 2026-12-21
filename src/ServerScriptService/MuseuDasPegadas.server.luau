@@ -6556,24 +6556,26 @@ do
 		local pedra = parte("PedraLisaBaile", Vector3.new(36, 19, 5), Vector3.new(0, 9.5, 57),
 			Color3.fromRGB(196, 192, 205))
 		pedra.Material = Enum.Material.Slate
-		local topo = parte("PedraLisaTopo", Vector3.new(36, 5.5, 5.4), Vector3.new(0, 19.6, 57),
-			Color3.fromRGB(186, 182, 198), Enum.PartType.Ball)
+		local topo = parte("PedraLisaTopo", Vector3.new(36, 5.5, 5.5), Vector3.new(0, 19.6, 57),
+			Color3.fromRGB(186, 182, 198), Enum.PartType.Cylinder)
 		topo.Material = Enum.Material.Slate
 		topo.CanCollide = false
 		for _, lado in ipairs({ -1, 1 }) do
-			local ombro = parte("PedraLisaOmbro", Vector3.new(7, 13, 6.5),
-				Vector3.new(lado * 19.5, 6.5, 57.5), Color3.fromRGB(176, 172, 190), Enum.PartType.Ball)
+			local ombro = parte("PedraLisaOmbro", Vector3.new(13, 7, 7),
+				Vector3.new(lado * 19.5, 6.5, 57.5), Color3.fromRGB(176, 172, 190), Enum.PartType.Cylinder)
+			ombro.CFrame = CFrame.new(ombro.Position) * CFrame.Angles(0, 0, math.rad(90))
 			ombro.Material = Enum.Material.Slate
 			ombro.CanCollide = false
-			local pedrinha = parte("PedraLisaBase", Vector3.new(5.5, 3.4, 4.5),
-				Vector3.new(lado * 15, 1.6, 53.2), Color3.fromRGB(168, 164, 182), Enum.PartType.Ball)
+			local pedrinha = parte("PedraLisaBase", Vector3.new(3.4, 5.5, 5.5),
+				Vector3.new(lado * 15, 1.6, 53.2), Color3.fromRGB(168, 164, 182), Enum.PartType.Cylinder)
+			pedrinha.CFrame = CFrame.new(pedrinha.Position) * CFrame.Angles(0, 0, math.rad(90))
 			pedrinha.Material = Enum.Material.Slate
 			pedrinha.CanCollide = false
 		end
 		-- Veios suaves na face lisa
 		for i, dados in ipairs({ { -11, 15.5, 9 }, { 9, 4.2, 12 }, { 13, 16.8, 7 } }) do
 			local veio = parte("PedraLisaVeio", Vector3.new(dados[3], 0.5, 0.24),
-				Vector3.new(dados[1], dados[2], 54.42), Color3.fromRGB(178, 174, 194), Enum.PartType.Ball)
+				Vector3.new(dados[1], dados[2], 54.42), Color3.fromRGB(178, 174, 194))
 			veio.CFrame = CFrame.new(veio.Position) * CFrame.Angles(0, 0, math.rad(i * 9 - 14))
 			veio.CanCollide = false
 		end
@@ -6589,20 +6591,91 @@ do
 	local sombrasBaile = {}
 	local bolinhasLuz = {}
 	local corSombra = Color3.fromRGB(54, 50, 92)
-	local function pecaSombra(conjunto, nome, tamanho, x, y, cor, forma, giroZ)
-		local p = parte(nome, tamanho, Vector3.new(x, y, 54.15), cor or corSombra, forma)
-		if giroZ then
-			p.CFrame = CFrame.new(p.Position) * CFrame.Angles(0, 0, math.rad(giroZ))
-		end
+	-- CAUSA RAIZ (mesmo bug da baleia v49/v50): PartType.Ball achatado
+	-- (ex. corpo 14x7.6x0.3) renderiza esfera com diametro da MENOR
+	-- dimensao (0.3): os corpos das sombras sumiam e so sobravam os
+	-- retangulos roxos dos membros/galhos. Silhueta plana se faz com
+	-- discos (Cylinder virado de frente) sobrepostos formando a oval,
+	-- e membros/galhos com fileira de discos afunilando (ponta redonda).
+	local sombraBaseBaile = {} -- [peca] = CFrame base, p/ o balanco
+	local sombraAtualBaile = nil
+	local function registrarSombra(conjunto, p)
 		p.CanCollide = false
 		p.Transparency = 1
 		if not sombrasBaile[conjunto] then
 			sombrasBaile[conjunto] = {}
 		end
 		table.insert(sombrasBaile[conjunto], p)
+		sombraBaseBaile[p] = p.CFrame
 		return p
 	end
+	local function discoSombra(conjunto, nome, diametro, espessura, x, y, cor)
+		local p = parte(nome, Vector3.new(espessura, diametro, diametro),
+			Vector3.new(x, y, 54.15), cor or corSombra, Enum.PartType.Cylinder)
+		p.CFrame = CFrame.new(p.Position) * CFrame.Angles(0, math.rad(90), 0)
+		return registrarSombra(conjunto, p)
+	end
+	local function pecaSombra(conjunto, nome, tamanho, x, y, cor, forma, giroZ)
+		local ang = math.rad(giroZ or 0)
+		local cosA, sinA = math.cos(ang), math.sin(ang)
+		local function pos(dx, dy)
+			return x + dx * cosA - dy * sinA, y + dx * sinA + dy * cosA
+		end
+		local maior = math.max(tamanho.X, tamanho.Y)
+		local menor = math.min(tamanho.X, tamanho.Y)
+		if forma == Enum.PartType.Ball and maior / menor < 1.4 then
+			-- Quase redonda (orelha, olho, pe): um disco so
+			return discoSombra(conjunto, nome, (tamanho.X + tamanho.Y) / 2, tamanho.Z, x, y, cor)
+		end
+		if forma == Enum.PartType.Ball or maior / menor > 1.8 then
+			-- Oval (corpo, asa, folha) ou membro/galho alongado:
+			-- fileira de discos ao longo do eixo maior; na oval o
+			-- diametro afina nas pontas, no membro afunila de leve
+			local horizontal = tamanho.X >= tamanho.Y
+			local alcance = (maior - menor) / 2
+			local passos = math.max(2, math.ceil((maior - menor) / (menor * 0.5)))
+			local primeira = nil
+			for i = 0, passos do
+				local t = -1 + 2 * i / passos
+				local fator
+				if forma == Enum.PartType.Ball then
+					fator = math.max(0.5, math.sqrt(math.max(0.12, 1 - t * t * 0.82)))
+				else
+					fator = 1 - 0.3 * math.abs(t)
+				end
+				local dx = horizontal and t * alcance or 0
+				local dy = horizontal and 0 or t * alcance
+				local px, py = pos(dx, dy)
+				local p = discoSombra(conjunto, nome, menor * fator, tamanho.Z, px, py, cor)
+				primeira = primeira or p
+			end
+			return primeira
+		end
+		local p = parte(nome, tamanho, Vector3.new(x, y, 54.15), cor or corSombra, forma)
+		if giroZ then
+			p.CFrame = CFrame.new(p.Position) * CFrame.Angles(0, 0, math.rad(giroZ))
+		end
+		return registrarSombra(conjunto, p)
+	end
+	-- Balanco da danca: o conjunto visivel desliza de leve na pedra,
+	-- como sombra de lanterna (folhas e danca mais soltas, asas lenta)
+	local function animarSombrasBaile(t)
+		if not sombraAtualBaile then return end
+		local amp = sombraAtualBaile == "asas" and 0.18 or 0.38
+		local dx = math.sin(t * 1.6) * amp
+		local dy = math.sin(t * 2.3) * amp * 0.55
+		local function balancar(conjunto)
+			for _, p in ipairs(sombrasBaile[conjunto] or {}) do
+				p.CFrame = sombraBaseBaile[p] + Vector3.new(dx, dy, 0)
+			end
+		end
+		balancar(sombraAtualBaile)
+		if sombraAtualBaile == "nina" then
+			balancar("orelhasInclinadas")
+		end
+	end
 	local function mostrarSombra(conjunto)
+		sombraAtualBaile = conjunto
 		for nome, pecas in pairs(sombrasBaile) do
 			for _, p in ipairs(pecas) do
 				p.Transparency = nome == conjunto and 0.1 or 1
@@ -6683,8 +6756,9 @@ do
 		pecaSombra("folha", "SombraFolhaLilaPonta", Vector3.new(8, 5, 0.3), 10.6, 13.6, nil, Enum.PartType.Ball, -32)
 		pecaSombra("folha", "SombraFolhaLilaCaule", Vector3.new(7, 1.1, 0.3), -11.5, 6.8, nil, nil, -24)
 		for _, dados in ipairs({ { -5.6, 13.2 }, { 0.4, 9.4 }, { 6.2, 12.6 } }) do
-			local bolinha = parte("BolinhaLuzPedra", Vector3.new(3.6, 3.6, 0.36),
-				Vector3.new(dados[1], dados[2], 54.05), Color3.fromRGB(255, 232, 150), Enum.PartType.Ball)
+			local bolinha = parte("BolinhaLuzPedra", Vector3.new(0.36, 3.6, 3.6),
+				Vector3.new(dados[1], dados[2], 54.05), Color3.fromRGB(255, 232, 150), Enum.PartType.Cylinder)
+			bolinha.CFrame = CFrame.new(bolinha.Position) * CFrame.Angles(0, math.rad(90), 0)
 			bolinha.CanCollide = false
 			bolinha.Material = Enum.Material.Neon
 			bolinha.Transparency = 1
@@ -8369,6 +8443,7 @@ do
 	RunService.Heartbeat:Connect(function()
 		local t = os.clock()
 		atualizarGuiaBaile(t)
+		animarSombrasBaile(t)
 		if luzLanterna.Enabled then
 			luzLanterna.Brightness = 2.05 + math.sin(t * 7.3) * 0.14 + math.sin(t * 13.1) * 0.07
 			lanterna.roll = math.sin(t * 1.15) * 2.4
@@ -8378,7 +8453,7 @@ do
 			local bolinha = bolinhasLuz[aventuraBaile.batidas + 1]
 			if bolinha then
 				local pulso = 3.6 + math.sin(t * 4.2) * 0.55
-				bolinha.Size = Vector3.new(pulso, pulso, 0.36)
+				bolinha.Size = Vector3.new(0.36, pulso, pulso)
 			end
 		end
 		if aventuraBaile.fase < 12 then
@@ -9682,4 +9757,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v52 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
+print("[Mundo da Nina e do Teo] v53 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
