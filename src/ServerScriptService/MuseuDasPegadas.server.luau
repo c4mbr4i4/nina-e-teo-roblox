@@ -1,4 +1,4 @@
--- Mundo da Nina e do Teo (v12): hub central com portais para as
+-- Mundo da Nina e do Teo (v13): hub central com portais para as
 -- aventuras de cada livro. Tudo num lugar so: hub na origem, Museu das
 -- Pegadas em x=400, Nuvem em x=-400, Chaleira em z=400.
 -- Como usar: Rojo sincroniza este script; aperte Play no Studio.
@@ -23,6 +23,15 @@ local ESTACOES = {
 local antigo = workspace:FindFirstChild("MuseuDasPegadas")
 if antigo then
 	antigo:Destroy()
+end
+
+-- Remove QUALQUER SpawnLocation pre-existente (ex.: o padrao da
+-- baseplate, no meio do mapa): o unico spawn do jogo e o do hub,
+-- criado abaixo. Sem isso o Roblox pode nascer o jogador no meio.
+for _, descendente in ipairs(workspace:GetDescendants()) do
+	if descendente:IsA("SpawnLocation") then
+		descendente:Destroy()
+	end
 end
 
 local mundo = Instance.new("Folder")
@@ -185,6 +194,29 @@ spawn.Neutral = true
 spawn.Color = Color3.fromRGB(240, 225, 180)
 spawn.Material = Enum.Material.SmoothPlastic
 spawn.Parent = mundo
+
+-- Garantia extra: todo nascimento/respawn comeca na entrada do hub,
+-- olhando para dentro (Nina/Téo, portais e casinha a frente), mesmo
+-- que o personagem tenha nascido antes deste script rodar.
+local function posicionarNaEntrada(personagem)
+	local raiz = personagem:WaitForChild("HumanoidRootPart", 10)
+	if raiz then
+		raiz.CFrame = CFrame.lookAt(Vector3.new(0, 3, -108), Vector3.new(0, 3, -88))
+		raiz.AssemblyLinearVelocity = Vector3.zero
+	end
+end
+local function ligarNascimento(jogador)
+	jogador.CharacterAdded:Connect(function(personagem)
+		task.spawn(posicionarNaEntrada, personagem)
+	end)
+	if jogador.Character then
+		task.spawn(posicionarNaEntrada, jogador.Character)
+	end
+end
+Players.PlayerAdded:Connect(ligarNascimento)
+for _, jogador in ipairs(Players:GetPlayers()) do
+	ligarNascimento(jogador)
+end
 
 -- Cerca simples do hub (com abertura atras do spawn)
 do
@@ -1270,4 +1302,4 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-print("[Mundo da Nina e do Teo] v12 pronto: hub com 3 portais (Nuvem, Museu, Chaleira), " .. #girando .. " estacoes no museu + boss dragao!")
+print("[Mundo da Nina e do Teo] v13 pronto: hub com 3 portais (Nuvem, Museu, Chaleira), " .. #girando .. " estacoes no museu + boss dragao!")
