@@ -1,4 +1,4 @@
--- Mundo da Nina e do Teo (v16 bilingue PT/EN): hub central com portais para as
+-- Mundo da Nina e do Teo (v17 bilingue PT/EN): hub central com portais para as
 -- aventuras de cada livro. Tudo num lugar so: hub na origem, Museu das
 -- Pegadas em x=400, Nuvem em x=-400, Chaleira em z=400.
 -- Como usar: Rojo sincroniza este script; aperte Play no Studio.
@@ -47,6 +47,20 @@ local TEXTOS = {
 		vitoria = "🎉 O dragão virou amigo do Museu! Você venceu!",
 		coragemVoltou = "💛 A coragem voltou! Tente de novo!",
 		idiomaSelecionado = "Idioma: Português 🇧🇷",
+		chaleiraMissao = "🐉 Ajude o Brasa a fazer o pão! Chegue perto da chaleira ✨",
+		brasaOi = "Sou Brasa! É meu primeiro dia de dragão padeiro! 🐉",
+		soproMissao = "🔥 Sopre de mansinho! Pise em SOPRAR na zona verde (%d/3)",
+		soproCerto = "Isso! Chama pequena e redonda! 🔥 (%d/3)",
+		soproForte = "Toc! Sopro forte demais, o pãozinho ficou duro 😅 Tenta de novo!",
+		teoDica = "🐸 Téo: Como você sopra quando a sopa está quente?",
+		solOi = "Tem pão por aí? 🐰",
+		coletaMissao = "🧺 Pegue os itens do pão para todos! (%d/4)",
+		itemPegou = "Pegou %s! 🧺 (%d/4)",
+		entregarMissao = "🧺 Leve tudo para a mesa! 🍞",
+		chaleiraVitoria = "🎉 Pão em forma de dragão! Você conseguiu! ⭐",
+		brasaFinal = "Amanhã a gente faz pão em forma de sapo? 🐸🍞",
+		soprar = "SOPRAR 💨",
+		itemFarinha = "a farinha", itemGeleia = "a geleia", itemPratos = "os pratos", itemTravesseiro = "o travesseiro",
 		animais = { "Pati, a pata", "Bento, o coelho", "Mimi, a caracol", "Lili, a lagarta", "A formiga", "Nina e Téo" },
 	},
 	en = {
@@ -73,6 +87,20 @@ local TEXTOS = {
 		vitoria = "🎉 The dragon became the Museum's friend! You won!",
 		coragemVoltou = "💛 Your courage is back! Try again!",
 		idiomaSelecionado = "Language: English 🇺🇸",
+		chaleiraMissao = "🐉 Help Ember bake the bread! Walk up to the teapot ✨",
+		brasaOi = "I'm Ember! It's my first day as a baker dragon! 🐉",
+		soproMissao = "🔥 Blow gently! Step on BLOW in the green zone (%d/3)",
+		soproCerto = "That's it! A small, round flame! 🔥 (%d/3)",
+		soproForte = "Toc! Too strong, the little bread got hard 😅 Try again!",
+		teoDica = "🐸 Téo: How do you blow when the soup is hot?",
+		solOi = "Is there bread? 🐰",
+		coletaMissao = "🧺 Collect the items for bread for everyone! (%d/4)",
+		itemPegou = "Got %s! 🧺 (%d/4)",
+		entregarMissao = "🧺 Take everything to the table! 🍞",
+		chaleiraVitoria = "🎉 Dragon-shaped bread! You did it! ⭐",
+		brasaFinal = "Tomorrow, can we make frog-shaped bread? 🐸🍞",
+		soprar = "BLOW 💨",
+		itemFarinha = "the flour", itemGeleia = "the jam", itemPratos = "the plates", itemTravesseiro = "the pillow",
 		animais = { "Pati the duck", "Bento the rabbit", "Mimi the snail", "Lili the caterpillar", "The ant", "Nina and Téo" },
 	},
 }
@@ -396,7 +424,7 @@ criarPortal(Vector3.new(-52, 0, 8), Color3.fromRGB(140, 200, 255), "nuvem",
 criarPortal(Vector3.new(0, 0, 20), Color3.fromRGB(255, 180, 90), "museu",
 	OFFSET_MUSEU + Vector3.new(0, 3, -40), Vector3.new(0, 0, 1), "CONTADOR")
 criarPortal(Vector3.new(52, 0, 8), Color3.fromRGB(255, 130, 110), "chaleira",
-	OFFSET_CHALEIRA + Vector3.new(0, 3, -30), Vector3.new(0, 0, 1), "chaleiraEmBreveHud")
+	OFFSET_CHALEIRA + Vector3.new(0, 3, -30), Vector3.new(0, 0, 1), "chaleiraMissao")
 
 -- Placa de selecao de idioma (bandeiras desenhadas em pecas) -------------
 -- Logo apos o spawn, dos dois lados do caminho, antes da Nina e do Teo.
@@ -1439,47 +1467,652 @@ do
 	table.insert(flutuando, { parte = boquinha, base = boquinha.Position, fase = 0 })
 end
 
--- Dragao da Chaleira: chaleira gigante com o Brasa espiando
+-- Dragao da Chaleira: area jogavel em 3 atos ----------------------------
+-- Ato 1: a chaleira treme, a tampa pula e o Brasa aparece.
+-- Ato 2: mini-game do sopro (pisar em SOPRAR com o marcador na zona
+-- verde = sopro suave; na vermelha o paozinho faz "toc!").
+-- Ato 3: Sol chega no portao, coleta de 4 itens, entrega na mesa e o
+-- pao em forma de dragao sai do forno. Depois a area reseta.
 do
-	areaEmBreve(OFFSET_CHALEIRA, Color3.fromRGB(245, 215, 160), "chaleiraEmBreve")
-	local metal = Color3.fromRGB(200, 90, 80)
-	local corpo = parte("ChaleiraCorpo", Vector3.new(16, 13, 16), Vector3.new(0, 6.5, 6), metal)
-	corpo.Shape = Enum.PartType.Ball
-	local tampa = parte("ChaleiraTampa", Vector3.new(7, 2.4, 7), Vector3.new(3.5, 13.6, 6), Color3.fromRGB(170, 70, 60))
-	tampa.Shape = Enum.PartType.Ball
-	tampa.CFrame = CFrame.new(tampa.Position) * CFrame.Angles(0, 0, math.rad(24))
-	-- Bico curvo (cilindro inclinado) e alca (tres pedacos)
-	local bico = parte("ChaleiraBico", Vector3.new(9, 2.6, 2.6), Vector3.new(-9.5, 8.5, 6), metal)
-	bico.Shape = Enum.PartType.Cylinder
-	bico.CFrame = CFrame.new(bico.Position) * CFrame.Angles(0, 0, math.rad(55))
-	parte("ChaleiraAlcaTopo", Vector3.new(1.4, 1.4, 9), Vector3.new(10.5, 12.5, 6), Color3.fromRGB(110, 75, 45))
+	deslocamentoAtual = OFFSET_CHALEIRA
+	parte("ChaoChaleira", Vector3.new(130, 1, 130), Vector3.new(0, -0.45, 0), Color3.fromRGB(150, 215, 130))
+	placaComTexto(Vector3.new(0, 9, 44), Vector3.new(34, 7, 1), "chaleira",
+		Color3.fromRGB(150, 105, 65), Color3.fromRGB(255, 248, 220))
+	parte("PlacaChaleiraPosteEsq", Vector3.new(1.2, 8, 1.2), Vector3.new(-14, 4, 44), corMadeiraEscura)
+	parte("PlacaChaleiraPosteDir", Vector3.new(1.2, 8, 1.2), Vector3.new(14, 4, 44), corMadeiraEscura)
+
+	-- Cerca do quintal (abertura no portao, canto direito da frente)
+	trechoCerca(-58, -48, 26, -48)
+	trechoCerca(42, -48, 58, -48)
+	trechoCerca(-58, -48, -58, 52)
+	trechoCerca(58, -48, 58, 52)
+	trechoCerca(-58, 52, 58, 52)
+	arvore(-48, 38, 1.1)
+	arvore(48, 40, 1)
+	arvore(-50, -36, 0.95)
+	arvore(50, 6, 1.05)
+
+	-- Portaozinho onde a Sol aparece
 	for _, lado in ipairs({ -1, 1 }) do
-		parte("ChaleiraAlcaLado", Vector3.new(1.4, 6, 1.4), Vector3.new(10.5, 9.5, 6 + lado * 4), Color3.fromRGB(110, 75, 45))
+		parte("PortaoChaleiraPoste", Vector3.new(1, 7, 1), Vector3.new(34 + lado * 8, 3.5, -48), corMadeiraEscura)
+		local bola = parte("PortaoChaleiraBola", Vector3.new(1.5, 1.5, 1.5), Vector3.new(34 + lado * 8, 7.4, -48), Color3.fromRGB(255, 180, 90))
+		bola.Shape = Enum.PartType.Ball
 	end
-	for i, dx in ipairs({ -4.5, 0, 4.5 }) do
-		local bolinha = parte("ChaleiraBolinha", Vector3.new(2.2, 2.2, 1), Vector3.new(dx, 5.5, -1.6), Color3.fromRGB(255, 235, 190))
-		bolinha.Shape = Enum.PartType.Ball
+	parte("PortaoChaleiraViga", Vector3.new(17, 1, 1), Vector3.new(34, 6.8, -48), corMadeira)
+
+	-- Tapete de chegada
+	local chegada = parte("ChegadaChaleira", Vector3.new(0.35, 9, 9), Vector3.new(0, 0.2, -38), Color3.fromRGB(240, 225, 180))
+	chegada.Shape = Enum.PartType.Cylinder
+	chegada.CFrame = CFrame.new(chegada.Position) * CFrame.Angles(0, 0, math.rad(90))
+	chegada.CanCollide = false
+
+	-- Chaleira gigante no centro (grupo que treme no Ato 1)
+	local chaleiraGrupo = {} -- { parte, base (posicao local) }
+	local function pecaChaleira(nome, tamanho, posicao, cor, forma)
+		local p = parte(nome, tamanho, posicao, cor)
+		if forma then
+			p.Shape = forma
+		end
+		table.insert(chaleiraGrupo, { parte = p, base = posicao })
+		return p
+	end
+	local metal = Color3.fromRGB(200, 90, 80)
+	pecaChaleira("ChaleiraCorpo", Vector3.new(15, 12, 15), Vector3.new(0, 6, 8), metal, Enum.PartType.Ball)
+	local tampa = pecaChaleira("ChaleiraTampa", Vector3.new(6.5, 2.2, 6.5), Vector3.new(0, 12.4, 8), Color3.fromRGB(170, 70, 60), Enum.PartType.Ball)
+	local bico = pecaChaleira("ChaleiraBico", Vector3.new(8.5, 2.4, 2.4), Vector3.new(-9, 8, 8), metal, Enum.PartType.Cylinder)
+	bico.CFrame = CFrame.new(bico.Position) * CFrame.Angles(0, 0, math.rad(55))
+	pecaChaleira("ChaleiraAlcaTopo", Vector3.new(1.3, 1.3, 8.5), Vector3.new(9.8, 11.5, 8), corMadeiraEscura)
+	for _, lado in ipairs({ -1, 1 }) do
+		pecaChaleira("ChaleiraAlcaLado", Vector3.new(1.3, 5.5, 1.3), Vector3.new(9.8, 8.8, 8 + lado * 3.8), corMadeiraEscura)
+	end
+	for _, dx in ipairs({ -4.2, 0, 4.2 }) do
+		local bolinha = pecaChaleira("ChaleiraBolinha", Vector3.new(2, 2, 1), Vector3.new(dx, 5, 1.2), Color3.fromRGB(255, 235, 190), Enum.PartType.Ball)
 		bolinha.CanCollide = false
 	end
-	-- Brasa espiando de dentro (cabecinha verde com chifres e asinhas)
-	local verde = Color3.fromRGB(95, 200, 130)
-	local cabeca = parte("BrasaCabeca", Vector3.new(5.2, 4.6, 4.8), Vector3.new(-1.5, 14.2, 6), verde)
-	cabeca.Shape = Enum.PartType.Ball
-	cabeca.CanCollide = false
-	table.insert(flutuando, { parte = cabeca, base = cabeca.Position, fase = 1.2 })
-	parte("BrasaFocinho", Vector3.new(3, 2.2, 2.4), Vector3.new(-1.5, 13.4, 3.4), Color3.fromRGB(190, 240, 200)).Shape = Enum.PartType.Ball
-	for _, lado in ipairs({ -1, 1 }) do
-		local olho = parte("BrasaOlho", Vector3.new(0.85, 0.85, 0.85), Vector3.new(-1.5 + lado * 1.5, 15.1, 3.9), Color3.fromRGB(35, 35, 45))
-		olho.Shape = Enum.PartType.Ball
-		olho.CanCollide = false
-		local chifre = parte("BrasaChifre", Vector3.new(2.6, 0.7, 0.7), Vector3.new(-1.5 + lado * 1.7, 17.2, 6.6), Color3.fromRGB(240, 225, 190))
-		chifre.Shape = Enum.PartType.Cylinder
-		chifre.CFrame = CFrame.new(chifre.Position) * CFrame.Angles(0, 0, math.rad(90 + lado * 18))
-		chifre.CanCollide = false
-		local asa = parte("BrasaAsa", Vector3.new(4.6, 3.2, 0.5), Vector3.new(-1.5 + lado * 4.6, 14.6, 7.6), Color3.fromRGB(255, 190, 120))
-		asa.CFrame = CFrame.new(asa.Position) * CFrame.Angles(0, math.rad(lado * -28), math.rad(lado * 22))
-		asa.CanCollide = false
+
+	-- Brasa, o dragaozinho (grupo movel; comeca escondido na chaleira)
+	local brasaGrupo = {} -- { parte, deslocamento local }
+	local function pecaBrasa(nome, tamanho, desloc, cor, forma)
+		local p = parte(nome, tamanho, Vector3.new(0, 6, 8) + desloc, cor)
+		if forma then
+			p.Shape = forma
+		end
+		p.CanCollide = false
+		table.insert(brasaGrupo, { parte = p, desloc = desloc })
+		return p
 	end
+	local verdeBrasa = Color3.fromRGB(95, 200, 130)
+	local brasaCabeca = pecaBrasa("BrasaCabeca", Vector3.new(3.4, 3, 3.2), Vector3.new(0, 2.6, 0), verdeBrasa, Enum.PartType.Ball)
+	pecaBrasa("BrasaCorpo", Vector3.new(3, 3.2, 3), Vector3.new(0, 0, 0.3), verdeBrasa, Enum.PartType.Ball)
+	pecaBrasa("BrasaBarriga", Vector3.new(2, 2.4, 1.2), Vector3.new(0, -0.2, -1.3), Color3.fromRGB(255, 240, 200), Enum.PartType.Ball)
+	pecaBrasa("BrasaFocinho", Vector3.new(2, 1.4, 1.6), Vector3.new(0, 2.1, -1.7), Color3.fromRGB(190, 240, 200), Enum.PartType.Ball)
+	for _, lado in ipairs({ -1, 1 }) do
+		pecaBrasa("BrasaOlho", Vector3.new(0.6, 0.6, 0.6), Vector3.new(lado * 1, 3.1, -1.5), Color3.fromRGB(35, 35, 45), Enum.PartType.Ball)
+		pecaBrasa("BrasaBochecha", Vector3.new(0.8, 0.55, 0.4), Vector3.new(lado * 1.55, 2.3, -1.3), Color3.fromRGB(255, 170, 150), Enum.PartType.Ball)
+		local chifre = pecaBrasa("BrasaChifre", Vector3.new(1.9, 0.55, 0.55), Vector3.new(lado * 1.1, 4.4, 0.5), Color3.fromRGB(240, 225, 190), Enum.PartType.Cylinder)
+		chifre.CFrame = CFrame.new(chifre.Position) * CFrame.Angles(0, 0, math.rad(90 + lado * 20))
+		local asa = pecaBrasa("BrasaAsa", Vector3.new(3.4, 2.4, 0.4), Vector3.new(lado * 2.7, 1.4, 1.2), Color3.fromRGB(255, 190, 120))
+		asa.CFrame = CFrame.new(asa.Position) * CFrame.Angles(0, math.rad(lado * -28), math.rad(lado * 24))
+		pecaBrasa("BrasaPata", Vector3.new(0.9, 0.9, 1.3), Vector3.new(lado * 1.1, -1.8, -0.7), verdeBrasa, Enum.PartType.Ball)
+	end
+	-- Cauda enrolada nas patas (anel de esferas)
+	for i = 0, 7 do
+		local a = i / 8 * math.pi * 2
+		pecaBrasa("BrasaCauda", Vector3.new(0.85, 0.85, 0.85),
+			Vector3.new(math.cos(a) * 1.9, -2 + math.sin(i * 1.3) * 0.15, math.sin(a) * 1.9 - 0.3),
+			Color3.fromRGB(75, 180, 115), Enum.PartType.Ball)
+	end
+	-- Balao do Brasa (texto muda por ato, sempre no idioma selecionado)
+	local bbBrasa = Instance.new("BillboardGui")
+	bbBrasa.Size = UDim2.new(0, 360, 0, 64)
+	bbBrasa.StudsOffset = Vector3.new(0, 4.2, 0)
+	bbBrasa.AlwaysOnTop = false
+	bbBrasa.MaxDistance = 90
+	bbBrasa.Enabled = false
+	bbBrasa.Parent = brasaCabeca
+	local rotuloBrasa = Instance.new("TextLabel")
+	rotuloBrasa.Size = UDim2.fromScale(1, 1)
+	rotuloBrasa.BackgroundColor3 = Color3.fromRGB(45, 32, 20)
+	rotuloBrasa.BackgroundTransparency = 0.25
+	rotuloBrasa.Font = Enum.Font.FredokaOne
+	rotuloBrasa.TextScaled = true
+	rotuloBrasa.TextWrapped = true
+	rotuloBrasa.TextColor3 = Color3.new(1, 1, 1)
+	rotuloBrasa.Parent = bbBrasa
+	local itemTextoBrasa = { rotulo = rotuloBrasa, chave = "brasaOi" }
+	rotuloBrasa.Text = TEXTOS[idiomaMundo].brasaOi
+	table.insert(textosDinamicos, itemTextoBrasa)
+
+	-- Nina e Teo da area, de frente para quem chega
+	local function npcSimples(base, ehNina)
+		if ehNina then
+			local marrom = Color3.fromRGB(150, 105, 70)
+			local claro = Color3.fromRGB(190, 145, 100)
+			pecaNpc("NinaChaleiraCorpo", Vector3.new(3.4, 2.6, 4.2), base + Vector3.new(0, 1.7, 0), marrom, Enum.PartType.Ball)
+			pecaNpc("NinaChaleiraCabeca", Vector3.new(2.4, 2.1, 2.2), base + Vector3.new(0, 3.3, -1.4), marrom, Enum.PartType.Ball)
+			pecaNpc("NinaChaleiraFocinho", Vector3.new(1.7, 1.2, 1.4), base + Vector3.new(0, 2.9, -2.7), claro, Enum.PartType.Ball)
+			for _, lado in ipairs({ -1, 1 }) do
+				pecaNpc("NinaChaleiraOrelha", Vector3.new(0.7, 0.7, 0.35), base + Vector3.new(lado * 0.95, 4.35, -1.2), claro, Enum.PartType.Ball)
+				pecaNpc("NinaChaleiraOlho", Vector3.new(0.42, 0.42, 0.42), base + Vector3.new(lado * 0.75, 3.7, -2.35), Color3.fromRGB(35, 25, 20), Enum.PartType.Ball)
+				pecaNpc("NinaChaleiraPata", Vector3.new(0.85, 1.1, 0.85), base + Vector3.new(lado * 1.15, 0.55, -1.3), claro)
+				pecaNpc("NinaChaleiraPataTras", Vector3.new(0.85, 1.1, 0.85), base + Vector3.new(lado * 1.15, 0.55, 1.4), claro)
+			end
+		else
+			local verde = Color3.fromRGB(85, 190, 95)
+			local claro = Color3.fromRGB(215, 245, 190)
+			pecaNpc("TeoChaleiraCorpo", Vector3.new(3, 2.7, 2.8), base + Vector3.new(0, 1.6, 0), verde, Enum.PartType.Ball)
+			pecaNpc("TeoChaleiraBarriga", Vector3.new(2, 2, 1.2), base + Vector3.new(0, 1.35, -1.15), claro, Enum.PartType.Ball)
+			for _, lado in ipairs({ -1, 1 }) do
+				pecaNpc("TeoChaleiraOlhoBase", Vector3.new(0.95, 0.95, 0.95), base + Vector3.new(lado * 0.8, 3.15, -0.7), verde, Enum.PartType.Ball)
+				pecaNpc("TeoChaleiraOlho", Vector3.new(0.72, 0.72, 0.72), base + Vector3.new(lado * 0.8, 3.3, -1.05), Color3.new(1, 1, 1), Enum.PartType.Ball)
+				pecaNpc("TeoChaleiraPupila", Vector3.new(0.36, 0.36, 0.36), base + Vector3.new(lado * 0.8, 3.35, -1.42), Color3.fromRGB(30, 30, 40), Enum.PartType.Ball)
+				pecaNpc("TeoChaleiraPerna", Vector3.new(1.5, 0.8, 2.2), base + Vector3.new(lado * 1.7, 0.4, 0.5), verde, Enum.PartType.Ball)
+			end
+		end
+	end
+	npcSimples(Vector3.new(-15, 0, -6), true)
+	npcSimples(Vector3.new(15, 0, -6), false)
+
+	-- Mesa com massa (entrega do Ato 3)
+	parte("MesaChaleiraTampo", Vector3.new(13, 0.8, 8), Vector3.new(-28, 3.2, 18), corMadeira)
+	for _, dx in ipairs({ -5.5, 5.5 }) do
+		for _, dz in ipairs({ -3, 3 }) do
+			parte("MesaChaleiraPerna", Vector3.new(0.9, 3.2, 0.9), Vector3.new(-28 + dx, 1.6, 18 + dz), corMadeiraEscura)
+		end
+	end
+	local massa = parte("MassaPao", Vector3.new(5.5, 3, 5.5), Vector3.new(-30, 5.1, 18), Color3.fromRGB(250, 235, 200), Enum.PartType.Ball)
+	massa.CanCollide = false
+
+	-- Forno de barro com boca em arco (lado direito)
+	local barro = Color3.fromRGB(185, 120, 85)
+	local forno = parte("FornoCorpo", Vector3.new(15, 11, 13), Vector3.new(28, 5.5, 22), barro, Enum.PartType.Ball)
+	forno.CanCollide = true
+	local boca = parte("FornoBoca", Vector3.new(7, 6.5, 1.2), Vector3.new(28, 3.6, 15.2), Color3.fromRGB(45, 30, 25), Enum.PartType.Ball)
+	boca.CanCollide = false
+	local arco = parte("FornoArco", Vector3.new(9, 8, 0.8), Vector3.new(28, 4.2, 15.7), Color3.fromRGB(160, 100, 70), Enum.PartType.Ball)
+	arco.CanCollide = false
+	arco.Transparency = 0.35
+	local chamineForno = parte("FornoChamine", Vector3.new(2.2, 5, 2.2), Vector3.new(28, 12.5, 24), barro, Enum.PartType.Cylinder)
+	chamineForno.CFrame = CFrame.new(chamineForno.Position) * CFrame.Angles(0, 0, math.rad(90))
+	-- Chama pequena e redonda na boca (aparece no sopro certo)
+	local chama = parte("ChamaForno", Vector3.new(2.6, 2.6, 1.4), Vector3.new(28, 3.4, 14.6), Color3.fromRGB(255, 160, 60), Enum.PartType.Ball)
+	chama.Material = Enum.Material.Neon
+	chama.CanCollide = false
+	chama.Transparency = 1
+	-- Bandeja com paozinho (faz "toc!" no sopro forte)
+	parte("Bandeja", Vector3.new(6, 0.5, 5), Vector3.new(19, 2.6, 10), Color3.fromRGB(170, 175, 185))
+	parte("BandejaPe", Vector3.new(0.8, 2.6, 0.8), Vector3.new(19, 1.3, 10), corMadeiraEscura)
+	local paozinho = parte("PaozinhoToc", Vector3.new(2.6, 1.8, 2.6), Vector3.new(19, 3.8, 10), Color3.fromRGB(215, 165, 95), Enum.PartType.Ball)
+	paozinho.CanCollide = false
+	local paozinhoBase = paozinho.Position
+
+	-- Barra de sopro acima do forno: vermelho | verde | vermelho
+	local barraCentro = Vector3.new(28, 15.5, 14)
+	parte("BarraSoproFundo", Vector3.new(19, 2.4, 0.6), barraCentro, Color3.fromRGB(70, 50, 35))
+	parte("BarraSoproVermelhoEsq", Vector3.new(6, 1.5, 0.7), barraCentro + Vector3.new(-6, 0, -0.1), Color3.fromRGB(230, 80, 70))
+	parte("BarraSoproVerde", Vector3.new(6, 1.5, 0.7), barraCentro + Vector3.new(0, 0, -0.1), Color3.fromRGB(90, 210, 110))
+	parte("BarraSoproVermelhoDir", Vector3.new(6, 1.5, 0.7), barraCentro + Vector3.new(6, 0, -0.1), Color3.fromRGB(230, 80, 70))
+	local marcador = parte("BarraSoproMarcador", Vector3.new(1.1, 2.9, 1), barraCentro + Vector3.new(0, 0, -0.4), Color3.new(1, 1, 1))
+	marcador.Material = Enum.Material.Neon
+	marcador.CanCollide = false
+	local marcadorBase = marcador.Position
+
+	-- Tapete SOPRAR em frente ao forno
+	local tapeteSoprar = parte("TapeteSoprar", Vector3.new(9, 0.35, 6), Vector3.new(28, 0.25, 4), Color3.fromRGB(255, 205, 120))
+	tapeteSoprar.CanCollide = false
+	local guiSoprar = Instance.new("SurfaceGui")
+	guiSoprar.Face = Enum.NormalId.Top
+	guiSoprar.Parent = tapeteSoprar
+	local textoSoprar = Instance.new("TextLabel")
+	textoSoprar.Size = UDim2.fromScale(1, 1)
+	textoSoprar.BackgroundTransparency = 1
+	textoSoprar.Font = Enum.Font.FredokaOne
+	textoSoprar.TextScaled = true
+	textoSoprar.TextColor3 = Color3.fromRGB(70, 45, 25)
+	registrarTexto(textoSoprar, "soprar")
+	textoSoprar.Parent = guiSoprar
+
+	-- Sol, a coelha com cestinha (escondida ate o Ato 3)
+	local solGrupo = {}
+	local function pecaSol(nome, tamanho, posicao, cor, forma)
+		local p = parte(nome, tamanho, posicao, cor)
+		if forma then
+			p.Shape = forma
+		end
+		p.CanCollide = false
+		p.Transparency = 1
+		table.insert(solGrupo, p)
+		return p
+	end
+	local solBase = Vector3.new(34, 0, -40)
+	local peloSol = Color3.fromRGB(245, 235, 225)
+	local solCorpo = pecaSol("SolCorpo", Vector3.new(2.6, 2.8, 2.4), solBase + Vector3.new(0, 1.7, 0), peloSol, Enum.PartType.Ball)
+	pecaSol("SolCabeca", Vector3.new(2.3, 2.2, 2.2), solBase + Vector3.new(0, 3.9, -0.3), peloSol, Enum.PartType.Ball)
+	for _, lado in ipairs({ -1, 1 }) do
+		pecaSol("SolOrelha", Vector3.new(0.75, 3, 0.4), solBase + Vector3.new(lado * 0.7, 6.2, 0), peloSol, Enum.PartType.Ball)
+		pecaSol("SolOrelhaDentro", Vector3.new(0.4, 2.2, 0.3), solBase + Vector3.new(lado * 0.7, 6.1, -0.25), Color3.fromRGB(255, 185, 200), Enum.PartType.Ball)
+		pecaSol("SolOlho", Vector3.new(0.4, 0.4, 0.4), solBase + Vector3.new(lado * 0.65, 4.2, -1.35), Color3.fromRGB(35, 30, 35), Enum.PartType.Ball)
+		pecaSol("SolPe", Vector3.new(1.1, 0.5, 1.8), solBase + Vector3.new(lado * 0.85, 0.3, -0.7), peloSol, Enum.PartType.Ball)
+	end
+	pecaSol("SolNariz", Vector3.new(0.5, 0.4, 0.4), solBase + Vector3.new(0, 3.75, -1.45), Color3.fromRGB(255, 150, 170), Enum.PartType.Ball)
+	pecaSol("SolCesta", Vector3.new(2.6, 1.8, 2.2), solBase + Vector3.new(2.6, 1.4, -0.8), corMadeira)
+	pecaSol("SolGeleia1", Vector3.new(0.9, 1.1, 0.9), solBase + Vector3.new(2.1, 2.7, -0.8), Color3.fromRGB(200, 60, 90), Enum.PartType.Cylinder)
+	pecaSol("SolGeleia2", Vector3.new(0.9, 1.1, 0.9), solBase + Vector3.new(3.2, 2.7, -0.8), Color3.fromRGB(240, 160, 60), Enum.PartType.Cylinder)
+	local bbSol = Instance.new("BillboardGui")
+	bbSol.Size = UDim2.new(0, 260, 0, 56)
+	bbSol.StudsOffset = Vector3.new(0, 4.6, 0)
+	bbSol.MaxDistance = 90
+	bbSol.Enabled = false
+	bbSol.Parent = solCorpo
+	local rotuloSol = Instance.new("TextLabel")
+	rotuloSol.Size = UDim2.fromScale(1, 1)
+	rotuloSol.BackgroundColor3 = Color3.fromRGB(45, 32, 20)
+	rotuloSol.BackgroundTransparency = 0.25
+	rotuloSol.Font = Enum.Font.FredokaOne
+	rotuloSol.TextScaled = true
+	rotuloSol.TextColor3 = Color3.new(1, 1, 1)
+	registrarTexto(rotuloSol, "solOi")
+	rotuloSol.Parent = bbSol
+
+	-- Itens coletaveis do Ato 3 (escondidos ate la)
+	local itens = {} -- { chaveNome, pecas = {}, coletado }
+	local function criarItem(chaveNome, posicao, montar)
+		local pecas = {}
+		local function peca(nome, tamanho, desloc, cor, forma)
+			local p = parte(nome, tamanho, posicao + desloc, cor)
+			if forma then
+				p.Shape = forma
+			end
+			p.CanCollide = false
+			p.Transparency = 1
+			table.insert(pecas, p)
+			return p
+		end
+		montar(peca)
+		local item = { chaveNome = chaveNome, pecas = pecas, coletado = false }
+		table.insert(itens, item)
+		return item
+	end
+	criarItem("itemFarinha", Vector3.new(-44, 0, -28), function(peca)
+		peca("ItemFarinhaSaco", Vector3.new(3, 4, 2.4), Vector3.new(0, 2, 0), Color3.fromRGB(240, 230, 210))
+		peca("ItemFarinhaTopo", Vector3.new(2.6, 1, 2), Vector3.new(0, 4.3, 0), Color3.new(1, 1, 1), Enum.PartType.Ball)
+	end)
+	criarItem("itemGeleia", Vector3.new(46, 0, -16), function(peca)
+		peca("ItemGeleiaPote", Vector3.new(2.2, 2.6, 2.2), Vector3.new(0, 1.5, 0), Color3.fromRGB(200, 60, 90), Enum.PartType.Cylinder)
+		peca("ItemGeleiaTampa", Vector3.new(2.4, 0.6, 2.4), Vector3.new(0, 3.1, 0), Color3.fromRGB(255, 215, 90), Enum.PartType.Cylinder)
+	end)
+	criarItem("itemPratos", Vector3.new(-46, 0, 34), function(peca)
+		for i = 0, 3 do
+			peca("ItemPrato", Vector3.new(3.4, 0.45, 3.4), Vector3.new(0, 0.5 + i * 0.55, 0), Color3.new(1, 1, 1), Enum.PartType.Cylinder)
+		end
+	end)
+	criarItem("itemTravesseiro", Vector3.new(8, 0, 38), function(peca)
+		peca("ItemTravesseiro", Vector3.new(4.4, 1.6, 3.2), Vector3.new(0, 1, 0), Color3.fromRGB(170, 210, 255), Enum.PartType.Ball)
+		peca("ItemTravesseiroListra", Vector3.new(4.5, 0.7, 3.3), Vector3.new(0, 1, 0), Color3.new(1, 1, 1), Enum.PartType.Ball)
+	end)
+
+	-- Pao em forma de dragao (escondido no forno ate o final)
+	local paoGrupo = {}
+	local function pecaPao(nome, tamanho, desloc, cor, forma)
+		local p = parte(nome, tamanho, Vector3.new(28, 3.4, 13) + desloc, cor)
+		if forma then
+			p.Shape = forma
+		end
+		p.CanCollide = false
+		p.Transparency = 1
+		table.insert(paoGrupo, { parte = p, desloc = desloc })
+		return p
+	end
+	local corPao = Color3.fromRGB(225, 175, 100)
+	pecaPao("PaoDragaoCorpo", Vector3.new(4.6, 2.6, 3.4), Vector3.new(0, 0, 0), corPao, Enum.PartType.Ball)
+	pecaPao("PaoDragaoCabeca", Vector3.new(2.2, 2, 2.2), Vector3.new(0, 0.9, -2.6), corPao, Enum.PartType.Ball)
+	for _, lado in ipairs({ -1, 1 }) do
+		pecaPao("PaoDragaoAsa", Vector3.new(3.2, 0.6, 2.2), Vector3.new(lado * 3.4, 1, 0.6), Color3.fromRGB(210, 155, 85), Enum.PartType.Ball)
+		pecaPao("PaoDragaoChifre", Vector3.new(1.3, 0.45, 0.45), Vector3.new(lado * 0.8, 2.1, -2.4), Color3.fromRGB(190, 130, 70), Enum.PartType.Cylinder)
+	end
+	for i = 0, 4 do
+		local a = i / 4 * math.pi * 1.4
+		pecaPao("PaoDragaoCauda", Vector3.new(1.1, 1.1, 1.1),
+			Vector3.new(math.sin(a) * 2.2, -0.6 + i * 0.22, 2.4 + math.cos(a) * 1.6), corPao, Enum.PartType.Ball)
+	end
+
+	-- Estrela da aventura (final)
+	local estrelaParte = parte("EstrelaChaleira", Vector3.new(1, 1, 1), Vector3.new(0, 12, 0), Color3.fromRGB(255, 215, 60))
+	estrelaParte.CanCollide = false
+	estrelaParte.Transparency = 1
+	local bbEstrela = Instance.new("BillboardGui")
+	bbEstrela.Size = UDim2.new(0, 130, 0, 130)
+	bbEstrela.AlwaysOnTop = true
+	bbEstrela.Enabled = false
+	bbEstrela.Parent = estrelaParte
+	local rotuloEstrela = Instance.new("TextLabel")
+	rotuloEstrela.Size = UDim2.fromScale(1, 1)
+	rotuloEstrela.BackgroundTransparency = 1
+	rotuloEstrela.Font = Enum.Font.FredokaOne
+	rotuloEstrela.TextScaled = true
+	rotuloEstrela.Text = "⭐"
+	rotuloEstrela.Parent = bbEstrela
+
+	deslocamentoAtual = Vector3.zero
+	criarPortal(OFFSET_CHALEIRA + Vector3.new(16, 0, -38), Color3.fromRGB(150, 220, 150), "voltar",
+		Vector3.new(0, 3, -104), Vector3.new(0, 0, 1), "boasVindas")
+
+	-- Estado da aventura (compartilhado no servidor, como o boss)
+	local aventura = {
+		fase = 0, -- 0 espera, 1 intro, 2 sopro, 3 coleta, 4 final
+		sopros = 0,
+		coletados = 0,
+		errou = false,
+		geracao = 0,
+		participantes = {},
+	}
+	local brasaCentro = OFFSET_CHALEIRA + Vector3.new(0, 6, 8) -- escondido
+	local brasaAlvo = brasaCentro
+	local tremendo = false
+	local ultimoSopro = {}
+
+	local function hudAventura(jogador, texto)
+		local dados = garantirProgresso(jogador)
+		dados.feedback = (dados.feedback or 0) + 1
+		dados.rotulo.Text = texto
+	end
+	local function hudTodos(montarTexto)
+		for jogador in pairs(aventura.participantes) do
+			hudAventura(jogador, montarTexto(jogador))
+		end
+	end
+	local function textoMissao(jogador)
+		if aventura.fase == 2 then
+			return string.format(T(jogador, "soproMissao"), aventura.sopros)
+		elseif aventura.fase == 3 then
+			if aventura.coletados >= 4 then
+				return T(jogador, "entregarMissao")
+			end
+			return string.format(T(jogador, "coletaMissao"), aventura.coletados)
+		elseif aventura.fase == 4 then
+			return T(jogador, "chaleiraVitoria")
+		end
+		return T(jogador, "chaleiraMissao")
+	end
+
+	local function mostrarGrupo(pecas, mostrar)
+		for _, p in ipairs(pecas) do
+			p.Transparency = mostrar and 0 or 1
+		end
+	end
+
+	local function resetarAventura()
+		aventura.geracao += 1
+		aventura.fase = 0
+		aventura.sopros = 0
+		aventura.coletados = 0
+		aventura.errou = false
+		brasaAlvo = OFFSET_CHALEIRA + Vector3.new(0, 6, 8)
+		bbBrasa.Enabled = false
+		bbSol.Enabled = false
+		bbEstrela.Enabled = false
+		estrelaParte.Transparency = 1
+		chama.Transparency = 1
+		mostrarGrupo(solGrupo, false)
+		for _, item in ipairs(itens) do
+			item.coletado = false
+			mostrarGrupo(item.pecas, false)
+		end
+		for _, item in ipairs(paoGrupo) do
+			item.parte.Transparency = 1
+		end
+		-- Tampa de volta no lugar
+		tampa.Position = OFFSET_CHALEIRA + Vector3.new(0, 12.4, 8)
+		tampa.CFrame = CFrame.new(tampa.Position)
+		itemTextoBrasa.chave = "brasaOi"
+		atualizarTextosDinamicos()
+	end
+
+	local function iniciarAto3(geracao)
+		aventura.fase = 3
+		mostrarGrupo(solGrupo, true)
+		bbSol.Enabled = true
+		for _, item in ipairs(itens) do
+			mostrarGrupo(item.pecas, true)
+		end
+		hudTodos(function(jogador)
+			return string.format(T(jogador, "coletaMissao"), 0)
+		end)
+	end
+
+	local function finalizarAventura(geracao)
+		aventura.fase = 4
+		-- Pao-dragao sai do forno e pousa na mesa
+		for _, item in ipairs(paoGrupo) do
+			item.parte.Transparency = 0
+		end
+		task.spawn(function()
+			local de = OFFSET_CHALEIRA + Vector3.new(28, 3.4, 13)
+			local para = OFFSET_CHALEIRA + Vector3.new(-24, 5.2, 18)
+			for i = 1, 40 do
+				if geracao ~= aventura.geracao then
+					return
+				end
+				local t = i / 40
+				local centro = de:Lerp(para, t) + Vector3.new(0, math.sin(t * math.pi) * 7, 0)
+				for _, item in ipairs(paoGrupo) do
+					item.parte.Position = centro + item.desloc
+				end
+				task.wait(0.05)
+			end
+		end)
+		-- Brasa boceja na chaleira (com travesseiro entregue)
+		brasaAlvo = OFFSET_CHALEIRA + Vector3.new(0, 13.5, 8)
+		itemTextoBrasa.chave = "brasaFinal"
+		atualizarTextosDinamicos()
+		bbBrasa.Enabled = true
+		estrelaParte.Transparency = 0
+		bbEstrela.Enabled = true
+		hudTodos(function(jogador)
+			return T(jogador, "chaleiraVitoria")
+		end)
+		for jogador in pairs(aventura.participantes) do
+			if jogador.Character then
+				comemorar(jogador.Character)
+			end
+		end
+		task.delay(11, function()
+			if geracao == aventura.geracao and aventura.fase == 4 then
+				resetarAventura()
+				hudTodos(function(jogador)
+					return T(jogador, "chaleiraMissao")
+				end)
+			end
+		end)
+	end
+
+	local function iniciarIntro(jogador)
+		aventura.participantes[jogador] = true
+		if aventura.fase ~= 0 then
+			hudAventura(jogador, textoMissao(jogador))
+			return
+		end
+		aventura.fase = 1
+		aventura.geracao += 1
+		local geracao = aventura.geracao
+		hudTodos(function(j)
+			return T(j, "chaleiraMissao")
+		end)
+		task.spawn(function()
+			-- Chaleira treme
+			tremendo = true
+			task.wait(1.6)
+			tremendo = false
+			if geracao ~= aventura.geracao then
+				return
+			end
+			for _, item in ipairs(chaleiraGrupo) do
+				item.parte.Position = OFFSET_CHALEIRA + item.base
+			end
+			-- Tampa pula e cai ao lado
+			task.spawn(function()
+				local de = tampa.Position
+				local para = OFFSET_CHALEIRA + Vector3.new(11, 1.2, 2)
+				for i = 1, 24 do
+					local t = i / 24
+					tampa.CFrame = CFrame.new(de:Lerp(para, t) + Vector3.new(0, math.sin(t * math.pi) * 8, 0))
+						* CFrame.Angles(0, 0, t * math.pi * 1.5)
+					task.wait(0.04)
+				end
+			end)
+			-- Brasa sai da chaleira e pousa ao lado do forno
+			brasaAlvo = OFFSET_CHALEIRA + Vector3.new(17, 4.6, 6)
+			itemTextoBrasa.chave = "brasaOi"
+			atualizarTextosDinamicos()
+			bbBrasa.Enabled = true
+			task.wait(3.2)
+			if geracao ~= aventura.geracao then
+				return
+			end
+			aventura.fase = 2
+			hudTodos(function(j)
+				return string.format(T(j, "soproMissao"), 0)
+			end)
+		end)
+	end
+
+	-- Zona de chegada/perto da chaleira dispara a aventura
+	local zonaIntro = parte("ZonaIntroChaleira", Vector3.new(26, 8, 30),
+		OFFSET_CHALEIRA + Vector3.new(0, 4, -24), Color3.fromRGB(255, 205, 120))
+	zonaIntro.Transparency = 1
+	zonaIntro.CanCollide = false
+	zonaIntro.CanQuery = false
+	zonaIntro.Touched:Connect(function(toque)
+		local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
+		if jogador then
+			iniciarIntro(jogador)
+		end
+	end)
+
+	-- Tapete SOPRAR: trava o marcador da barra
+	tapeteSoprar.Touched:Connect(function(toque)
+		local personagem = toque.Parent
+		local jogador = personagem and Players:GetPlayerFromCharacter(personagem)
+		if not jogador or aventura.fase ~= 2 then
+			return
+		end
+		local agora = os.clock()
+		if ultimoSopro[jogador] and agora - ultimoSopro[jogador] < 1.4 then
+			return
+		end
+		ultimoSopro[jogador] = agora
+		aventura.participantes[jogador] = true
+		local desloc = marcador.Position.X - marcadorBase.X
+		if math.abs(desloc) <= 3 then
+			-- Sopro suave: chama pequena e redonda
+			aventura.sopros += 1
+			chama.Transparency = 0
+			task.delay(1.1, function()
+				chama.Transparency = 1
+			end)
+			comemorar(personagem)
+			if aventura.sopros >= 3 then
+				hudTodos(function(j)
+					return string.format(T(j, "soproCerto"), 3)
+				end)
+				local geracao = aventura.geracao
+				task.delay(1.8, function()
+					if geracao == aventura.geracao and aventura.fase == 2 then
+						iniciarAto3(geracao)
+					end
+				end)
+			else
+				hudTodos(function(j)
+					return string.format(T(j, "soproCerto"), aventura.sopros)
+				end)
+			end
+		else
+			-- Sopro forte: paozinho duro faz "toc!" na bandeja
+			task.spawn(function()
+				for i = 1, 10 do
+					paozinho.Position = paozinhoBase + Vector3.new(0, math.sin(i / 10 * math.pi) * 2.2, 0)
+					task.wait(0.05)
+				end
+				paozinho.Position = paozinhoBase
+			end)
+			local primeiraVez = not aventura.errou
+			aventura.errou = true
+			hudTodos(function(j)
+				return T(j, "soproForte")
+			end)
+			if primeiraVez then
+				local geracao = aventura.geracao
+				task.delay(2.2, function()
+					if geracao == aventura.geracao and aventura.fase == 2 then
+						hudTodos(function(j)
+							return T(j, "teoDica")
+						end)
+					end
+				end)
+			end
+		end
+	end)
+
+	-- Coleta dos itens e entrega na mesa
+	for _, item in ipairs(itens) do
+		for _, peca in ipairs(item.pecas) do
+			peca.Touched:Connect(function(toque)
+				local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
+				if not jogador or aventura.fase ~= 3 or item.coletado then
+					return
+				end
+				item.coletado = true
+				aventura.coletados += 1
+				aventura.participantes[jogador] = true
+				mostrarGrupo(item.pecas, false)
+				if aventura.coletados >= 4 then
+					hudTodos(function(j)
+						return T(j, "entregarMissao")
+					end)
+				else
+					hudTodos(function(j)
+						return string.format(T(j, "itemPegou"), T(j, item.chaveNome), aventura.coletados)
+					end)
+				end
+			end)
+		end
+	end
+	local zonaMesa = parte("ZonaMesaChaleira", Vector3.new(18, 8, 14),
+		OFFSET_CHALEIRA + Vector3.new(-28, 4, 12), Color3.fromRGB(255, 205, 120))
+	zonaMesa.Transparency = 1
+	zonaMesa.CanCollide = false
+	zonaMesa.CanQuery = false
+	zonaMesa.Touched:Connect(function(toque)
+		local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
+		if not jogador or aventura.fase ~= 3 or aventura.coletados < 4 then
+			return
+		end
+		aventura.participantes[jogador] = true
+		finalizarAventura(aventura.geracao)
+	end)
+
+	-- Animacao: marcador do sopro, Brasa flutuando e chaleira tremendo
+	RunService.Heartbeat:Connect(function(dt)
+		local t = os.clock()
+		if aventura.fase == 2 then
+			local velocidade = 1.55 + aventura.sopros * 0.22
+			marcador.Position = marcadorBase + Vector3.new(math.sin(t * velocidade) * 8.2, 0, 0)
+		end
+		brasaCentro = brasaCentro:Lerp(brasaAlvo, math.min(1, dt * 1.6))
+		local bob = math.sin(t * 2) * 0.35
+		for _, item in ipairs(brasaGrupo) do
+			-- Preserva rotacao de chifres/asas: so translada
+			local atual = item.parte.CFrame
+			local destino = brasaCentro + item.desloc + Vector3.new(0, bob, 0)
+			item.parte.CFrame = CFrame.new(destino) * (atual - atual.Position)
+		end
+		if tremendo then
+			local sacode = math.sin(t * 42) * 0.35
+			for _, item in ipairs(chaleiraGrupo) do
+				item.parte.Position = OFFSET_CHALEIRA + item.base + Vector3.new(sacode, math.abs(sacode) * 0.4, 0)
+			end
+		end
+	end)
 end
 
 deslocamentoAtual = Vector3.zero
@@ -1492,4 +2125,4 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-print("[Mundo da Nina e do Teo] v16 pronto: bilingue PT/EN, legendas so no idioma selecionado, hub com 3 portais, " .. #girando .. " estacoes no museu + boss dragao!")
+print("[Mundo da Nina e do Teo] v17 pronto: bilingue PT/EN, hub com 3 portais, area da Chaleira jogavel, " .. #girando .. " estacoes no museu + boss dragao!")
