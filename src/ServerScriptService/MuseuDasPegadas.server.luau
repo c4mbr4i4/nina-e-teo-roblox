@@ -6964,8 +6964,8 @@ do
 	local pegadasPatinhos = {}
 	do
 		local caminho = {
-			Vector3.new(-30, 0, -6), Vector3.new(-22, 0, -2), Vector3.new(-14, 0, 2),
-			Vector3.new(-7, 0, 6), Vector3.new(-2, 0, 9),
+			Vector3.new(-30, 0, -6), Vector3.new(-22, 0, -4), Vector3.new(-14, 0, -4),
+			Vector3.new(-8, 0, -5), Vector3.new(-4, 0, -6),
 		}
 		for i = 1, #caminho - 1 do
 			local a, b = caminho[i], caminho[i + 1]
@@ -7639,15 +7639,15 @@ do
 	local guiaPreparoBaile = criarGuiaBaile("PreparoBaile", Vector3.new(-34, 0, -48), Color3.fromRGB(110, 215, 110), "baileComecarBtn")
 	local guiaClareiraBaile = criarGuiaBaile("ClareiraBaile", Vector3.new(34, 0, 36), Color3.fromRGB(255, 205, 90), "baileLanternaBtn")
 	local guiaLamaBaile = criarGuiaBaile("LamaBaile", Vector3.new(-16, 0, -36), Color3.fromRGB(255, 160, 100), "baileLamaBtn")
-	local guiaPalcoBaile = criarGuiaBaile("PalcoBaile", Vector3.new(-19, 0, 59), Color3.fromRGB(150, 190, 255), "baileTamborDevagarBtn")
+	local guiaPalcoBaile = criarGuiaBaile("PalcoBaile", Vector3.new(-24, 0, 52), Color3.fromRGB(150, 190, 255), "baileTamborDevagarBtn")
 	-- Botao do tambor na margem leste da lagoa: e de la que os
 	-- patinhos ouvem as batidas e vem assistir ao baile
 	local guiaTamborBaile = criarGuiaBaile("TamborBaile", Vector3.new(-20, 0, -22), Color3.fromRGB(255, 130, 150), "baileBaterBtn")
 	-- Fora do caminho de pedras (que passa a leste da pista) e da pista
-	local guiaBandeirinhasBaile = criarGuiaBaile("BandeirinhasBaile", Vector3.new(19, 0, 39), Color3.fromRGB(255, 170, 220), "baileBandeirinhasBtn")
+	local guiaBandeirinhasBaile = criarGuiaBaile("BandeirinhasBaile", Vector3.new(-28, 0, 44), Color3.fromRGB(255, 170, 220), "baileBandeirinhasBtn")
 	local guiaPatinhosBaile = criarGuiaBaile("PatinhosBaile", Vector3.new(-27, 0, -7), Color3.fromRGB(255, 225, 110), "bailePatinhosBtn")
-	local guiaAsasBaile = criarGuiaBaile("AsasBaile", Vector3.new(19, 0, 59), Color3.fromRGB(170, 200, 255), "baileAsasBtn")
-	local guiaPoseBaile = criarGuiaBaile("PoseBaile", Vector3.new(24, 0, 10), Color3.fromRGB(190, 150, 255), "bailePoseBtn")
+	local guiaAsasBaile = criarGuiaBaile("AsasBaile", Vector3.new(26, 0, 64), Color3.fromRGB(170, 200, 255), "baileAsasBtn")
+	local guiaPoseBaile = criarGuiaBaile("PoseBaile", Vector3.new(34, 0, 10), Color3.fromRGB(190, 150, 255), "bailePoseBtn")
 	local guiasBaile = {
 		guiaPreparoBaile, guiaBandeirinhasBaile, guiaClareiraBaile, guiaLamaBaile,
 		guiaPalcoBaile, guiaTamborBaile, guiaPatinhosBaile, guiaAsasBaile, guiaPoseBaile,
@@ -8391,8 +8391,8 @@ do
 			if geracao ~= aventuraBaile.geracao then return end
 			mostrarPegadasPatinhos(math.floor(#pegadasPatinhos / 2))
 			moverVariosBaile({
-				{ patinhos[1], Vector3.new(-3, 0, 15), 0 },
-				{ patinhos[2], Vector3.new(7, 0, 15), 0 },
+				{ patinhos[1], Vector3.new(-5, 0, -5), 180 },
+				{ patinhos[2], Vector3.new(9, 0, -5), 180 },
 			}, 2.6, geracao, { pulo = 0.42, pulos = 6 })
 			if geracao ~= aventuraBaile.geracao then return end
 			mostrarPegadasPatinhos(#pegadasPatinhos)
@@ -9983,4 +9983,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v60 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
+print("[Mundo da Nina e do Teo] v61 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
