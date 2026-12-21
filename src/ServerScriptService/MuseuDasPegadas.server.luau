@@ -1,4 +1,4 @@
--- Mundo da Nina e do Teo (v11): hub central com portais para as
+-- Mundo da Nina e do Teo (v12): hub central com portais para as
 -- aventuras de cada livro. Tudo num lugar so: hub na origem, Museu das
 -- Pegadas em x=400, Nuvem em x=-400, Chaleira em z=400.
 -- Como usar: Rojo sincroniza este script; aperte Play no Studio.
@@ -143,43 +143,43 @@ local TEXTO_HUB = "Bem-vindo ao Mundo da Nina e do Téo! Escolha um portal ✨"
 
 -- HUB: quintal central com casinha e os tres portais ---------------------
 
-parte("ChaoHub", Vector3.new(190, 1, 190), Vector3.new(0, -0.45, 5), Color3.fromRGB(125, 205, 115))
+parte("ChaoHub", Vector3.new(200, 1, 240), Vector3.new(0, -0.45, 0), Color3.fromRGB(125, 205, 115))
 
 -- Casinha fofa ao fundo
 do
 	local parede = Color3.fromRGB(255, 240, 210)
 	local telha = Color3.fromRGB(215, 95, 80)
-	parte("CasaParede", Vector3.new(26, 13, 18), Vector3.new(0, 6.5, 62), parede)
+	parte("CasaParede", Vector3.new(26, 13, 18), Vector3.new(0, 6.5, 88), parede)
 	-- Telhado: duas aguas inclinadas
 	for _, lado in ipairs({ -1, 1 }) do
-		local agua = parte("CasaTelhado", Vector3.new(17, 0.8, 21), Vector3.new(lado * 6.8, 15.6, 62), telha)
-		agua.CFrame = CFrame.new(lado * 6.8, 15.6, 62) * CFrame.Angles(0, 0, math.rad(lado * -32))
+		local agua = parte("CasaTelhado", Vector3.new(17, 0.8, 21), Vector3.new(lado * 6.8, 15.6, 88), telha)
+		agua.CFrame = CFrame.new(lado * 6.8, 15.6, 88) * CFrame.Angles(0, 0, math.rad(lado * -32))
 	end
-	parte("CasaChamine", Vector3.new(2.4, 5, 2.4), Vector3.new(8, 17.5, 64), Color3.fromRGB(170, 110, 90))
-	parte("CasaPorta", Vector3.new(4.6, 8, 0.5), Vector3.new(0, 4, 52.8), Color3.fromRGB(140, 95, 55))
-	local macaneta = parte("CasaMacaneta", Vector3.new(0.6, 0.6, 0.6), Vector3.new(1.6, 4, 52.4), Color3.fromRGB(255, 215, 60))
+	parte("CasaChamine", Vector3.new(2.4, 5, 2.4), Vector3.new(8, 17.5, 90), Color3.fromRGB(170, 110, 90))
+	parte("CasaPorta", Vector3.new(4.6, 8, 0.5), Vector3.new(0, 4, 78.8), Color3.fromRGB(140, 95, 55))
+	local macaneta = parte("CasaMacaneta", Vector3.new(0.6, 0.6, 0.6), Vector3.new(1.6, 4, 78.4), Color3.fromRGB(255, 215, 60))
 	macaneta.Shape = Enum.PartType.Ball
 	for _, lado in ipairs({ -1, 1 }) do
-		local janela = parte("CasaJanela", Vector3.new(4.4, 4.4, 0.4), Vector3.new(lado * 8, 7.5, 52.9), Color3.fromRGB(170, 225, 255))
+		local janela = parte("CasaJanela", Vector3.new(4.4, 4.4, 0.4), Vector3.new(lado * 8, 7.5, 78.9), Color3.fromRGB(170, 225, 255))
 		janela.Material = Enum.Material.Glass
 		janela.Transparency = 0.2
-		parte("CasaJanelaCruzV", Vector3.new(0.35, 4.4, 0.45), Vector3.new(lado * 8, 7.5, 52.85), Color3.fromRGB(140, 95, 55))
-		parte("CasaJanelaCruzH", Vector3.new(4.4, 0.35, 0.45), Vector3.new(lado * 8, 7.5, 52.85), Color3.fromRGB(140, 95, 55))
+		parte("CasaJanelaCruzV", Vector3.new(0.35, 4.4, 0.45), Vector3.new(lado * 8, 7.5, 78.85), Color3.fromRGB(140, 95, 55))
+		parte("CasaJanelaCruzH", Vector3.new(4.4, 0.35, 0.45), Vector3.new(lado * 8, 7.5, 78.85), Color3.fromRGB(140, 95, 55))
 	end
 end
 
 -- Placa principal do hub
-placaComTexto(Vector3.new(0, 9, 47), Vector3.new(34, 5, 1),
+placaComTexto(Vector3.new(0, 9, 70), Vector3.new(34, 5, 1),
 	"MUNDO DA NINA E DO TÉO — Escolha uma aventura!",
 	Color3.fromRGB(150, 105, 65), Color3.fromRGB(255, 248, 220))
-parte("PlacaHubPosteEsq", Vector3.new(1, 7, 1), Vector3.new(-14, 3.5, 47), Color3.fromRGB(110, 75, 45))
-parte("PlacaHubPosteDir", Vector3.new(1, 7, 1), Vector3.new(14, 3.5, 47), Color3.fromRGB(110, 75, 45))
+parte("PlacaHubPosteEsq", Vector3.new(1, 7, 1), Vector3.new(-14, 3.5, 70), Color3.fromRGB(110, 75, 45))
+parte("PlacaHubPosteDir", Vector3.new(1, 7, 1), Vector3.new(14, 3.5, 70), Color3.fromRGB(110, 75, 45))
 
 -- Nascimento do jogador (no hub)
 local spawn = Instance.new("SpawnLocation")
 spawn.Name = "EntradaHub"
 spawn.Size = Vector3.new(8, 1, 8)
-spawn.CFrame = CFrame.lookAt(Vector3.new(0, 0.5, -58), Vector3.new(0, 0.5, -40))
+spawn.CFrame = CFrame.lookAt(Vector3.new(0, 0.5, -108), Vector3.new(0, 0.5, -88))
 spawn.Anchored = true
 spawn.Neutral = true
 spawn.Color = Color3.fromRGB(240, 225, 180)
@@ -205,29 +205,72 @@ do
 			parte("CercaHubPoste", Vector3.new(0.6, 3.2, 0.6), Vector3.new(x1 + dx * t, 1.6, z1 + dz * t), corPoste)
 		end
 	end
-	cercaHub(-78, -70, -8, -70)
-	cercaHub(8, -70, 78, -70)
-	cercaHub(-78, -70, -78, 82)
-	cercaHub(78, -70, 78, 82)
-	cercaHub(-78, 82, 78, 82)
+	cercaHub(-95, -115, -8, -115)
+	cercaHub(8, -115, 95, -115)
+	cercaHub(-95, -115, -95, 115)
+	cercaHub(95, -115, 95, 115)
+	cercaHub(-95, 115, 95, 115)
 end
 
 -- Caminho de pedrinhas do spawn ate os portais
-for i = 0, 26 do
+for i = 0, 38 do
 	local pedra = parte("PedrinhaHub", Vector3.new(0.35, 3, 3),
-		Vector3.new(math.sin(i * 0.7) * 2.6, 0.2, -53 + i * 3.1), Color3.fromRGB(205, 195, 175))
+		Vector3.new(math.sin(i * 0.7) * 2.6, 0.2, -101 + i * 3.1), Color3.fromRGB(205, 195, 175))
 	pedra.Shape = Enum.PartType.Cylinder
 	pedra.CFrame = CFrame.new(pedra.Position) * CFrame.Angles(0, 0, math.rad(90))
 	pedra.CanCollide = false
 end
 
+-- Portaozinho de entrada (atras do spawn, na cerca)
+for _, lado in ipairs({ -1, 1 }) do
+	parte("PortaoPoste", Vector3.new(1, 6, 1), Vector3.new(lado * 8, 3, -115), Color3.fromRGB(110, 75, 45))
+	local bolaPortao = parte("PortaoBola", Vector3.new(1.4, 1.4, 1.4), Vector3.new(lado * 8, 6.4, -115), Color3.fromRGB(255, 180, 90))
+	bolaPortao.Shape = Enum.PartType.Ball
+end
+parte("PortaoViga", Vector3.new(17, 1, 1), Vector3.new(0, 5.8, -115), Color3.fromRGB(140, 95, 55))
+
+-- Decoracao do hub: arvores, flores e lagoa nas laterais/fundo
+do
+	local posicoesArvores = {
+		{ -80, -80 }, { 80, -80 }, { -84, -30 }, { 84, -30 }, { -80, 30 }, { 80, 30 },
+		{ -70, 80 }, { 70, 80 }, { -40, 100 }, { 40, 100 }, { -84, 70 }, { 84, 70 },
+	}
+	for _, pos in ipairs(posicoesArvores) do
+		local tronco = parte("ArvoreHubTronco", Vector3.new(1.6, 7, 1.6), Vector3.new(pos[1], 3.5, pos[2]), Color3.fromRGB(120, 85, 50))
+		tronco.Shape = Enum.PartType.Cylinder
+		local copa = parte("ArvoreHubCopa", Vector3.new(9, 9, 9), Vector3.new(pos[1], 10, pos[2]), Color3.fromRGB(80, 175, 85))
+		copa.Shape = Enum.PartType.Ball
+		local copa2 = parte("ArvoreHubCopa", Vector3.new(6.5, 6.5, 6.5), Vector3.new(pos[1] + 3, 13, pos[2]), Color3.fromRGB(100, 195, 100))
+		copa2.Shape = Enum.PartType.Ball
+	end
+	local coresFloresHub = {
+		Color3.fromRGB(255, 130, 170), Color3.fromRGB(255, 215, 80),
+		Color3.fromRGB(190, 150, 255), Color3.fromRGB(255, 160, 110),
+	}
+	for i = 1, 36 do
+		local lado = (i % 2 == 0) and 1 or -1
+		local x = lado * (18 + (i * 37) % 62)
+		local z = -100 + (i * 53) % 200
+		if math.abs(x) > 14 then
+			local flor = parte("FlorHub", Vector3.new(0.9, 0.9, 0.9), Vector3.new(x, 0.8, z), coresFloresHub[(i - 1) % #coresFloresHub + 1])
+			flor.Shape = Enum.PartType.Ball
+			flor.CanCollide = false
+		end
+	end
+	local lagoa = parte("LagoaHub", Vector3.new(0.4, 26, 20), Vector3.new(-62, 0.15, 52), Color3.fromRGB(120, 200, 245))
+	lagoa.Shape = Enum.PartType.Cylinder
+	lagoa.CFrame = CFrame.new(lagoa.Position) * CFrame.Angles(0, 0, math.rad(90))
+	lagoa.CanCollide = false
+	lagoa.Transparency = 0.15
+end
+
 -- Os tres portais das aventuras
-criarPortal(Vector3.new(-44, 0, 16), Color3.fromRGB(140, 200, 255), "☁️ A Nuvem que Espirrava",
+criarPortal(Vector3.new(-52, 0, 8), Color3.fromRGB(140, 200, 255), "☁️ A Nuvem que Espirrava",
 	OFFSET_NUVEM + Vector3.new(0, 3, -30), Vector3.new(0, 0, 1),
 	"☁️ A Nuvem que Espirrava — em breve! Volte pelo portal ✨")
-criarPortal(Vector3.new(0, 0, 26), Color3.fromRGB(255, 180, 90), "🐾 O Museu das Pegadas",
+criarPortal(Vector3.new(0, 0, 20), Color3.fromRGB(255, 180, 90), "🐾 O Museu das Pegadas",
 	OFFSET_MUSEU + Vector3.new(0, 3, -40), Vector3.new(0, 0, 1), "CONTADOR")
-criarPortal(Vector3.new(44, 0, 16), Color3.fromRGB(255, 130, 110), "🐉 O Dragão da Chaleira",
+criarPortal(Vector3.new(52, 0, 8), Color3.fromRGB(255, 130, 110), "🐉 O Dragão da Chaleira",
 	OFFSET_CHALEIRA + Vector3.new(0, 3, -30), Vector3.new(0, 0, 1),
 	"🐉 O Dragão da Chaleira — em breve! Volte pelo portal ✨")
 
@@ -263,7 +306,7 @@ tapeteChegada.CanCollide = false
 -- Portal de retorno ao hub (coordenadas do mundo: deslocamento zero)
 deslocamentoAtual = Vector3.zero
 criarPortal(OFFSET_MUSEU + Vector3.new(16, 0, -42), Color3.fromRGB(150, 220, 150), "🏠 Voltar ao quintal",
-	Vector3.new(0, 3, -54), Vector3.new(0, 0, 1), TEXTO_HUB)
+	Vector3.new(0, 3, -104), Vector3.new(0, 0, 1), TEXTO_HUB)
 deslocamentoAtual = OFFSET_MUSEU
 
 -- Cenario do quintal: cerca, arvores, flores, caminho e lagoa ---------
@@ -392,7 +435,7 @@ end
 
 -- Nina, a capivara (a esquerda de quem entra, olhando para o spawn)
 do
-	local base = Vector3.new(-8, 0, -42)
+	local base = Vector3.new(-8, 0, -92)
 	local marrom = Color3.fromRGB(150, 105, 70)
 	local marromClaro = Color3.fromRGB(190, 145, 100)
 	local corpo = pecaNpc("NinaCorpo", Vector3.new(3.4, 2.6, 4.2), base + Vector3.new(0, 1.7, 0), marrom, Enum.PartType.Ball)
@@ -414,7 +457,7 @@ end
 
 -- Teo, o sapo (a direita de quem entra)
 do
-	local base = Vector3.new(8, 0, -42)
+	local base = Vector3.new(8, 0, -92)
 	local verde = Color3.fromRGB(85, 190, 95)
 	local verdeClaro = Color3.fromRGB(215, 245, 190)
 	local corpo = pecaNpc("TeoCorpo", Vector3.new(3, 2.7, 2.8), base + Vector3.new(0, 1.6, 0), verde, Enum.PartType.Ball)
@@ -1140,7 +1183,7 @@ local function areaEmBreve(offset, corChao, textoPlaca)
 	parte("PlacaAreaPosteDir", Vector3.new(1, 6, 1), Vector3.new(10, 3, 20), Color3.fromRGB(110, 75, 45))
 	deslocamentoAtual = Vector3.zero
 	criarPortal(offset + Vector3.new(16, 0, -30), Color3.fromRGB(150, 220, 150), "🏠 Voltar ao quintal",
-		Vector3.new(0, 3, -54), Vector3.new(0, 0, 1), TEXTO_HUB)
+		Vector3.new(0, 3, -104), Vector3.new(0, 0, 1), TEXTO_HUB)
 	deslocamentoAtual = offset
 end
 
@@ -1227,4 +1270,4 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-print("[Mundo da Nina e do Teo] v11 pronto: hub com 3 portais (Nuvem, Museu, Chaleira), " .. #girando .. " estacoes no museu + boss dragao!")
+print("[Mundo da Nina e do Teo] v12 pronto: hub com 3 portais (Nuvem, Museu, Chaleira), " .. #girando .. " estacoes no museu + boss dragao!")
