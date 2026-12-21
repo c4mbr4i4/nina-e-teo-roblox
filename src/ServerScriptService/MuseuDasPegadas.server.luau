@@ -6261,16 +6261,23 @@ do
 			end
 		end
 	end
+	-- Tracado limpo, sem cruzar botoes, lama nem a pista de danca:
+	-- rota principal pelo leste (chegada -> pista -> teatro de
+	-- sombras) e dois ramais para a margem da lagoa (preparo/lama
+	-- ao sul, tambor a leste), sempre com respiro dos guias de acao
 	caminhoBaile({
-		Vector3.new(0, 0, -54), Vector3.new(-12, 0, -46), Vector3.new(-24, 0, -40),
-		Vector3.new(-25, 0, -33),
+		Vector3.new(0, 0, -62), Vector3.new(8, 0, -50), Vector3.new(16, 0, -38),
+		Vector3.new(22, 0, -24), Vector3.new(24, 0, -8), Vector3.new(24, 0, 10),
+		Vector3.new(24, 0, 28), Vector3.new(20, 0, 44), Vector3.new(12, 0, 56),
+		Vector3.new(-2, 0, 62), Vector3.new(-14, 0, 60),
 	})
 	caminhoBaile({
-		Vector3.new(-20, 0, -26), Vector3.new(-10, 0, -18), Vector3.new(-4, 0, -16),
-		Vector3.new(2, 0, -4), Vector3.new(2, 0, 6),
+		Vector3.new(16, 0, -38), Vector3.new(4, 0, -44), Vector3.new(-8, 0, -48),
+		Vector3.new(-22, 0, -50),
 	})
 	caminhoBaile({
-		Vector3.new(14, 0, 14), Vector3.new(16, 0, 32), Vector3.new(10, 0, 46),
+		Vector3.new(-8, 0, -48), Vector3.new(-6, 0, -38), Vector3.new(-8, 0, -28),
+		Vector3.new(-12, 0, -18),
 	})
 
 	-- Entardecer: sol baixinho a oeste, nuvens rosadas, lua crescente
@@ -7586,7 +7593,8 @@ do
 	-- Botao do tambor na margem leste da lagoa: e de la que os
 	-- patinhos ouvem as batidas e vem assistir ao baile
 	local guiaTamborBaile = criarGuiaBaile("TamborBaile", Vector3.new(-20, 0, -22), Color3.fromRGB(255, 130, 150), "baileBaterBtn")
-	local guiaRodaBaile = criarGuiaBaile("RodaBaile", Vector3.new(28, 0, -10), Color3.fromRGB(190, 150, 255), "bailePatinhosBtn")
+	-- Fora do caminho de pedras (que passa a leste da pista) e da pista
+	local guiaRodaBaile = criarGuiaBaile("RodaBaile", Vector3.new(38, 0, -6), Color3.fromRGB(190, 150, 255), "bailePatinhosBtn")
 	local guiasBaile = {
 		guiaPreparoBaile, guiaClareiraBaile, guiaLamaBaile,
 		guiaPalcoBaile, guiaTamborBaile, guiaRodaBaile,
@@ -9891,4 +9899,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v57 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
+print("[Mundo da Nina e do Teo] v58 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
