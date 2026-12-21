@@ -1,4 +1,4 @@
--- Mundo da Nina e do Teo (v63 bilingue PT/EN): hub central com 6 portais
+-- Mundo da Nina e do Teo (v64 bilingue PT/EN): hub central com 6 portais
 -- para as aventuras de cada livro. Tudo num lugar so: hub na origem,
 -- Museu x=1200, Nuvem x=-1200, Chaleira z=1200, Semente z=-1200,
 -- Biblioteca (1200,1200), Baile (-1200,1200) (bem longe
@@ -1465,7 +1465,7 @@ local function comemorar(personagem)
 	end
 end
 
--- Estacoes de pegadas (v63: pegadas gigantes + placas verticais) -------
+-- Estacoes de pegadas (v64: pegadas legiveis alto contraste, placas sem Neon, cortina de teatro) -------
 deslocamentoAtual = OFFSET_MUSEU
 
 local girando = {}
@@ -1488,17 +1488,17 @@ local function atualizarGuiaMuseu(jogador)
 	for indice, g in pairs(estacoesGuia) do
 		local ativa = (indice == proxima)
 		local achada = dados and dados.encontradas[indice]
-		g.anel.Material = ativa and Enum.Material.Neon or Enum.Material.SmoothPlastic
-		g.anel.Transparency = ativa and 0 or (achada and 0.55 or 0.35)
+		g.anel.Material = Enum.Material.SmoothPlastic
+		g.anel.Transparency = ativa and 0 or (achada and 0.55 or 0.4)
 		g.bb.Enabled = ativa
 		g.luz.Enabled = ativa
 		for _, placa in ipairs(g.placas) do
-			placa.Material = ativa and Enum.Material.Neon or Enum.Material.SmoothPlastic
-			placa.Transparency = ativa and 0 or 0.3
+			placa.Material = Enum.Material.SmoothPlastic
+			placa.Transparency = ativa and 0 or 0.45
 		end
 		for _, botao in ipairs(g.botoes) do
-			botao.Material = ativa and Enum.Material.Neon or Enum.Material.SmoothPlastic
-			botao.Transparency = ativa and 0 or 0.45
+			botao.Material = Enum.Material.SmoothPlastic
+			botao.Transparency = ativa and 0 or 0.5
 		end
 	end
 end
@@ -1576,7 +1576,7 @@ local function resetarEstacoesMuseu()
 			c.parte.Position = c.base
 		end
 		for _, p in ipairs(r.sombra) do
-			p.Transparency = 0.25
+			p.Transparency = 0
 		end
 		for _, item in ipairs(r.animal) do
 			item.parte.Position = item.base
@@ -1622,114 +1622,186 @@ for indice, estacao in ipairs(ESTACOES) do
 		return p
 	end
 
-	-- Pedestal baixo largo com anel colorido da estacao
-	local pedestal = parte("Pedestal" .. indice, Vector3.new(1.3, 11.5, 11.5),
-		centro + Vector3.new(0, 0.65, 0), Color3.fromRGB(235, 220, 195), Enum.PartType.Cylinder)
+	-- Pedestal baixo largo BEM CLARO (alto contraste com a pegada escura)
+	local pedestal = parte("Pedestal" .. indice, Vector3.new(1.3, 13.5, 13.5),
+		centro + Vector3.new(0, 0.65, 0), Color3.fromRGB(252, 246, 228), Enum.PartType.Cylinder)
 	pedestal.CFrame = CFrame.new(pedestal.Position) * CFrame.Angles(0, 0, math.rad(90))
-	local anel = parte("AnelEstacao" .. indice, Vector3.new(0.5, 12.3, 12.3),
+	local anel = parte("AnelEstacao" .. indice, Vector3.new(0.5, 14.3, 14.3),
 		centro + Vector3.new(0, 0.3, 0), estacao.cor, Enum.PartType.Cylinder)
 	anel.CFrame = CFrame.new(anel.Position) * CFrame.Angles(0, 0, math.rad(90))
 	anel.CanCollide = false
 
-	-- PEGADA GIGANTE colorida sobre o pedestal (discos/blocos planos)
-	local corPegada = Color3.fromRGB(120, 75, 40)
+	-- PEGADA GIGANTE escura e saturada sobre o pedestal claro (v64):
+	-- forma classica almofada + dedos, distinta e obvia por animal.
+	-- Discos/blocos planos grossos (nada de Ball achatada).
 	local function pegadaDisco(d, dx, dz, cor)
-		return discoChao("PegadaGigante" .. indice, d, dx, 1.45, dz, cor or corPegada)
+		local p = discoChao("PegadaGigante" .. indice, d, dx, 1.55, dz, cor)
+		p.Size = Vector3.new(0.5, d, d)
+		return p
 	end
 	local function pegadaBloco(larg, comp, dx, dz, cor, giro)
-		return pecaLocal("PegadaGigante" .. indice, Vector3.new(larg, 0.35, comp), dx, 1.45, dz, cor or corPegada, nil, giro)
+		return pecaLocal("PegadaGigante" .. indice, Vector3.new(larg, 0.5, comp), dx, 1.55, dz, cor, nil, giro)
+	end
+	-- Almofada oval: fileira de discos com diametro afinando nas pontas
+	local function pegadaOval(larg, comp, dx, dz, cor, giro)
+		giro = giro or 0
+		local passos = 6
+		for i = 0, passos do
+			local t = i / passos
+			local d = larg * (0.45 + 0.55 * math.sin(t * math.pi))
+			local avanco = (t - 0.5) * (comp - larg * 0.6)
+			pegadaDisco(d, dx + math.sin(giro) * avanco, dz + math.cos(giro) * avanco, cor)
+		end
 	end
 	if indice == 1 then
-		-- Pati: pata com membranas (leque laranja)
-		local laranja = Color3.fromRGB(245, 140, 40)
-		for _, giro in ipairs({ -0.6, 0, 0.6 }) do
-			pegadaBloco(1.7, 5.2, math.sin(giro) * 2.2, math.cos(giro) * 1.2, laranja, giro)
+		-- Pati: pe de pato = membrana triangular + 3 dedos com pontas
+		local laranja = Color3.fromRGB(225, 105, 15)
+		for i = 0, 5 do -- leque da membrana, largo na frente
+			local t = i / 5
+			pegadaDisco(2.2 + t * 3.4, 0, -3.4 + t * 5.4, laranja)
 		end
-		pegadaDisco(3.2, 0, -2.2, laranja)
-		pegadaDisco(2.0, -2.6, 2.6, laranja)
-		pegadaDisco(2.0, 2.6, 2.6, laranja)
+		for _, giro in ipairs({ -0.62, 0, 0.62 }) do
+			pegadaBloco(1.5, 4.6, math.sin(giro) * 3.1, 2.2 + math.cos(giro) * 1.4, laranja, giro)
+			pegadaDisco(1.9, math.sin(giro) * 4.6, 3.4 + math.cos(giro) * 2.2, laranja)
+		end
+		pegadaDisco(2.6, 0, -4.3, laranja) -- calcanhar
 	elseif indice == 2 then
-		-- Bento: dois pes compridos de coelho + patinhas
-		pegadaBloco(2.0, 5.6, -1.8, 0.8)
-		pegadaBloco(2.0, 5.6, 1.8, 0.8)
-		pegadaDisco(2.0, -1.8, 3.9)
-		pegadaDisco(2.0, 1.8, 3.9)
-		pegadaDisco(1.3, -1.2, -3.2)
-		pegadaDisco(1.3, 1.2, -3.2)
+		-- Bento: dois pes compridos ovais de coelho + dedos + patinhas
+		local marrom = Color3.fromRGB(105, 70, 45)
+		for _, lado in ipairs({ -1, 1 }) do
+			pegadaOval(3.0, 7.6, lado * 2.3, 0.2, marrom)
+			for _, ddx in ipairs({ -1.0, 0, 1.0 }) do
+				pegadaDisco(1.35, lado * 2.3 + ddx, 4.6, marrom) -- dedos
+			end
+			pegadaDisco(1.7, lado * 1.4, -5.0, marrom) -- patinha da frente
+		end
 	elseif indice == 3 then
-		-- Mimi: rastro brilhante sinuoso prateado
-		for i = 0, 6 do
-			local rastro = pegadaDisco(2.1, math.sin(i * 1.1) * 1.9, -3.9 + i * 1.3, Color3.fromRGB(225, 232, 240))
-			rastro.Material = Enum.Material.Neon
-			rastro.Transparency = 0.2
+		-- Mimi: ESPIRAL da concha + rastro grosso sinuoso atras
+		local rosa = Color3.fromRGB(195, 55, 115)
+		for i = 0, 26 do
+			local t = i / 26
+			local ang = t * math.pi * 4.2
+			local raio = 0.5 + t * 3.3
+			pegadaDisco(1.15 + t * 0.9, math.cos(ang) * raio, 1.6 + math.sin(ang) * raio, rosa)
+		end
+		for i = 0, 5 do -- rastro
+			pegadaDisco(2.0, math.sin(i * 1.2) * 1.6, -5.2 + i * 0.95, Color3.fromRGB(70, 160, 170))
 		end
 	elseif indice == 4 then
-		-- Lili: fileira de pontinhos verdes grandes
+		-- Lili: fileira de bolinhas grandes (corpo) + cabeca com antenas
+		local verde = Color3.fromRGB(35, 140, 55)
 		for i = 0, 5 do
-			pegadaDisco(1.9, math.sin(i * 0.9) * 1.1, -3.8 + i * 1.55, Color3.fromRGB(80, 180, 90))
+			pegadaDisco(2.7 - i * 0.16, math.sin(i * 0.85) * 1.5, -4.4 + i * 1.6, verde)
+		end
+		pegadaDisco(3.1, math.sin(5 * 0.85) * 1.5, 4.35, verde) -- cabeca
+		for _, lado in ipairs({ -1, 1 }) do
+			pegadaBloco(0.55, 1.8, math.sin(5 * 0.85) * 1.5 + lado * 1.1, 5.95, verde, lado * 0.45)
 		end
 	elseif indice == 5 then
-		-- Formiga: pontinhos em zigue-zague
-		for i = 0, 7 do
-			pegadaDisco(1.15, (i % 2 == 0) and -1.5 or 1.5, -4 + i * 1.15, Color3.fromRGB(90, 55, 35))
+		-- Formiga: corpo em 3 ovais + 6 patinhas em zigue-zague
+		local marrom = Color3.fromRGB(85, 45, 25)
+		pegadaOval(3.2, 4.6, 0, -3.6, marrom) -- abdomen
+		pegadaDisco(2.3, 0, -0.2, marrom) -- torax
+		pegadaDisco(2.8, 0, 2.7, marrom) -- cabeca
+		for i = 0, 2 do
+			for _, lado in ipairs({ -1, 1 }) do
+				pegadaBloco(0.8, 3.6, lado * 3.1, -1.6 + i * 1.7, marrom, lado * (0.85 - i * 0.35))
+				pegadaDisco(1.25, lado * 4.7, -2.6 + i * 2.1, marrom)
+			end
+		end
+		for _, lado in ipairs({ -1, 1 }) do -- antenas
+			pegadaBloco(0.5, 2.6, lado * 1.2, 5.2, marrom, lado * 0.5)
 		end
 	else
-		-- Nina e Teo: pata redonda grande + pezinho de sapo de 3 dedos
-		pegadaDisco(4.4, -2.1, 0.2)
-		for _, giro in ipairs({ -0.6, 0, 0.6 }) do
-			pegadaBloco(0.9, 3.0, 2.9 + math.sin(giro) * 1.3, 0.9 + math.cos(giro) * 0.5, Color3.fromRGB(70, 150, 80), giro)
+		-- Nina + Teo: almofada redonda com 4 dedos / pe de sapo 3 dedos longos
+		local marrom = Color3.fromRGB(105, 70, 45)
+		pegadaOval(4.6, 5.6, -3.0, -0.6, marrom)
+		for _, ddx in ipairs({ -1.8, -0.6, 0.6, 1.8 }) do
+			pegadaDisco(1.55, -3.0 + ddx, 3.1, marrom)
 		end
-		pegadaDisco(1.9, 2.9, -1.7, Color3.fromRGB(70, 150, 80))
+		local verde = Color3.fromRGB(35, 140, 55)
+		pegadaDisco(2.6, 3.4, -2.6, verde)
+		for _, giro in ipairs({ -0.65, 0, 0.65 }) do
+			pegadaBloco(1.05, 5.0, 3.4 + math.sin(giro) * 2.3, 0.4 + math.cos(giro) * 1.2, verde, giro)
+			pegadaDisco(1.6, 3.4 + math.sin(giro) * 3.6, 1.9 + math.cos(giro) * 2.1, verde)
+		end
+	end
+	-- Trilha de pegadinhas escuras na grama chegando ao pedestal (lado)
+	for i = 0, 3 do
+		local dzTrilha = 17.5 - i * 3.4
+		local dxTrilha = -13.5 + (i % 2) * 1.8
+		local mini = discoChao("TrilhaPegada" .. indice, 2.0, dxTrilha, 0.22, dzTrilha,
+			Color3.fromRGB(95, 65, 40))
+		mini.Size = Vector3.new(0.3, 2.0, 2.0)
+		for _, ddx in ipairs({ -0.85, 0, 0.85 }) do
+			local dedinho = discoChao("TrilhaPegada" .. indice, 0.85, dxTrilha + ddx, 0.22,
+				dzTrilha - 1.55, Color3.fromRGB(95, 65, 40))
+			dedinho.Size = Vector3.new(0.3, 0.85, 0.85)
+		end
 	end
 
-	-- Cortina atras do pedestal com a SOMBRA do animal; o animal de
-	-- verdade fica escondido atras dela ate o acerto.
-	local fundoCortina = -7.5
+	-- Cortina de TEATRO vermelha atras do pedestal: dobras verticais,
+	-- sancafa dourada no topo e barra dourada embaixo. No meio, um "?"
+	-- dourado gigante (a sombra antiga era confusa e saiu na v64).
+	local fundoCortina = -8.2
 	for _, lado in ipairs({ -1, 1 }) do
-		pecaLocal("CortinaPoste" .. indice, Vector3.new(0.7, 9.5, 0.7), lado * 5.2, 4.75, fundoCortina, corMadeiraEscura)
+		pecaLocal("CortinaPoste" .. indice, Vector3.new(0.8, 10.5, 0.8), lado * 6.0, 5.25, fundoCortina, corMadeiraEscura)
+		pecaLocal("CortinaPosteTopo" .. indice, Vector3.new(1.3, 1.3, 1.3), lado * 6.0, 10.9, fundoCortina,
+			Color3.fromRGB(240, 185, 60), Enum.PartType.Ball)
 	end
-	pecaLocal("CortinaViga" .. indice, Vector3.new(11.4, 0.8, 0.8), 0, 9.6, fundoCortina, corMadeiraEscura)
+	pecaLocal("CortinaViga" .. indice, Vector3.new(13.2, 0.9, 0.9), 0, 10.6, fundoCortina, corMadeiraEscura)
 	local cortinas = {}
 	for _, lado in ipairs({ -1, 1 }) do
-		local painel = pecaLocal("Cortina" .. indice, Vector3.new(5.0, 8.6, 0.35),
-			lado * 2.55, 5.1, fundoCortina, Color3.fromRGB(165, 70, 110))
+		local painel = pecaLocal("Cortina" .. indice, Vector3.new(5.9, 9.4, 0.4),
+			lado * 2.98, 5.5, fundoCortina, Color3.fromRGB(185, 32, 48))
+		-- Dobras: listras verticais mais escuras coladas no painel (filhas,
+		-- para abrirem junto com a cortina)
+		for i = 0, 3 do
+			local dobra = parte("CortinaDobra" .. indice, Vector3.new(0.55, 9.4, 0.22),
+				local3(lado * (0.85 + i * 1.45), 5.5, fundoCortina + 0.3), Color3.fromRGB(140, 20, 36))
+			dobra.CFrame = CFrame.new(local3(lado * (0.85 + i * 1.45), 5.5, fundoCortina + 0.3) + deslocamentoAtual)
+				* CFrame.Angles(0, yawEstacao, 0)
+			dobra.CanCollide = false
+			-- gruda na cortina com WeldConstraint seguindo o painel
+			local solda = Instance.new("WeldConstraint")
+			solda.Part0 = painel
+			solda.Part1 = dobra
+			solda.Parent = dobra
+			dobra.Anchored = false
+		end
+		-- Barra dourada embaixo do painel
+		local barra = parte("CortinaBarra" .. indice, Vector3.new(5.9, 0.7, 0.25),
+			local3(lado * 2.98, 1.15, fundoCortina + 0.32), Color3.fromRGB(240, 185, 60))
+		barra.CFrame = CFrame.new(local3(lado * 2.98, 1.15, fundoCortina + 0.32) + deslocamentoAtual)
+			* CFrame.Angles(0, yawEstacao, 0)
+		barra.CanCollide = false
+		local soldaBarra = Instance.new("WeldConstraint")
+		soldaBarra.Part0 = painel
+		soldaBarra.Part1 = barra
+		soldaBarra.Parent = barra
+		barra.Anchored = false
 		table.insert(cortinas, { parte = painel, base = painel.Position, lado = lado })
 	end
-	-- Sombra: silhueta escura plana sobre a cortina
+	-- Sancafa: faixa vermelha escura + franja dourada sobre a cortina
+	pecaLocal("CortinaSancafa" .. indice, Vector3.new(12.6, 1.7, 0.55), 0, 10.0, fundoCortina + 0.25,
+		Color3.fromRGB(150, 24, 40))
+	pecaLocal("CortinaFranja" .. indice, Vector3.new(12.6, 0.55, 0.6), 0, 9.05, fundoCortina + 0.25,
+		Color3.fromRGB(240, 185, 60))
+	-- "?" dourado gigante no meio da cortina (some ao revelar)
 	local sombra = {}
-	local corSombra = Color3.fromRGB(45, 35, 60)
-	local function sombraDisco(d, dx, altura)
-		local p = discoPe("Sombra" .. indice, d, dx, altura, fundoCortina + 0.35, corSombra)
-		p.Transparency = 0.25
+	local corInterrogacao = Color3.fromRGB(255, 205, 70)
+	local function interDisco(d, dx, altura)
+		local p = discoPe("Interrogacao" .. indice, d, dx, altura, fundoCortina + 0.55, corInterrogacao)
 		table.insert(sombra, p)
 		return p
 	end
-	local function sombraBloco(larg, alt, dx, altura, giro)
-		local p = pecaLocal("Sombra" .. indice, Vector3.new(larg, alt, 0.3), dx, altura, fundoCortina + 0.35, corSombra, nil, giro)
-		p.Transparency = 0.25
-		table.insert(sombra, p)
-		return p
+	for i = 0, 10 do -- arco superior do "?"
+		local ang = math.rad(200 - i * 26)
+		interDisco(1.35, math.cos(ang) * 1.75, 6.55 + math.sin(ang) * 1.75)
 	end
-	if indice == 1 then -- pata: corpo + cabeca + bico
-		sombraDisco(4.6, 0, 4.2); sombraDisco(2.6, 1.6, 7.0); sombraBloco(2.2, 0.9, 3.4, 6.8)
-	elseif indice == 2 then -- coelho: corpo + orelhas compridas
-		sombraDisco(4.2, 0, 3.8); sombraDisco(2.6, 0, 6.4)
-		sombraBloco(1.0, 3.6, -1.0, 8.6, 0.15); sombraBloco(1.0, 3.6, 1.0, 8.6, -0.15)
-	elseif indice == 3 then -- caracol: concha espiral + corpo
-		sombraDisco(4.8, -0.8, 5.2); sombraDisco(2.6, -0.8, 5.2); sombraBloco(5.6, 1.6, 0.6, 2.6)
-		sombraBloco(0.5, 2.2, 3.2, 4.6, -0.3)
-	elseif indice == 4 then -- lagarta: fileira de bolinhas
-		for i = 0, 4 do
-			sombraDisco(2.0, -3.2 + i * 1.6, 3.4 + math.sin(i * 1.2) * 0.5)
-		end
-		sombraBloco(0.4, 1.6, 3.6, 5.2, -0.4)
-	elseif indice == 5 then -- formiga: 3 bolinhas + antenas
-		sombraDisco(2.6, -2.4, 4.0); sombraDisco(1.9, 0, 4.2); sombraDisco(2.2, 2.3, 4.6)
-		sombraBloco(0.4, 2.0, 3.2, 6.4, -0.5); sombraBloco(0.4, 2.0, 2.4, 6.6, 0.3)
-	else -- Nina + Teo
-		sombraDisco(4.4, -1.8, 4.0); sombraDisco(2.6, -3.2, 6.6)
-		sombraDisco(3.2, 2.4, 3.4); sombraDisco(1.2, 1.6, 5.6); sombraDisco(1.2, 3.2, 5.6)
-	end
+	interDisco(1.35, 0.55, 4.85) -- descida para o centro
+	interDisco(1.35, 0.15, 4.05)
+	interDisco(1.5, 0, 2.35) -- pontinho
 
 	-- Animal escondido atras da cortina (pecas uniformes, sem achatar)
 	local animal = {}
@@ -1846,8 +1918,8 @@ for indice, estacao in ipairs(ESTACOES) do
 	-- Legenda da estacao (so acende na vez)
 	local luzEstacao = Instance.new("PointLight")
 	luzEstacao.Color = estacao.cor
-	luzEstacao.Brightness = 1.8
-	luzEstacao.Range = 20
+	luzEstacao.Brightness = 0.65
+	luzEstacao.Range = 15
 	luzEstacao.Enabled = false
 	luzEstacao.Parent = anel
 	local guiaEstacao = { anel = anel, placas = {}, botoes = {}, bb = nil, luz = luzEstacao }
@@ -1890,17 +1962,20 @@ for indice, estacao in ipairs(ESTACOES) do
 	end
 
 	local coresPlacas = {
-		Color3.fromRGB(255, 205, 120),
-		Color3.fromRGB(160, 220, 255),
-		Color3.fromRGB(255, 175, 200),
+		Color3.fromRGB(255, 190, 85),
+		Color3.fromRGB(115, 195, 250),
+		Color3.fromRGB(255, 145, 180),
 	}
 	local ultimoToque = {}
 
 	for posicao, opcao in ipairs(opcoes) do
 		local dxPlaca = (posicao - 2) * 7.5
 		-- PLACA VERTICAL com desenho (emoji grande) + nome legivel
+		-- Moldura escura atras (contraste) + placa colorida na frente
+		pecaLocal("PlacaMoldura" .. indice .. "_" .. posicao,
+			Vector3.new(6.9, 7.1, 0.35), dxPlaca, 4.1, 8.0, Color3.fromRGB(95, 62, 38))
 		local placa = pecaLocal("PlacaResposta" .. indice .. "_" .. posicao,
-			Vector3.new(6.2, 6.4, 0.45), dxPlaca, 4.1, 8.2, coresPlacas[posicao])
+			Vector3.new(6.2, 6.4, 0.45), dxPlaca, 4.1, 8.25, coresPlacas[posicao])
 		table.insert(guiaEstacao.placas, placa)
 		for _, lado in ipairs({ -1, 1 }) do
 			pecaLocal("PlacaPoste" .. indice, Vector3.new(0.6, 2.2, 0.6),
@@ -1908,6 +1983,7 @@ for indice, estacao in ipairs(ESTACOES) do
 		end
 		local guiPlaca = Instance.new("SurfaceGui")
 		guiPlaca.Face = Enum.NormalId.Back -- +Z local = direcao do jogador
+		guiPlaca.LightInfluence = 0 -- texto sempre legivel, sem estouro de luz
 		guiPlaca.Parent = placa
 		local desenho = Instance.new("TextLabel")
 		desenho.Size = UDim2.fromScale(1, 0.58)
@@ -1935,6 +2011,12 @@ for indice, estacao in ipairs(ESTACOES) do
 		botao.CFrame = CFrame.new(centroBotao + deslocamentoAtual) * CFrame.Angles(0, 0, math.rad(90))
 		botao.CanCollide = false
 		table.insert(guiaEstacao.botoes, botao)
+		local anelBotao = parte("BotaoAnel" .. indice .. "_" .. posicao,
+			Vector3.new(0.35, 6.3, 6.3), local3(dxPlaca, 0.18, 12.4),
+			Color3.fromRGB(95, 62, 38), Enum.PartType.Cylinder)
+		anelBotao.CFrame = CFrame.new(local3(dxPlaca, 0.18, 12.4) + deslocamentoAtual)
+			* CFrame.Angles(0, 0, math.rad(90))
+		anelBotao.CanCollide = false
 
 		local ehCerta = (opcao == indice)
 		local placaBaseCFrame = placa.CFrame
@@ -10292,4 +10374,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v63 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
+print("[Mundo da Nina e do Teo] v64 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
