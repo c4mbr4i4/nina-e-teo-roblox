@@ -2053,22 +2053,49 @@ do
 		item.luz.Enabled = mostrar
 		item.particulas.Enabled = mostrar
 	end
-	-- Lenco gigante: pano branco dobrado com borda azul e nozinho
+	-- Lenco gigante: tecido quadrado branco aberto e ondulado, flutuando,
+	-- com borda azul, xadrez clarinho e pontas caidas (nada de bolas!)
 	criarItemNuvem("itemLenco", "nomeLenco", Vector3.new(-44, 0, -28), function(peca)
-		peca("ItemLenco", Vector3.new(7, 1.1, 6), Vector3.new(0, 1.6, 0),
-			Color3.new(1, 1, 1), Enum.PartType.Ball)
-		peca("ItemLencoDobra", Vector3.new(5.6, 1, 4.6), Vector3.new(0, 2.5, 0),
-			Color3.fromRGB(245, 248, 255), Enum.PartType.Ball)
-		for _, dz in ipairs({ -2.9, 2.9 }) do
-			peca("ItemLencoBorda", Vector3.new(7.1, 0.7, 0.7), Vector3.new(0, 1.7, dz),
-				Color3.fromRGB(110, 175, 235), Enum.PartType.Ball)
+		local brancoTecido = Color3.fromRGB(252, 252, 250)
+		local azulBorda = Color3.fromRGB(80, 150, 230)
+		local azulXadrez = Color3.fromRGB(175, 215, 250)
+		-- 4 faixas finas lado a lado com alturas/inclinacoes alternadas = onda
+		for i = 0, 3 do
+			local faixa = peca("ItemLencoFaixa", Vector3.new(2.35, 0.22, 9),
+				Vector3.new(-3.55 + i * 2.37, 2.5 + (i % 2 == 0 and 0.35 or -0.1), 0),
+				brancoTecido)
+			faixa.CFrame = CFrame.new(faixa.Position)
+				* CFrame.Angles(0, 0, math.rad(i % 2 == 0 and 9 or -9))
 		end
-		for _, dx in ipairs({ -3.4, 3.4 }) do
-			peca("ItemLencoBorda", Vector3.new(0.7, 0.7, 6.1), Vector3.new(dx, 1.7, 0),
-				Color3.fromRGB(110, 175, 235), Enum.PartType.Ball)
+		-- Borda azul nas 4 laterais do quadrado
+		for _, dz in ipairs({ -4.55, 4.55 }) do
+			peca("ItemLencoBorda", Vector3.new(9.6, 0.3, 0.85), Vector3.new(0, 2.55, dz),
+				azulBorda)
 		end
-		peca("ItemLencoNo", Vector3.new(1.5, 1.5, 1.5), Vector3.new(2.2, 3.3, -1.6),
-			Color3.fromRGB(255, 170, 190), Enum.PartType.Ball)
+		for _, dx in ipairs({ -4.75, 4.75 }) do
+			local borda = peca("ItemLencoBorda", Vector3.new(0.85, 0.3, 9.9),
+				Vector3.new(dx, 2.55, 0), azulBorda)
+			borda.CFrame = CFrame.new(borda.Position)
+				* CFrame.Angles(0, 0, math.rad(dx < 0 and 9 or -9))
+		end
+		-- Linhas do xadrez clarinho sobre o tecido
+		for _, d in ipairs({ -2.4, 0, 2.4 }) do
+			peca("ItemLencoXadrez", Vector3.new(9.2, 0.14, 0.4), Vector3.new(0, 2.78, d),
+				azulXadrez)
+			peca("ItemLencoXadrez", Vector3.new(0.4, 0.14, 9.2), Vector3.new(d, 2.8, 0),
+				azulXadrez)
+		end
+		-- Pontas caidas nos cantos da frente, como tecido de verdade
+		for _, dx in ipairs({ -4.3, 4.3 }) do
+			local ponta = peca("ItemLencoPonta", Vector3.new(1.7, 0.2, 2.4),
+				Vector3.new(dx, 1.75, -5.3), brancoTecido)
+			ponta.CFrame = CFrame.new(ponta.Position)
+				* CFrame.Angles(math.rad(38), 0, math.rad(dx < 0 and 8 or -8))
+			local pontaBorda = peca("ItemLencoPontaBorda", Vector3.new(1.7, 0.24, 0.6),
+				Vector3.new(dx, 1.15, -6.15), azulBorda)
+			pontaBorda.CFrame = CFrame.new(pontaBorda.Position)
+				* CFrame.Angles(math.rad(38), 0, math.rad(dx < 0 and 8 or -8))
+		end
 	end)
 	-- Oculos de sol: lentes escuras redondas, ponte e hastes
 	criarItemNuvem("itemOculos", "nomeOculos", Vector3.new(46, 0, -16), function(peca)
@@ -2082,6 +2109,11 @@ do
 			peca("ItemOculosHaste", Vector3.new(0.45, 0.45, 4.6), Vector3.new(lado * 3.9, 3.4, 2.2),
 				Color3.fromRGB(240, 90, 110))
 		end
+		for _, lado in ipairs({ -1, 1 }) do
+			peca("ItemOculosBrilho", Vector3.new(0.3, 0.85, 0.85),
+				Vector3.new(lado * 2.1 - 0.55, 3.25, -0.55),
+				Color3.fromRGB(210, 235, 255), Enum.PartType.Ball)
+		end
 		peca("ItemOculosPonte", Vector3.new(1.6, 0.5, 0.5), Vector3.new(0, 3.3, 0),
 			Color3.fromRGB(240, 90, 110))
 	end)
@@ -2094,6 +2126,13 @@ do
 			peca("ItemGuardaChuvaBolinha", Vector3.new(1.15, 0.8, 1.15),
 				Vector3.new(math.cos(a) * 3.1, 6.1, math.sin(a) * 3.1),
 				Color3.new(1, 1, 1), Enum.PartType.Ball)
+		end
+		-- Borda ondulada da cupula (recortes de guarda-chuva)
+		for i = 0, 11 do
+			local a = i / 12 * math.pi * 2
+			peca("ItemGuardaChuvaBorda", Vector3.new(1.5, 1.1, 1.5),
+				Vector3.new(math.cos(a) * 4.05, 4.35, math.sin(a) * 4.05),
+				Color3.fromRGB(235, 70, 80), Enum.PartType.Ball)
 		end
 		peca("ItemGuardaChuvaPonta", Vector3.new(0.55, 1.8, 0.55), Vector3.new(0, 7.9, 0),
 			Color3.fromRGB(255, 215, 60))
@@ -3509,4 +3548,4 @@ end
 print("[Chaleira] area pronta: forno, portal de voltar virado e botao ACORDAR O BRASA registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v30 pronto: bilingue PT/EN, hub com 3 portais, placar + trofeu (3 aventuras), Museu + boss, Chaleira e Nuvem jogaveis!")
+print("[Mundo da Nina e do Teo] v31 pronto: bilingue PT/EN, hub com 3 portais, placar + trofeu (3 aventuras), Museu + boss, Chaleira e Nuvem jogaveis!")
