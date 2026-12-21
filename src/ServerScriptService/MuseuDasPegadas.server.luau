@@ -1,4 +1,4 @@
--- Mundo da Nina e do Teo (v34 bilingue PT/EN): hub central com 6 portais
+-- Mundo da Nina e do Teo (v35 bilingue PT/EN): hub central com 6 portais
 -- para as aventuras de cada livro. Tudo num lugar so: hub na origem,
 -- Museu x=1200, Nuvem x=-1200, Chaleira z=1200, Semente z=-1200,
 -- Biblioteca (1200,1200), Baile (-1200,1200) (bem longe
@@ -4177,10 +4177,12 @@ do
 		end
 	end
 
-	-- Semente redonda (grupo movel) + folha-barquinho
+	-- Semente de girassol BEM GRANDE (grupo movel) + folha-barquinho:
+	-- gota oval alongada e achatada, casca marrom-escura com listras
+	-- longitudinais claras dos dois lados e pontinha clara no topo.
 	local sementeGrupo = {}
 	local function pecaSemente(nome, tamanho, desloc, cor, forma)
-		local p = parte(nome, tamanho, Vector3.new(-10.5, 2.6, -13) + desloc, cor)
+		local p = parte(nome, tamanho, Vector3.new(-10.5, 3.2, -13) + desloc, cor)
 		if forma then
 			p.Shape = forma
 		end
@@ -4188,20 +4190,31 @@ do
 		table.insert(sementeGrupo, { parte = p, desloc = desloc })
 		return p
 	end
-	local sementeCorpo = pecaSemente("SementeCorpo", Vector3.new(2.5, 3.4, 1.7), Vector3.zero,
-		Color3.fromRGB(105, 68, 42), Enum.PartType.Ball)
-	-- Listras claras de semente de girassol, na frente e no verso
+	local cascaSemente = Color3.fromRGB(74, 47, 30)
+	local listraSemente = Color3.fromRGB(245, 228, 192)
+	-- Corpo em gota: barriga larga embaixo, afinando para o topo
+	local sementeCorpo = pecaSemente("SementeCorpo", Vector3.new(3.7, 4.6, 2.1),
+		Vector3.new(0, -0.55, 0), cascaSemente, Enum.PartType.Ball)
+	pecaSemente("SementeTopo", Vector3.new(2.5, 2.9, 1.75), Vector3.new(0, 1.45, 0),
+		cascaSemente, Enum.PartType.Ball)
+	-- Listras longitudinais claras bem visiveis, frente e verso (5 por lado,
+	-- compridas e finas, acompanhando o formato de gota; nada de pontinhos)
 	for _, frente in ipairs({ -1, 1 }) do
-		for _, dx in ipairs({ -0.72, 0, 0.72 }) do
-			pecaSemente("SementeListra", Vector3.new(0.42, 2.85, 0.32),
-				Vector3.new(dx, -0.05, frente * 0.82),
-				Color3.fromRGB(242, 225, 190), Enum.PartType.Ball)
+		for _, faixa in ipairs({
+			{ dx = -1.32, altura = 3.1, y = -0.95, z = 0.82 },
+			{ dx = -0.66, altura = 4.5, y = -0.25, z = 1.0 },
+			{ dx = 0, altura = 4.9, y = -0.05, z = 1.04 },
+			{ dx = 0.66, altura = 4.5, y = -0.25, z = 1.0 },
+			{ dx = 1.32, altura = 3.1, y = -0.95, z = 0.82 },
+		}) do
+			pecaSemente("SementeListra", Vector3.new(0.34, faixa.altura, 0.3),
+				Vector3.new(faixa.dx, faixa.y, frente * faixa.z),
+				listraSemente, Enum.PartType.Ball)
 		end
 	end
-	pecaSemente("SementePontinha", Vector3.new(0.85, 1.25, 0.85), Vector3.new(0, 1.85, 0),
-		Color3.fromRGB(80, 50, 32), Enum.PartType.Ball)
-	pecaSemente("SementeBase", Vector3.new(1.15, 0.8, 1), Vector3.new(0, -1.65, 0),
-		Color3.fromRGB(80, 50, 32), Enum.PartType.Ball)
+	-- Pontinha clara no topo (o "biquinho" da semente de girassol)
+	pecaSemente("SementePontinha", Vector3.new(0.95, 1.5, 0.95), Vector3.new(0, 3.05, 0),
+		listraSemente, Enum.PartType.Ball)
 	local luzSemente = Instance.new("PointLight")
 	luzSemente.Color = Color3.fromRGB(255, 220, 130)
 	luzSemente.Brightness = 0.9
@@ -4612,7 +4625,7 @@ do
 		end
 	end
 	-- Posicoes (mundo) da semente e da folha-barquinho
-	local sementeCentro = OFFSET_SEMENTE + Vector3.new(-10.5, 2.6, -13)
+	local sementeCentro = OFFSET_SEMENTE + Vector3.new(-10.5, 3.2, -13)
 	local sementeAlvo = sementeCentro
 	local folhaCentro = OFFSET_SEMENTE + Vector3.new(-10.5, 0.8, -13)
 	local folhaAlvo = folhaCentro
@@ -4668,7 +4681,7 @@ do
 		aventuraSemente.ocupado = false
 		naAgua = false
 		virarCesta(0)
-		sementeCentro = OFFSET_SEMENTE + Vector3.new(-10.5, 2.6, -13)
+		sementeCentro = OFFSET_SEMENTE + Vector3.new(-10.5, 3.2, -13)
 		sementeAlvo = sementeCentro
 		folhaCentro = OFFSET_SEMENTE + Vector3.new(-10.5, 0.8, -13)
 		folhaAlvo = folhaCentro
@@ -4762,7 +4775,7 @@ do
 			-- Correnteza leva a folha rio abaixo ate o galho da ponte
 			for _, x in ipairs({ -8, 6, 18, 26.5 }) do
 				folhaAlvo = OFFSET_SEMENTE + Vector3.new(x, 0.75, zRiacho(x) + 1.5)
-				sementeAlvo = folhaAlvo + Vector3.new(0, 1.15, 0)
+				sementeAlvo = folhaAlvo + Vector3.new(0, 2.3, 0)
 				task.wait(2.1)
 				if geracao ~= aventuraSemente.geracao then return end
 			end
@@ -4820,7 +4833,7 @@ do
 		aventuraSemente.ocupado = true
 		local geracao = aventuraSemente.geracao
 		folhaAlvo = OFFSET_SEMENTE + Vector3.new(30, 0.75, -1)
-		sementeAlvo = folhaAlvo + Vector3.new(0, 1.15, 0)
+		sementeAlvo = folhaAlvo + Vector3.new(0, 2.3, 0)
 		task.delay(2.4, function()
 			if geracao ~= aventuraSemente.geracao then return end
 			aventuraSemente.ocupado = false
@@ -4947,4 +4960,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v34 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (4 aventuras), Museu + boss, Chaleira, Nuvem e Semente jogaveis; Biblioteca e Baile em breve!")
+print("[Mundo da Nina e do Teo] v35 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (4 aventuras), Museu + boss, Chaleira, Nuvem e Semente jogaveis; Biblioteca e Baile em breve!")
