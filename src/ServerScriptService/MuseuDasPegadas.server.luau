@@ -1,4 +1,4 @@
--- Mundo da Nina e do Teo (v43 bilingue PT/EN): hub central com 6 portais
+-- Mundo da Nina e do Teo (v44 bilingue PT/EN): hub central com 6 portais
 -- para as aventuras de cada livro. Tudo num lugar so: hub na origem,
 -- Museu x=1200, Nuvem x=-1200, Chaleira z=1200, Semente z=-1200,
 -- Biblioteca (1200,1200), Baile (-1200,1200) (bem longe
@@ -656,16 +656,17 @@ do
 end
 
 -- Placar de aventuras + trofeu -----------------------------------------
--- Placa ao lado da estrada praca->casinha, de frente para quem chega:
+-- Placa ao lado da casinha, de frente para quem chega pela estrada:
 -- lista os 6 portais com check verde (concluido) ou circulo (pendente).
 -- Mostra o progresso do ultimo jogador ativo (jogadorDoPlacar), no
 -- idioma selecionado. Ao concluir todas as aventuras conclutiveis,
 -- um trofeu dourado aparece na praca central com confetes + HUD.
 do
 	local Debris = game:GetService("Debris")
-	-- Deslocado para a esquerda de quem spawna (+x olhando para +z),
-	-- fora do eixo casa/placa principal, perto da estrada da Chaleira.
-	local centroPlacar = Vector3.new(38, 0, 16)
+	-- Ao lado da casinha (casa em x=-13..13, z=79..97; placa principal
+	-- em z=70): afastado dos portais e das estradas, sem obstruir a
+	-- casa nem a placa principal, visivel de quem vem pela estrada.
+	local centroPlacar = Vector3.new(34, 0, 84)
 	local placa = parte("PlacarAventuras", Vector3.new(27, 21, 1),
 		centroPlacar + Vector3.new(0, 12, 0), Color3.fromRGB(105, 68, 38))
 	for _, lado in ipairs({ -1, 1 }) do
@@ -5332,4 +5333,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v43 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (4 aventuras), Museu + boss, Chaleira, Nuvem e Semente jogaveis; Biblioteca e Baile em breve!")
+print("[Mundo da Nina e do Teo] v44 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (4 aventuras), Museu + boss, Chaleira, Nuvem e Semente jogaveis; Biblioteca e Baile em breve!")
