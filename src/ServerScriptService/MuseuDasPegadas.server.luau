@@ -1,4 +1,4 @@
--- Mundo da Nina e do Teo (v29 bilingue PT/EN): hub central com portais para as
+-- Mundo da Nina e do Teo (v32 bilingue PT/EN): hub central com portais para as
 -- aventuras de cada livro. Tudo num lugar so: hub na origem, Museu das
 -- Pegadas em x=1200, Nuvem em x=-1200, Chaleira em z=1200 (bem longe
 -- umas das outras para nenhuma area/legenda vazar na tela da vizinha).
@@ -57,7 +57,9 @@ local TEXTOS = {
 		soproForte = "Toc! Sopro forte demais, o pãozinho ficou duro 😅 Tenta de novo!",
 		teoDica = "🐸 Téo: Como você sopra quando a sopa está quente?",
 		solOi = "Tem pão por aí? 🐰",
-		coletaMissao = "🧺 Pegue os itens do pão para todos! (%d/4)",
+		coletaMissao = "🧺 Pegue %s! (%d/4)",
+		itemPegouProximo = "Pegou %s! 🧺 Agora pegue %s (%d/4)",
+		entregarRotulo = "ENTREGAR 🧺",
 		itemPegou = "Pegou %s! 🧺 (%d/4)",
 		entregarMissao = "🧺 Leve tudo para a mesa! 🍞",
 		chaleiraVitoria = "🎉 Pão em forma de dragão! Você conseguiu! ⭐",
@@ -71,7 +73,7 @@ local TEXTOS = {
 		cheiroFolhas = "Atchim! Espirro médio de folhas secas! 🍂",
 		cheiroMorango = "Hmm, cheiro bom! Sem espirro 🍓",
 		teoDescoberta = "🐸 Téo: É o pólen das flores amarelas!",
-		nuvemColetaMissao = "🧺 Pegue os itens para cuidar do Pompom! (%d/4)",
+		nuvemColetaMissao = "🧺 Pegue %s para cuidar do Pompom! (%d/4)",
 		nuvemEntregarMissao = "🧺 Leve tudo para o Pompom! ☁️",
 		nuvemVitoria = "🎉 Arco-íris no jardim! Você conseguiu! ⭐",
 		pompomFinal = "Atchim... de alegria! 🌈",
@@ -116,7 +118,9 @@ local TEXTOS = {
 		soproForte = "Toc! Too strong, the little bread got hard 😅 Try again!",
 		teoDica = "🐸 Téo: How do you blow when the soup is hot?",
 		solOi = "Is there bread? 🐰",
-		coletaMissao = "🧺 Collect the items for bread for everyone! (%d/4)",
+		coletaMissao = "🧺 Get %s! (%d/4)",
+		itemPegouProximo = "Got %s! 🧺 Now get %s (%d/4)",
+		entregarRotulo = "DELIVER 🧺",
 		itemPegou = "Got %s! 🧺 (%d/4)",
 		entregarMissao = "🧺 Take everything to the table! 🍞",
 		chaleiraVitoria = "🎉 Dragon-shaped bread! You did it! ⭐",
@@ -130,7 +134,7 @@ local TEXTOS = {
 		cheiroFolhas = "Achoo! A medium dry-leaf sneeze! 🍂",
 		cheiroMorango = "Mmm, that smells good! No sneeze 🍓",
 		teoDescoberta = "🐸 Téo: It's the yellow flower pollen!",
-		nuvemColetaMissao = "🧺 Collect the items to take care of Pompom! (%d/4)",
+		nuvemColetaMissao = "🧺 Get %s to take care of Pompom! (%d/4)",
 		nuvemEntregarMissao = "🧺 Take everything to Pompom! ☁️",
 		nuvemVitoria = "🎉 A rainbow over the garden! You did it! ⭐",
 		pompomFinal = "Achoo... of joy! 🌈",
@@ -799,7 +803,7 @@ end
 deslocamentoAtual = OFFSET_MUSEU
 
 -- Chao do quintal-museu
-parte("Chao", Vector3.new(140, 1, 140), Vector3.new(0, -0.45, 0), Color3.fromRGB(120, 200, 110))
+parte("Chao", Vector3.new(165, 1, 155), Vector3.new(0, -0.45, 2), Color3.fromRGB(120, 200, 110))
 
 -- Placa de entrada
 local placa = parte("Placa", Vector3.new(22, 7, 1), Vector3.new(0, 7, -50), Color3.fromRGB(150, 105, 65))
@@ -852,11 +856,11 @@ local function trechoCerca(x1, z1, x2, z2)
 	end
 end
 
-trechoCerca(-58, -54, -7, -54) -- frente, esquerda da entrada
-trechoCerca(7, -54, 58, -54) -- frente, direita da entrada
-trechoCerca(-58, -54, -58, 52) -- lateral esquerda
-trechoCerca(58, -54, 58, 52) -- lateral direita
-trechoCerca(-58, 52, 58, 52) -- fundo
+trechoCerca(-72, -54, -7, -54) -- frente, esquerda da entrada
+trechoCerca(7, -54, 72, -54) -- frente, direita da entrada
+trechoCerca(-72, -54, -72, 64) -- lateral esquerda
+trechoCerca(72, -54, 72, 64) -- lateral direita
+trechoCerca(-72, 64, 72, 64) -- fundo
 
 -- Arvores nos cantos (tronco + copa)
 local function arvore(x, z, escala)
@@ -871,13 +875,14 @@ local function arvore(x, z, escala)
 	copa2.CanCollide = false
 end
 
-arvore(-48, 40, 1.2)
-arvore(48, 42, 1.1)
-arvore(-50, -34, 1)
-arvore(50, 8, 1.15)
-arvore(-48, 6, 0.95)
-arvore(8, 44, 1)
-arvore(-16, 44, 0.9)
+-- Arvores so nos cantos/fundo, longe das estacoes
+arvore(-63, 55, 1.2)
+arvore(63, 56, 1.1)
+arvore(-64, -42, 1)
+arvore(65, -20, 1.15)
+arvore(-65, 14, 0.95)
+arvore(20, 56, 1)
+arvore(-24, 57, 0.9)
 
 -- Lagoa da Pati num canto
 local lagoa = parte("Lagoa", Vector3.new(0.4, 19, 19), Vector3.new(45, 0.25, -40), Color3.fromRGB(90, 180, 240))
@@ -1090,6 +1095,35 @@ end
 deslocamentoAtual = OFFSET_MUSEU
 
 local girando = {}
+-- Guia visual do museu: so a proxima estacao (do ultimo jogador ativo)
+-- acende/pulsa; encontradas e futuras ficam discretas.
+local estacoesGuia = {} -- [indice] = { disco, tapetes, bb, luz, cor }
+local jogadorGuiaMuseu = nil
+local function atualizarGuiaMuseu(jogador)
+	if jogador then
+		jogadorGuiaMuseu = jogador
+	end
+	local dados = jogadorGuiaMuseu and progresso and progresso[jogadorGuiaMuseu]
+	local proxima = nil
+	for i = 1, TOTAL do
+		if not (dados and dados.encontradas[i]) then
+			proxima = i
+			break
+		end
+	end
+	for indice, g in pairs(estacoesGuia) do
+		local ativa = (indice == proxima)
+		local achada = dados and dados.encontradas[indice]
+		g.disco.Material = ativa and Enum.Material.Neon or Enum.Material.SmoothPlastic
+		g.disco.Transparency = ativa and 0 or (achada and 0.55 or 0.35)
+		g.bb.Enabled = ativa
+		g.luz.Enabled = ativa
+		for _, tapete in ipairs(g.tapetes) do
+			tapete.Material = ativa and Enum.Material.Neon or Enum.Material.SmoothPlastic
+			tapete.Transparency = ativa and 0 or 0.45
+		end
+	end
+end
 
 -- Posicoes organicas pelo quintal (jardim de verdade, nao semicirculo):
 -- distancia minima entre estacoes ~28 studs; tapetes vizinhos a >=17 studs
@@ -1183,6 +1217,14 @@ for indice, estacao in ipairs(ESTACOES) do
 	disco.CFrame = CFrame.new(disco.Position) * CFrame.Angles(0, 0, math.rad(90))
 	disco.CanCollide = false
 	table.insert(girando, { parte = disco, base = disco.Position, fase = indice })
+	local luzEstacao = Instance.new("PointLight")
+	luzEstacao.Color = estacao.cor
+	luzEstacao.Brightness = 1.6
+	luzEstacao.Range = 18
+	luzEstacao.Enabled = false
+	luzEstacao.Parent = disco
+	local guiaEstacao = { disco = disco, tapetes = {}, bb = nil, luz = luzEstacao }
+	estacoesGuia[indice] = guiaEstacao
 
 	local billboard = Instance.new("BillboardGui")
 	billboard.Size = UDim2.new(0, 340, 0, 56)
@@ -1200,6 +1242,7 @@ for indice, estacao in ipairs(ESTACOES) do
 	nome.Text = TEXTOS[idiomaMundo].deQuem
 	table.insert(textosDinamicos, { rotulo = nome, chave = "deQuem" })
 	nome.Parent = billboard
+	guiaEstacao.bb = billboard
 
 	-- Tapetes de resposta em frente ao banquinho (lado da entrada):
 	-- a resposta certa + 2 erradas sorteadas, posicoes embaralhadas
@@ -1241,6 +1284,7 @@ for indice, estacao in ipairs(ESTACOES) do
 		)
 		tapete.CFrame = CFrame.new(centroTapete + Vector3.new(0, 0.22, 0) + deslocamentoAtual) * CFrame.Angles(0, yawTapete, 0)
 		tapete.CanCollide = false
+		table.insert(guiaEstacao.tapetes, tapete)
 
 		local guiTapete = Instance.new("SurfaceGui")
 		guiTapete.Face = Enum.NormalId.Top
@@ -1269,6 +1313,7 @@ for indice, estacao in ipairs(ESTACOES) do
 			ultimoToque[jogador] = agora
 
 			local dados = garantirProgresso(jogador)
+			atualizarGuiaMuseu(jogador)
 			if dados.encontradas[indice] then
 				return
 			end
@@ -1286,6 +1331,7 @@ for indice, estacao in ipairs(ESTACOES) do
 			end
 
 			dados.encontradas[indice] = true
+			atualizarGuiaMuseu(jogador)
 			dados.total += 1
 			dados.stats.Value = dados.total
 			dados.feedback = (dados.feedback or 0) + 1
@@ -1692,9 +1738,16 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
--- Animacao dos discos
+atualizarGuiaMuseu(nil)
+
+-- Animacao dos discos (a estacao ativa pulsa a luz do guia)
 RunService.Heartbeat:Connect(function()
 	local t = os.clock()
+	for _, g in pairs(estacoesGuia) do
+		if g.luz.Enabled then
+			g.luz.Brightness = 1.6 + math.sin(t * 3.4) * 0.6
+		end
+	end
 	for _, item in ipairs(girando) do
 		local y = item.base.Y + math.sin(t * 2 + item.fase) * 0.5
 		item.parte.CFrame = CFrame.new(item.base.X, y, item.base.Z)
@@ -1711,21 +1764,22 @@ end)
 -- vira arco-iris sobre o jardim. Depois a area reseta.
 do
 	deslocamentoAtual = OFFSET_NUVEM
-	parte("ChaoNuvem", Vector3.new(130, 1, 130), Vector3.new(0, -0.45, 0), Color3.fromRGB(150, 220, 160))
+	parte("ChaoNuvem", Vector3.new(165, 1, 150), Vector3.new(0, -0.45, 4), Color3.fromRGB(150, 220, 160))
 	placaComTexto(Vector3.new(0, 19, 44), Vector3.new(34, 7, 1), "nuvem",
 		Color3.fromRGB(150, 105, 65), Color3.fromRGB(255, 248, 220))
 	parte("PlacaNuvemPosteEsq", Vector3.new(1.2, 24, 1.2), Vector3.new(-14, 12, 44), corMadeiraEscura)
 	parte("PlacaNuvemPosteDir", Vector3.new(1.2, 24, 1.2), Vector3.new(14, 12, 44), corMadeiraEscura)
 
 	-- Cerca do jardim
-	trechoCerca(-58, -48, 58, -48)
-	trechoCerca(-58, -48, -58, 52)
-	trechoCerca(58, -48, 58, 52)
-	trechoCerca(-58, 52, 58, 52)
-	arvore(-48, 38, 1.05)
-	arvore(48, 40, 1)
-	arvore(-52, -12, 0.95) -- longe do portal de voltar (-50,-40)
-	arvore(52, -14, 1)
+	trechoCerca(-72, -48, 72, -48)
+	trechoCerca(-72, -48, -72, 64)
+	trechoCerca(72, -48, 72, 64)
+	trechoCerca(-72, 64, 72, 64)
+	-- Arvores so nos cantos, longe de itens/estacoes
+	arvore(-63, 54, 1.05)
+	arvore(63, 55, 1)
+	arvore(-65, -18, 0.95) -- longe do portal de voltar (-50,-40)
+	arvore(65, -20, 1)
 
 	-- Tapete de chegada
 	local chegada = parte("ChegadaNuvem", Vector3.new(0.35, 9, 9), Vector3.new(0, 0.2, -38), Color3.fromRGB(240, 225, 180))
@@ -1908,8 +1962,15 @@ do
 		rotulo.TextStrokeTransparency = 0
 		registrarTexto(rotulo, chaveNome)
 		rotulo.Parent = bb
+		local luzCheiro = Instance.new("PointLight")
+		luzCheiro.Color = corTapete
+		luzCheiro.Brightness = 1.5
+		luzCheiro.Range = 17
+		luzCheiro.Enabled = false
+		luzCheiro.Parent = tapete
 		local estacao = {
-			chave = chave, posicao = posicao, tapete = tapete,
+			chave = chave, posicao = posicao, tapete = tapete, anel = anel,
+			bb = bb, luz = luzCheiro,
 			chaveHud = chaveHud, forca = forca, descoberta = false,
 		}
 		table.insert(estacoesCheiros, estacao)
@@ -2055,7 +2116,7 @@ do
 	end
 	-- Lenco gigante: tecido quadrado branco aberto e ondulado, flutuando,
 	-- com borda azul, xadrez clarinho e pontas caidas (nada de bolas!)
-	criarItemNuvem("itemLenco", "nomeLenco", Vector3.new(-44, 0, -28), function(peca)
+	criarItemNuvem("itemLenco", "nomeLenco", Vector3.new(-38, 0, -26), function(peca)
 		local brancoTecido = Color3.fromRGB(252, 252, 250)
 		local azulBorda = Color3.fromRGB(80, 150, 230)
 		local azulXadrez = Color3.fromRGB(175, 215, 250)
@@ -2098,7 +2159,7 @@ do
 		end
 	end)
 	-- Oculos de sol: lentes escuras redondas, ponte e hastes
-	criarItemNuvem("itemOculos", "nomeOculos", Vector3.new(46, 0, -16), function(peca)
+	criarItemNuvem("itemOculos", "nomeOculos", Vector3.new(40, 0, -14), function(peca)
 		for _, lado in ipairs({ -1, 1 }) do
 			local aro = peca("ItemOculosAro", Vector3.new(0.6, 3.4, 3.4), Vector3.new(lado * 2.1, 2.6, 0),
 				Color3.fromRGB(240, 90, 110), Enum.PartType.Cylinder)
@@ -2119,7 +2180,7 @@ do
 	end)
 	-- Guarda-chuva ABERTO: cupula em meia-esfera achatada feita de gomos
 	-- inclinados (2 fileiras), bolinhas, haste fina e cabo curvo em J
-	criarItemNuvem("itemGuardaChuva", "nomeGuardaChuva", Vector3.new(-44, 0, 36), function(peca)
+	criarItemNuvem("itemGuardaChuva", "nomeGuardaChuva", Vector3.new(-40, 0, 38), function(peca)
 		local vermelho = Color3.fromRGB(235, 70, 80)
 		local vermelhoClaro = Color3.fromRGB(250, 130, 135)
 		for i = 0, 7 do
@@ -2163,7 +2224,7 @@ do
 			Vector3.new(1.7, 1.55, 0), corMadeiraEscura)
 	end)
 	-- Pote de mel: vidro ambar, tampa, rotulo e colher de mel
-	criarItemNuvem("itemMel", "nomeMel", Vector3.new(44, 0, 36), function(peca, cilindroEmPe)
+	criarItemNuvem("itemMel", "nomeMel", Vector3.new(40, 0, 38), function(peca, cilindroEmPe)
 		cilindroEmPe(peca("ItemMelConteudo", Vector3.new(3.8, 3.1, 3.1), Vector3.new(0, 2.1, 0),
 			Color3.fromRGB(245, 165, 40), Enum.PartType.Cylinder))
 		cilindroEmPe(peca("ItemMelVidro", Vector3.new(4.3, 3.6, 3.6), Vector3.new(0, 2.25, 0),
@@ -2226,6 +2287,39 @@ do
 	criarPortal(OFFSET_NUVEM + Vector3.new(-50, 0, -40), Color3.fromRGB(150, 220, 150), "voltar",
 		Vector3.new(0, 3, -104), Vector3.new(0, 0, 1), "boasVindas", 90)
 
+	-- Anel de entrega sob o Pompom: so acende quando e a vez de entregar
+	local anelEntregaNuvem = parte("AnelEntregaNuvem", Vector3.new(0.5, 17, 17), OFFSET_NUVEM + Vector3.new(0, 0.25, 4),
+		Color3.fromRGB(255, 215, 60), Enum.PartType.Cylinder)
+	anelEntregaNuvem.CFrame = CFrame.new(anelEntregaNuvem.Position) * CFrame.Angles(0, 0, math.rad(90))
+	anelEntregaNuvem.CanCollide = false
+	local discoEntregaNuvem = parte("DiscoEntregaNuvem", Vector3.new(1, 14.5, 14.5), OFFSET_NUVEM + Vector3.new(0, 0.55, 4),
+		Color3.fromRGB(120, 210, 255), Enum.PartType.Cylinder)
+	discoEntregaNuvem.CFrame = CFrame.new(discoEntregaNuvem.Position) * CFrame.Angles(0, 0, math.rad(90))
+	discoEntregaNuvem.CanCollide = false
+	local luzEntregaNuvem = Instance.new("PointLight")
+	luzEntregaNuvem.Color = Color3.fromRGB(140, 215, 255)
+	luzEntregaNuvem.Brightness = 1.6
+	luzEntregaNuvem.Range = 18
+	luzEntregaNuvem.Enabled = false
+	luzEntregaNuvem.Parent = discoEntregaNuvem
+	local bbEntregaNuvem = Instance.new("BillboardGui")
+	bbEntregaNuvem.Size = UDim2.new(0, 120, 0, 32)
+	bbEntregaNuvem.StudsOffset = Vector3.new(0, 3, 0)
+	bbEntregaNuvem.AlwaysOnTop = true
+	bbEntregaNuvem.MaxDistance = 70
+	bbEntregaNuvem.Enabled = false
+	bbEntregaNuvem.Parent = discoEntregaNuvem
+	local textoEntregaNuvem = Instance.new("TextLabel")
+	textoEntregaNuvem.Size = UDim2.fromScale(1, 1)
+	textoEntregaNuvem.BackgroundColor3 = Color3.fromRGB(30, 90, 150)
+	textoEntregaNuvem.BackgroundTransparency = 0.15
+	textoEntregaNuvem.Font = Enum.Font.FredokaOne
+	textoEntregaNuvem.TextScaled = true
+	textoEntregaNuvem.TextColor3 = Color3.new(1, 1, 1)
+	textoEntregaNuvem.TextStrokeTransparency = 0
+	registrarTexto(textoEntregaNuvem, "entregarRotulo")
+	textoEntregaNuvem.Parent = bbEntregaNuvem
+
 	-- Estado da aventura (compartilhado no servidor, como a Chaleira)
 	local aventuraNuvem = {
 		fase = 0, -- 0 espera, 1 intro, 2 cheiros, 3 coleta, 4 final
@@ -2235,6 +2329,33 @@ do
 		participantes = {},
 		cheirando = false,
 	}
+	-- Guia visual: so acende a area de acao da vez
+	local function acenderNuvem(pecas, bb, luz, ativo)
+		for _, peca in ipairs(pecas) do
+			peca.Material = ativo and Enum.Material.Neon or Enum.Material.SmoothPlastic
+			peca.Transparency = ativo and 0 or 0.6
+		end
+		if bb then bb.Enabled = ativo end
+		if luz then luz.Enabled = ativo end
+	end
+	local function atualizarGuiaNuvem(t)
+		acenderNuvem({ botaoChamar, anelChamar }, bbChamar, luzChamar, aventuraNuvem.fase == 0)
+		if aventuraNuvem.fase == 0 then
+			luzChamar.Brightness = 1.2 + math.sin(t * 3.2) * 0.45
+		end
+		for _, estacao in ipairs(estacoesCheiros) do
+			local ativa = aventuraNuvem.fase == 2 and not estacao.descoberta
+			acenderNuvem({ estacao.tapete, estacao.anel }, estacao.bb, estacao.luz, ativa)
+			if ativa then
+				estacao.luz.Brightness = 1.5 + math.sin(t * 3.4) * 0.55
+			end
+		end
+		local entregar = aventuraNuvem.fase == 3 and aventuraNuvem.coletados >= 4
+		acenderNuvem({ discoEntregaNuvem, anelEntregaNuvem }, bbEntregaNuvem, luzEntregaNuvem, entregar)
+		if entregar then
+			luzEntregaNuvem.Brightness = 1.6 + math.sin(t * 3.4) * 0.6
+		end
+	end
 	local pompomCentro = OFFSET_NUVEM + Vector3.new(0, 15, 10)
 	local pompomAlvo = pompomCentro
 	local sacudindoAte = 0
@@ -2258,7 +2379,9 @@ do
 			if aventuraNuvem.coletados >= 4 then
 				return T(jogador, "nuvemEntregarMissao")
 			end
-			return string.format(T(jogador, "nuvemColetaMissao"), aventuraNuvem.coletados)
+			local atual = itensNuvem[aventuraNuvem.coletados + 1]
+			return string.format(T(jogador, "nuvemColetaMissao"),
+				atual and T(jogador, atual.chaveNome) or "", aventuraNuvem.coletados)
 		elseif aventuraNuvem.fase == 4 then
 			return T(jogador, "nuvemVitoria")
 		end
@@ -2321,11 +2444,13 @@ do
 	local function iniciarAto3Nuvem()
 		aventuraNuvem.fase = 3
 		pompomAlvo = OFFSET_NUVEM + Vector3.new(0, 10, 8)
-		for _, item in ipairs(itensNuvem) do
-			mostrarItemNuvem(item, true)
+		-- Itens um de cada vez: so o primeiro aparece
+		for i, item in ipairs(itensNuvem) do
+			mostrarItemNuvem(item, i == 1)
 		end
+		itensNuvem[1].particulas:Emit(28)
 		hudTodosNuvem(function(jogador)
-			return string.format(T(jogador, "nuvemColetaMissao"), 0)
+			return string.format(T(jogador, "nuvemColetaMissao"), T(jogador, itensNuvem[1].chaveNome), 0)
 		end)
 	end
 
@@ -2466,11 +2591,13 @@ do
 	end
 
 	-- Coleta dos itens e entrega ao Pompom (zona sob ele)
-	for _, item in ipairs(itensNuvem) do
+	for indiceItem, item in ipairs(itensNuvem) do
 		for _, peca in ipairs(item.pecas) do
 			peca.Touched:Connect(function(toque)
 				local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
-				if not jogador or aventuraNuvem.fase ~= 3 or item.coletado then
+				-- So o item da vez pode ser pego (os outros nem aparecem)
+				if not jogador or aventuraNuvem.fase ~= 3 or item.coletado
+					or indiceItem ~= aventuraNuvem.coletados + 1 then
 					return
 				end
 				item.coletado = true
@@ -2482,8 +2609,13 @@ do
 						return T(j, "nuvemEntregarMissao")
 					end)
 				else
+					-- Surge o proximo item, com faisquinha
+					local proximo = itensNuvem[aventuraNuvem.coletados + 1]
+					mostrarItemNuvem(proximo, true)
+					proximo.particulas:Emit(28)
 					hudTodosNuvem(function(j)
-						return string.format(T(j, "itemPegou"), T(j, item.chaveNome), aventuraNuvem.coletados)
+						return string.format(T(j, "itemPegouProximo"),
+							T(j, item.chaveNome), T(j, proximo.chaveNome), aventuraNuvem.coletados)
 					end)
 				end
 			end)
@@ -2519,10 +2651,10 @@ do
 		end
 		local pulso = 10 + math.sin(t * 3.2) * 0.6
 		botaoChamar.Size = Vector3.new(1, pulso, pulso)
-		luzChamar.Brightness = aventuraNuvem.fase == 0 and (1.2 + math.sin(t * 3.2) * 0.45) or 0.35
+		atualizarGuiaNuvem(t)
 		if aventuraNuvem.fase == 3 then
-			for _, item in ipairs(itensNuvem) do
-				if not item.coletado then
+			for indiceItem, item in ipairs(itensNuvem) do
+				if not item.coletado and indiceItem == aventuraNuvem.coletados + 1 then
 					local sobe = math.sin(t * 2.2 + item.fase) * 0.45 + 0.45
 					for _, p in ipairs(item.pecas) do
 						p.Position = item.bases[p] + Vector3.new(0, sobe, 0)
@@ -2556,22 +2688,23 @@ deslocamentoAtual = Vector3.zero
 -- pao em forma de dragao sai do forno. Depois a area reseta.
 do
 	deslocamentoAtual = OFFSET_CHALEIRA
-	parte("ChaoChaleira", Vector3.new(130, 1, 130), Vector3.new(0, -0.45, 0), Color3.fromRGB(150, 215, 130))
+	parte("ChaoChaleira", Vector3.new(165, 1, 150), Vector3.new(0, -0.45, 4), Color3.fromRGB(150, 215, 130))
 	placaComTexto(Vector3.new(0, 19, 44), Vector3.new(34, 7, 1), "chaleira",
 		Color3.fromRGB(150, 105, 65), Color3.fromRGB(255, 248, 220))
 	parte("PlacaChaleiraPosteEsq", Vector3.new(1.2, 24, 1.2), Vector3.new(-14, 12, 44), corMadeiraEscura)
 	parte("PlacaChaleiraPosteDir", Vector3.new(1.2, 24, 1.2), Vector3.new(14, 12, 44), corMadeiraEscura)
 
 	-- Cerca do quintal (abertura no portao, canto direito da frente)
-	trechoCerca(-58, -48, 26, -48)
-	trechoCerca(42, -48, 58, -48)
-	trechoCerca(-58, -48, -58, 52)
-	trechoCerca(58, -48, 58, 52)
-	trechoCerca(-58, 52, 58, 52)
-	arvore(-48, 38, 1.1)
-	arvore(48, 40, 1)
-	arvore(-52, -12, 0.95) -- longe do portal de voltar (-50,-40)
-	arvore(50, 6, 1.05)
+	trechoCerca(-72, -48, 26, -48)
+	trechoCerca(42, -48, 72, -48)
+	trechoCerca(-72, -48, -72, 64)
+	trechoCerca(72, -48, 72, 64)
+	trechoCerca(-72, 64, 72, 64)
+	-- Arvores so nos cantos, longe dos itens
+	arvore(-63, 54, 1.1)
+	arvore(63, 55, 1)
+	arvore(-65, -18, 0.95) -- longe do portal de voltar (-50,-40)
+	arvore(65, 2, 1.05)
 
 	-- Portaozinho onde a Sol aparece
 	for _, lado in ipairs({ -1, 1 }) do
@@ -3054,7 +3187,7 @@ do
 	end
 	-- Farinha: saco bege amarrado, monte branco no topo e espiga de
 	-- trigo desenhada na frente
-	criarItem("itemFarinha", "nomeFarinha", Vector3.new(-44, 0, -28), function(peca, cilindroEmPe)
+	criarItem("itemFarinha", "nomeFarinha", Vector3.new(-38, 0, -26), function(peca, cilindroEmPe)
 		peca("ItemFarinhaSaco", Vector3.new(4.2, 4.8, 3.4), Vector3.new(0, 2.4, 0),
 			Color3.fromRGB(225, 200, 160), Enum.PartType.Ball)
 		cilindroEmPe(peca("ItemFarinhaAmarra", Vector3.new(1.1, 2.2, 2.2), Vector3.new(0, 5, 0),
@@ -3075,7 +3208,7 @@ do
 	end)
 	-- Geleia: pote de vidro com conteudo vermelho, tampa vermelha com
 	-- bolinhas brancas, rotulo e moranguinho
-	criarItem("itemGeleia", "nomeGeleia", Vector3.new(46, 0, -16), function(peca, cilindroEmPe)
+	criarItem("itemGeleia", "nomeGeleia", Vector3.new(40, 0, -14), function(peca, cilindroEmPe)
 		cilindroEmPe(peca("ItemGeleiaConteudo", Vector3.new(3.6, 2.9, 2.9), Vector3.new(0, 2, 0),
 			Color3.fromRGB(205, 35, 70), Enum.PartType.Cylinder))
 		cilindroEmPe(peca("ItemGeleiaVidro", Vector3.new(4.1, 3.4, 3.4), Vector3.new(0, 2.15, 0),
@@ -3096,7 +3229,7 @@ do
 			Color3.fromRGB(80, 190, 95), Enum.PartType.Ball)
 	end)
 	-- Pratos: pilha de discos brancos com borda e faixa azul
-	criarItem("itemPratos", "nomePratos", Vector3.new(-46, 0, 34), function(peca, cilindroEmPe)
+	criarItem("itemPratos", "nomePratos", Vector3.new(-40, 0, 38), function(peca, cilindroEmPe)
 		for i = 0, 3 do
 			local y = 0.55 + i * 0.85
 			cilindroEmPe(peca("ItemPrato", Vector3.new(0.5, 5, 5), Vector3.new(0, y, 0),
@@ -3109,7 +3242,7 @@ do
 	end)
 	-- Travesseiro: bloco arredondado azul com listras brancas, cantos
 	-- fofos e botao no meio
-	criarItem("itemTravesseiro", "nomeTravesseiro", Vector3.new(8, 0, 38), function(peca)
+	criarItem("itemTravesseiro", "nomeTravesseiro", Vector3.new(6, 0, 42), function(peca)
 		peca("ItemTravesseiro", Vector3.new(6, 2.4, 4.4), Vector3.new(0, 1.7, 0),
 			Color3.fromRGB(150, 200, 250), Enum.PartType.Ball)
 		for _, dx in ipairs({ -1.9, 0, 1.9 }) do
@@ -3225,6 +3358,39 @@ do
 	criarPortal(OFFSET_CHALEIRA + Vector3.new(-50, 0, -40), Color3.fromRGB(150, 220, 150), "voltar",
 		Vector3.new(0, 3, -104), Vector3.new(0, 0, 1), "boasVindas", 90)
 
+	-- Anel de entrega em frente a mesa: so acende quando e a vez
+	local anelEntregaMesa = parte("AnelEntregaMesa", Vector3.new(0.5, 16, 16), OFFSET_CHALEIRA + Vector3.new(-28, 0.25, 10),
+		Color3.fromRGB(255, 215, 60), Enum.PartType.Cylinder)
+	anelEntregaMesa.CFrame = CFrame.new(anelEntregaMesa.Position) * CFrame.Angles(0, 0, math.rad(90))
+	anelEntregaMesa.CanCollide = false
+	local discoEntregaMesa = parte("DiscoEntregaMesa", Vector3.new(1, 13.5, 13.5), OFFSET_CHALEIRA + Vector3.new(-28, 0.55, 10),
+		Color3.fromRGB(140, 230, 140), Enum.PartType.Cylinder)
+	discoEntregaMesa.CFrame = CFrame.new(discoEntregaMesa.Position) * CFrame.Angles(0, 0, math.rad(90))
+	discoEntregaMesa.CanCollide = false
+	local luzEntregaMesa = Instance.new("PointLight")
+	luzEntregaMesa.Color = Color3.fromRGB(150, 235, 150)
+	luzEntregaMesa.Brightness = 1.6
+	luzEntregaMesa.Range = 18
+	luzEntregaMesa.Enabled = false
+	luzEntregaMesa.Parent = discoEntregaMesa
+	local bbEntregaMesa = Instance.new("BillboardGui")
+	bbEntregaMesa.Size = UDim2.new(0, 120, 0, 32)
+	bbEntregaMesa.StudsOffset = Vector3.new(0, 3, 0)
+	bbEntregaMesa.AlwaysOnTop = true
+	bbEntregaMesa.MaxDistance = 70
+	bbEntregaMesa.Enabled = false
+	bbEntregaMesa.Parent = discoEntregaMesa
+	local textoEntregaMesa = Instance.new("TextLabel")
+	textoEntregaMesa.Size = UDim2.fromScale(1, 1)
+	textoEntregaMesa.BackgroundColor3 = Color3.fromRGB(35, 110, 45)
+	textoEntregaMesa.BackgroundTransparency = 0.15
+	textoEntregaMesa.Font = Enum.Font.FredokaOne
+	textoEntregaMesa.TextScaled = true
+	textoEntregaMesa.TextColor3 = Color3.new(1, 1, 1)
+	textoEntregaMesa.TextStrokeTransparency = 0
+	registrarTexto(textoEntregaMesa, "entregarRotulo")
+	textoEntregaMesa.Parent = bbEntregaMesa
+
 	-- Estado da aventura (compartilhado no servidor, como o boss)
 	local aventura = {
 		fase = 0, -- 0 espera, 1 intro, 2 sopro, 3 coleta, 4 final
@@ -3234,6 +3400,31 @@ do
 		geracao = 0,
 		participantes = {},
 	}
+	-- Guia visual: so acende a area de acao da vez
+	-- (acordar -> soprar -> item da vez -> mesa)
+	local function acenderChaleira(pecas, bb, luz, ativo)
+		for _, peca in ipairs(pecas) do
+			peca.Material = ativo and Enum.Material.Neon or Enum.Material.SmoothPlastic
+			peca.Transparency = ativo and 0 or 0.6
+		end
+		if bb then bb.Enabled = ativo end
+		if luz then luz.Enabled = ativo end
+	end
+	local function atualizarGuiaChaleira(t)
+		acenderChaleira({ botaoAcordar, anelAcordar }, bbAcordar, luzAcordar, aventura.fase == 0)
+		if aventura.fase == 0 then
+			luzAcordar.Brightness = 1.2 + math.sin(t * 3.2 + 1.5) * 0.45
+		end
+		acenderChaleira({ tapeteSoprar, anelSoprar }, bbSoprar, luzSoprar, aventura.fase == 2)
+		if aventura.fase == 2 then
+			luzSoprar.Brightness = 1.2 + math.sin(t * 3.2) * 0.45
+		end
+		local entregar = aventura.fase == 3 and aventura.coletados >= 4
+		acenderChaleira({ discoEntregaMesa, anelEntregaMesa }, bbEntregaMesa, luzEntregaMesa, entregar)
+		if entregar then
+			luzEntregaMesa.Brightness = 1.6 + math.sin(t * 3.4) * 0.6
+		end
+	end
 	local brasaCentro = OFFSET_CHALEIRA + Vector3.new(0, 6, 8) -- escondido
 	local brasaAlvo = brasaCentro
 	local tremendo = false
@@ -3256,7 +3447,9 @@ do
 			if aventura.coletados >= 4 then
 				return T(jogador, "entregarMissao")
 			end
-			return string.format(T(jogador, "coletaMissao"), aventura.coletados)
+			local atual = itens[aventura.coletados + 1]
+			return string.format(T(jogador, "coletaMissao"),
+				atual and T(jogador, atual.chaveNome) or "", aventura.coletados)
 		elseif aventura.fase == 4 then
 			return T(jogador, "chaleiraVitoria")
 		end
@@ -3302,11 +3495,13 @@ do
 		aventura.fase = 3
 		mostrarGrupo(solGrupo, true)
 		bbSol.Enabled = true
-		for _, item in ipairs(itens) do
-			mostrarItem(item, true)
+		-- Itens um de cada vez: so o primeiro aparece
+		for i, item in ipairs(itens) do
+			mostrarItem(item, i == 1)
 		end
+		itens[1].particulas:Emit(28)
 		hudTodos(function(jogador)
-			return string.format(T(jogador, "coletaMissao"), 0)
+			return string.format(T(jogador, "coletaMissao"), T(jogador, itens[1].chaveNome), 0)
 		end)
 	end
 
@@ -3484,11 +3679,13 @@ do
 	end)
 
 	-- Coleta dos itens e entrega na mesa
-	for _, item in ipairs(itens) do
+	for indiceItem, item in ipairs(itens) do
 		for _, peca in ipairs(item.pecas) do
 			peca.Touched:Connect(function(toque)
 				local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
-				if not jogador or aventura.fase ~= 3 or item.coletado then
+				-- So o item da vez pode ser pego (os outros nem aparecem)
+				if not jogador or aventura.fase ~= 3 or item.coletado
+					or indiceItem ~= aventura.coletados + 1 then
 					return
 				end
 				item.coletado = true
@@ -3500,8 +3697,13 @@ do
 						return T(j, "entregarMissao")
 					end)
 				else
+					-- Surge o proximo item, com faisquinha
+					local proximo = itens[aventura.coletados + 1]
+					mostrarItem(proximo, true)
+					proximo.particulas:Emit(28)
 					hudTodos(function(j)
-						return string.format(T(j, "itemPegou"), T(j, item.chaveNome), aventura.coletados)
+						return string.format(T(j, "itemPegouProximo"),
+							T(j, item.chaveNome), T(j, proximo.chaveNome), aventura.coletados)
 					end)
 				end
 			end)
@@ -3528,18 +3730,16 @@ do
 			local velocidade = 1.55 + aventura.sopros * 0.22
 			marcador.Position = marcadorBase + Vector3.new(math.sin(t * velocidade) * 8.2, 0, 0)
 		end
-		-- Botao SOPRAR pulsando de leve (chama atencao sem enjoar)
-		local pulso = 11 + math.sin(t * 3.2) * 0.7
+		-- Guia visual + botoes pulsando so quando e a vez deles
+		atualizarGuiaChaleira(t)
+		local pulso = 11 + (aventura.fase == 2 and math.sin(t * 3.2) * 0.7 or 0)
 		tapeteSoprar.Size = Vector3.new(1, pulso, pulso)
-		luzSoprar.Brightness = 1.2 + math.sin(t * 3.2) * 0.45
-		-- Botao ACORDAR pulsando enquanto o Brasa dorme (fase 0)
-		local pulsoAcordar = 10 + math.sin(t * 3.2 + 1.5) * 0.6
+		local pulsoAcordar = 10 + (aventura.fase == 0 and math.sin(t * 3.2 + 1.5) * 0.6 or 0)
 		botaoAcordar.Size = Vector3.new(1, pulsoAcordar, pulsoAcordar)
-		luzAcordar.Brightness = aventura.fase == 0 and (1.2 + math.sin(t * 3.2 + 1.5) * 0.45) or 0.35
-		-- Itens do Ato 3 flutuando de leve ate serem coletados
+		-- Item da vez flutuando de leve ate ser coletado
 		if aventura.fase == 3 then
-			for _, item in ipairs(itens) do
-				if not item.coletado then
+			for indiceItem, item in ipairs(itens) do
+				if not item.coletado and indiceItem == aventura.coletados + 1 then
 					local sobe = math.sin(t * 2.2 + item.fase) * 0.45 + 0.45
 					for _, p in ipairs(item.pecas) do
 						p.Position = item.bases[p] + Vector3.new(0, sobe, 0)
@@ -3567,4 +3767,4 @@ end
 print("[Chaleira] area pronta: forno, portal de voltar virado e botao ACORDAR O BRASA registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v31 pronto: bilingue PT/EN, hub com 3 portais, placar + trofeu (3 aventuras), Museu + boss, Chaleira e Nuvem jogaveis!")
+print("[Mundo da Nina e do Teo] v32 pronto: bilingue PT/EN, hub com 3 portais, placar + trofeu (3 aventuras), Museu + boss, Chaleira e Nuvem jogaveis!")
