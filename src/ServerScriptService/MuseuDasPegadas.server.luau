@@ -1,4 +1,4 @@
--- Mundo da Nina e do Teo (v49 bilingue PT/EN): hub central com 6 portais
+-- Mundo da Nina e do Teo (v50 bilingue PT/EN): hub central com 6 portais
 -- para as aventuras de cada livro. Tudo num lugar so: hub na origem,
 -- Museu x=1200, Nuvem x=-1200, Chaleira z=1200, Semente z=-1200,
 -- Biblioteca (1200,1200), Baile (-1200,1200) (bem longe
@@ -4804,33 +4804,33 @@ do
 		pecaCarrinho("desenho", "DesenhoLateralPapel", Vector3.new(0.28, 4.3, 5.6), Vector3.new(5.72, 4.5, 0.3),
 			Color3.fromRGB(255, 252, 240))
 		local azulDesenho = Color3.fromRGB(55, 135, 225)
-		pecaCarrinho("desenho", "DesenhoLateralBaleia", Vector3.new(0.5, 2.1, 3.1), Vector3.new(6.12, 4.85, 0.95),
-			azulDesenho, Enum.PartType.Ball, Vector3.new(-16, 0, 0))
-		pecaCarrinho("desenho", "DesenhoLateralBaleiaMeio", Vector3.new(0.5, 1.8, 2.7), Vector3.new(6.12, 5.2, -0.35),
-			azulDesenho, Enum.PartType.Ball, Vector3.new(-34, 0, 0))
-		pecaCarrinho("desenho", "DesenhoLateralBaleiaCaudaCorpo", Vector3.new(0.5, 1.25, 2.05), Vector3.new(6.12, 5.7, -1.35),
-			azulDesenho, Enum.PartType.Ball, Vector3.new(-52, 0, 0))
-		pecaCarrinho("desenho", "DesenhoLateralBarriga", Vector3.new(0.54, 1.1, 2.85), Vector3.new(6.14, 4.35, 1.0),
-			Color3.fromRGB(205, 235, 252), Enum.PartType.Ball, Vector3.new(-16, 0, 0))
+		pecaCarrinho("desenho", "DesenhoLateralBaleia", Vector3.new(0.5, 2.6, 2.6), Vector3.new(6.12, 4.85, 0.95),
+			azulDesenho, Enum.PartType.Cylinder, Vector3.new(-16, 0, 0))
+		pecaCarrinho("desenho", "DesenhoLateralBaleiaMeio", Vector3.new(0.5, 2.25, 2.25), Vector3.new(6.12, 5.2, -0.35),
+			azulDesenho, Enum.PartType.Cylinder, Vector3.new(-34, 0, 0))
+		pecaCarrinho("desenho", "DesenhoLateralBaleiaCaudaCorpo", Vector3.new(0.5, 1.65, 1.65), Vector3.new(6.12, 5.7, -1.35),
+			azulDesenho, Enum.PartType.Cylinder, Vector3.new(-52, 0, 0))
+		pecaCarrinho("desenho", "DesenhoLateralBarriga", Vector3.new(0.54, 1.95, 1.95), Vector3.new(6.14, 4.35, 1.0),
+			Color3.fromRGB(205, 235, 252), Enum.PartType.Cylinder, Vector3.new(-16, 0, 0))
 		for _, lado in ipairs({ -1, 1 }) do
 			pecaCarrinho("desenho", "DesenhoLateralCauda", Vector3.new(0.5, 0.85, 1.8),
 				Vector3.new(6.12, 6.35 + lado * 0.34, -2.05), azulDesenho,
-				Enum.PartType.Ball, Vector3.new(-58 - lado * 38, 0, 0))
+				Enum.PartType.Block, Vector3.new(-58 - lado * 38, 0, 0))
 		end
 		pecaCarrinho("desenho", "DesenhoLateralNadadeira", Vector3.new(0.52, 0.65, 1.3), Vector3.new(6.14, 4.0, 0.55),
-			Color3.fromRGB(40, 110, 200), Enum.PartType.Ball, Vector3.new(38, 0, 0))
+			Color3.fromRGB(40, 110, 200), Enum.PartType.Block, Vector3.new(38, 0, 0))
 		pecaCarrinho("desenho", "DesenhoLateralOlho", Vector3.new(0.56, 0.45, 0.45), Vector3.new(6.16, 5.05, 1.85),
-			Color3.fromRGB(25, 30, 48), Enum.PartType.Ball)
-		pecaCarrinho("desenho", "DesenhoLateralBochecha", Vector3.new(0.54, 0.42, 0.58), Vector3.new(6.16, 4.68, 1.55),
-			Color3.fromRGB(255, 170, 190), Enum.PartType.Ball)
+			Color3.fromRGB(25, 30, 48), Enum.PartType.Cylinder)
+		pecaCarrinho("desenho", "DesenhoLateralBochecha", Vector3.new(0.54, 0.5, 0.5), Vector3.new(6.16, 4.68, 1.55),
+			Color3.fromRGB(255, 170, 190), Enum.PartType.Cylinder)
 		for i, desloc in ipairs({ { 6.15, 1.35 }, { 6.55, 1.7 }, { 6.18, 2.05 } }) do
 			pecaCarrinho("desenho", "DesenhoLateralJato", Vector3.new(0.34, 0.68, 0.28),
 				Vector3.new(6.12, desloc[1], desloc[2]), Color3.fromRGB(140, 215, 255),
-				Enum.PartType.Ball, Vector3.new((i - 2) * 20, 0, 0))
+				Enum.PartType.Block, Vector3.new((i - 2) * 20, 0, 0))
 		end
 		for i = 0, 3 do
 			pecaCarrinho("desenho", "DesenhoLateralOnda", Vector3.new(0.5, 0.58, 1.5),
-				Vector3.new(6.12, 3.05 + (i % 2) * 0.2, -1.8 + i * 1.25), Color3.fromRGB(90, 190, 245), Enum.PartType.Ball)
+				Vector3.new(6.12, 3.05 + (i % 2) * 0.2, -1.8 + i * 1.25), Color3.fromRGB(90, 190, 245), Enum.PartType.Block)
 		end
 		for _, canto in ipairs({ { 5.8, 6.05, -1.9 }, { 5.8, 6.05, 2.5 } }) do
 			pecaCarrinho("desenho", "DesenhoLateralFita", Vector3.new(0.4, 0.7, 0.7),
@@ -5093,14 +5093,33 @@ do
 			-- pecas de cima afundam atras do papel e so aparecem
 			-- pontinhos (bug v47). Frente do papel em y=5: z=-0.29;
 			-- sobe tan(7) por stud de altura. Peca inteira na frente.
+			-- CAUSA RAIZ v49: PartType.Ball achatado (ex. 3.9x2.7x0.5)
+			-- renderiza esfera com diametro da MENOR dimensao (0.5):
+			-- o corpo da baleia virava bolinhas soltas no papel.
+			-- Desenho plano usa disco (Cylinder virado) ou bloco alongado.
 			local zFrente = -0.29 - math.tan(math.rad(7)) * (desloc.Y - 5.0)
 			local pos = Vector3.new(desloc.X, desloc.Y, zFrente - tamanho.Z / 2 - 0.05)
-			local p = parte(nome, tamanho, base + pos, cor, forma)
-			if giro then
+			local ehDisco = forma == Enum.PartType.Ball and not (nome:find("Cauda") or nome:find("Nadadeira")
+				or nome:find("Sorriso") or nome:find("Jato"))
+			local p
+			if ehDisco then
+				local diametro = (tamanho.X + tamanho.Y) / 2
+				p = parte(nome, Vector3.new(tamanho.Z, diametro, diametro), base + pos, cor,
+					Enum.PartType.Cylinder)
+				local gx = giro and giro.X or 0
+				local gz = giro and giro.Z or 0
 				p.CFrame = CFrame.new(p.Position)
-					* CFrame.Angles(math.rad(giro.X - 7), math.rad(giro.Y), math.rad(giro.Z))
+					* CFrame.Angles(math.rad(gx - 7), 0, math.rad(gz))
+					* CFrame.Angles(0, math.rad(90), 0)
 			else
-				p.CFrame = CFrame.new(p.Position) * CFrame.Angles(math.rad(-7), 0, 0)
+				p = parte(nome, tamanho, base + pos, cor,
+					forma == Enum.PartType.Ball and Enum.PartType.Block or forma)
+				if giro then
+					p.CFrame = CFrame.new(p.Position)
+						* CFrame.Angles(math.rad(giro.X - 7), math.rad(giro.Y), math.rad(giro.Z))
+				else
+					p.CFrame = CFrame.new(p.Position) * CFrame.Angles(math.rad(-7), 0, 0)
+				end
 			end
 			p.CanCollide = false
 			p.Transparency = 1
@@ -5163,6 +5182,7 @@ do
 		end
 	end
 	local function mostrarDesenho(etapaMaxima)
+		print("[Biblioteca] desenho da baleia etapa", etapaMaxima, "pecas", #desenhoPecas)
 		for _, item in ipairs(desenhoPecas) do
 			item.parte.Transparency = item.etapa <= etapaMaxima and 0 or 1
 		end
@@ -9625,4 +9645,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v49 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
+print("[Mundo da Nina e do Teo] v50 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
