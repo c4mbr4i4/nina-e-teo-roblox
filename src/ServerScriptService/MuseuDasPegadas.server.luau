@@ -4804,35 +4804,37 @@ do
 		pecaCarrinho("desenho", "DesenhoLateralPapel", Vector3.new(0.28, 4.3, 5.6), Vector3.new(5.72, 4.5, 0.3),
 			Color3.fromRGB(255, 252, 240))
 		local azulDesenho = Color3.fromRGB(55, 135, 225)
-		pecaCarrinho("desenho", "DesenhoLateralBaleia", Vector3.new(0.5, 2.6, 2.6), Vector3.new(6.12, 4.85, 0.95),
-			azulDesenho, Enum.PartType.Cylinder, Vector3.new(-16, 0, 0))
-		pecaCarrinho("desenho", "DesenhoLateralBaleiaMeio", Vector3.new(0.5, 2.25, 2.25), Vector3.new(6.12, 5.2, -0.35),
-			azulDesenho, Enum.PartType.Cylinder, Vector3.new(-34, 0, 0))
-		pecaCarrinho("desenho", "DesenhoLateralBaleiaCaudaCorpo", Vector3.new(0.5, 1.65, 1.65), Vector3.new(6.12, 5.7, -1.35),
-			azulDesenho, Enum.PartType.Cylinder, Vector3.new(-52, 0, 0))
-		pecaCarrinho("desenho", "DesenhoLateralBarriga", Vector3.new(0.54, 1.95, 1.95), Vector3.new(6.14, 4.35, 1.0),
-			Color3.fromRGB(205, 235, 252), Enum.PartType.Cylinder, Vector3.new(-16, 0, 0))
-		-- Cauda bifurcada em V afunilada, igual ao cavalete (v51):
-		-- giro X 200/250 aponta os lobos para tras (-z) espalhados
-		for _, angulo in ipairs({ 200, 250 }) do
+		-- Baleia SALTANDO: cabeca para cima (z alto, y alto), rabo
+		-- para baixo perto das ondas (v52), igual ao cavalete
+		pecaCarrinho("desenho", "DesenhoLateralBaleia", Vector3.new(0.5, 2.4, 2.4), Vector3.new(6.12, 5.45, 1.55),
+			azulDesenho, Enum.PartType.Cylinder, Vector3.new(-42, 0, 0))
+		pecaCarrinho("desenho", "DesenhoLateralBaleiaMeio", Vector3.new(0.5, 2.05, 2.05), Vector3.new(6.12, 4.7, 0.55),
+			azulDesenho, Enum.PartType.Cylinder, Vector3.new(-42, 0, 0))
+		pecaCarrinho("desenho", "DesenhoLateralBaleiaCaudaCorpo", Vector3.new(0.5, 1.5, 1.5), Vector3.new(6.12, 4.05, -0.4),
+			azulDesenho, Enum.PartType.Cylinder, Vector3.new(-42, 0, 0))
+		pecaCarrinho("desenho", "DesenhoLateralBarriga", Vector3.new(0.54, 1.8, 1.8), Vector3.new(6.14, 5.0, 1.85),
+			Color3.fromRGB(205, 235, 252), Enum.PartType.Cylinder, Vector3.new(-42, 0, 0))
+		-- Cauda bifurcada embaixo: giro X 110/160 aponta os lobos
+		-- para baixo (-y) espalhados em -z
+		for _, angulo in ipairs({ 110, 160 }) do
 			local rad = math.rad(angulo)
 			local dirY, dirZ = -math.sin(rad), math.cos(rad)
-			pecaCarrinho("desenho", "DesenhoLateralCauda", Vector3.new(0.5, 0.52, 1.3),
-				Vector3.new(6.12, 6.05 + dirY * 0.55, -1.85 + dirZ * 0.55), azulDesenho,
+			pecaCarrinho("desenho", "DesenhoLateralCauda", Vector3.new(0.5, 0.5, 1.2),
+				Vector3.new(6.12, 3.55 + dirY * 0.5, -1.05 + dirZ * 0.5), azulDesenho,
 				Enum.PartType.Block, Vector3.new(angulo, 0, 0))
-			pecaCarrinho("desenho", "DesenhoLateralCaudaPonta", Vector3.new(0.5, 0.3, 0.7),
-				Vector3.new(6.12, 6.05 + dirY * 1.1, -1.85 + dirZ * 1.1), azulDesenho,
+			pecaCarrinho("desenho", "DesenhoLateralCaudaPonta", Vector3.new(0.5, 0.28, 0.65),
+				Vector3.new(6.12, 3.55 + dirY * 1.0, -1.05 + dirZ * 1.0), azulDesenho,
 				Enum.PartType.Block, Vector3.new(angulo, 0, 0))
 		end
-		pecaCarrinho("desenho", "DesenhoLateralNadadeira", Vector3.new(0.52, 0.65, 1.3), Vector3.new(6.14, 4.0, 0.55),
-			Color3.fromRGB(40, 110, 200), Enum.PartType.Block, Vector3.new(38, 0, 0))
-		pecaCarrinho("desenho", "DesenhoLateralOlho", Vector3.new(0.56, 0.45, 0.45), Vector3.new(6.16, 5.05, 1.85),
+		pecaCarrinho("desenho", "DesenhoLateralNadadeira", Vector3.new(0.52, 0.6, 1.2), Vector3.new(6.14, 4.15, 1.35),
+			Color3.fromRGB(40, 110, 200), Enum.PartType.Block, Vector3.new(55, 0, 0))
+		pecaCarrinho("desenho", "DesenhoLateralOlho", Vector3.new(0.56, 0.42, 0.42), Vector3.new(6.16, 5.7, 2.15),
 			Color3.fromRGB(25, 30, 48), Enum.PartType.Cylinder)
-		pecaCarrinho("desenho", "DesenhoLateralBochecha", Vector3.new(0.54, 0.5, 0.5), Vector3.new(6.16, 4.68, 1.55),
+		pecaCarrinho("desenho", "DesenhoLateralBochecha", Vector3.new(0.54, 0.46, 0.46), Vector3.new(6.16, 5.3, 1.95),
 			Color3.fromRGB(255, 170, 190), Enum.PartType.Cylinder)
 		for _, gota in ipairs({
-			{ 6.0, 1.3, 0.26 }, { 6.28, 1.55, 0.32 }, { 6.38, 1.85, 0.36 },
-			{ 6.22, 2.12, 0.3 }, { 5.98, 2.32, 0.26 },
+			{ 6.28, 1.25, 0.24 }, { 6.42, 1.55, 0.3 }, { 6.45, 1.85, 0.32 },
+			{ 6.45, 2.12, 0.27 }, { 6.25, 2.35, 0.22 },
 		}) do
 			pecaCarrinho("desenho", "DesenhoLateralGota", Vector3.new(0.34, gota[3], gota[3]),
 				Vector3.new(6.12, gota[1], gota[2]), Color3.fromRGB(140, 215, 255),
@@ -4841,7 +4843,7 @@ do
 		for fileira = 0, 1 do
 			for i = 0, 6 do
 				pecaCarrinho("desenho", "DesenhoLateralOnda", Vector3.new(0.5, 0.15, 0.78),
-					Vector3.new(6.12, 3.0 - fileira * 0.42 + (i % 2) * 0.13, -2.05 + i * 0.72),
+					Vector3.new(6.12, 2.78 - fileira * 0.38 + (i % 2) * 0.13, -2.05 + i * 0.72),
 					fileira == 0 and Color3.fromRGB(90, 190, 245) or Color3.fromRGB(150, 215, 250),
 					Enum.PartType.Block, Vector3.new(i % 2 == 0 and 17 or -17, 0, 0))
 			end
@@ -5140,50 +5142,52 @@ do
 			table.insert(desenhoPecas, { parte = p, etapa = etapa })
 			return p
 		end
-		-- Desenho infantil da baleia saltando, em etapas: 1 corpo curvo
-		-- em arco (3 volumes sobrepostos) + barriga clara; 2 cauda
-		-- bifurcada, nadadeira, olhinho com brilho, sorriso e esguicho;
-		-- 3 ondas do mar e gotinhas do salto
+		-- Desenho infantil da baleia SALTANDO para fora da agua, em
+		-- etapas: cabeca para CIMA (topo direito) e rabo para BAIXO
+		-- (perto das ondas), diagonal ascendente (v52); 1 corpo curvo
+		-- (3 volumes) + barriga clara no lado de baixo; 2 cauda
+		-- bifurcada, nadadeira, olhinho, sorriso e esguicho sobre a
+		-- cabeca; 3 ondas na base sob a cauda e gotinhas do salto
 		local azulBaleia = Color3.fromRGB(55, 135, 225)
-		pecaDesenho(1, "DesenhoBaleiaCorpo", Vector3.new(3.9, 2.7, 0.5), Vector3.new(0.85, 5.35, -0.48),
-			azulBaleia, Enum.PartType.Ball, Vector3.new(0, 0, 16))
-		pecaDesenho(1, "DesenhoBaleiaCorpoMeio", Vector3.new(3.4, 2.3, 0.5), Vector3.new(-0.75, 5.75, -0.48),
-			azulBaleia, Enum.PartType.Ball, Vector3.new(0, 0, 34))
-		pecaDesenho(1, "DesenhoBaleiaCorpoCauda", Vector3.new(2.6, 1.6, 0.5), Vector3.new(-2.0, 6.35, -0.48),
-			azulBaleia, Enum.PartType.Ball, Vector3.new(0, 0, 52))
-		pecaDesenho(1, "DesenhoBaleiaBarriga", Vector3.new(3.6, 1.45, 0.54), Vector3.new(0.95, 4.72, -0.52),
-			Color3.fromRGB(205, 235, 252), Enum.PartType.Ball, Vector3.new(0, 0, 16))
-		pecaDesenho(1, "DesenhoBaleiaBarrigaMeio", Vector3.new(2.7, 1.15, 0.54), Vector3.new(-0.55, 5.18, -0.52),
-			Color3.fromRGB(205, 235, 252), Enum.PartType.Ball, Vector3.new(0, 0, 34))
+		pecaDesenho(1, "DesenhoBaleiaCorpo", Vector3.new(3.7, 2.6, 0.5), Vector3.new(1.55, 6.45, -0.48),
+			azulBaleia, Enum.PartType.Ball, Vector3.new(0, 0, 42))
+		pecaDesenho(1, "DesenhoBaleiaCorpoMeio", Vector3.new(3.2, 2.2, 0.5), Vector3.new(0.25, 5.45, -0.48),
+			azulBaleia, Enum.PartType.Ball, Vector3.new(0, 0, 42))
+		pecaDesenho(1, "DesenhoBaleiaCorpoCauda", Vector3.new(2.4, 1.5, 0.5), Vector3.new(-0.95, 4.55, -0.48),
+			azulBaleia, Enum.PartType.Ball, Vector3.new(0, 0, 42))
+		pecaDesenho(1, "DesenhoBaleiaBarriga", Vector3.new(3.3, 1.4, 0.54), Vector3.new(1.95, 5.85, -0.52),
+			Color3.fromRGB(205, 235, 252), Enum.PartType.Ball, Vector3.new(0, 0, 42))
+		pecaDesenho(1, "DesenhoBaleiaBarrigaMeio", Vector3.new(2.5, 1.1, 0.54), Vector3.new(0.65, 4.9, -0.52),
+			Color3.fromRGB(205, 235, 252), Enum.PartType.Ball, Vector3.new(0, 0, 42))
 		-- Cauda bifurcada em V: dois lobos inclinados saindo da ponta
 		-- do corpo, cada um afunilando (base larga + ponta estreita)
 		-- para ler como triangulo, nao bloco retangular (v51)
-		for _, angulo in ipairs({ 100, 170 }) do
+		-- Cauda embaixo, lobos apontando para baixo (200/250 graus)
+		for _, angulo in ipairs({ 200, 250 }) do
 			local rad = math.rad(angulo)
 			local dirX, dirY = math.cos(rad), math.sin(rad)
-			pecaDesenho(2, "DesenhoBaleiaCauda", Vector3.new(1.35, 0.62, 0.5),
-				Vector3.new(-2.95 + dirX * 0.58, 6.9 + dirY * 0.58, -0.48), azulBaleia,
+			pecaDesenho(2, "DesenhoBaleiaCauda", Vector3.new(1.3, 0.6, 0.5),
+				Vector3.new(-1.75 + dirX * 0.55, 3.95 + dirY * 0.55, -0.48), azulBaleia,
 				Enum.PartType.Block, Vector3.new(0, 0, angulo))
-			pecaDesenho(2, "DesenhoBaleiaCaudaPonta", Vector3.new(0.75, 0.34, 0.5),
-				Vector3.new(-2.95 + dirX * 1.15, 6.9 + dirY * 1.15, -0.48), azulBaleia,
+			pecaDesenho(2, "DesenhoBaleiaCaudaPonta", Vector3.new(0.72, 0.33, 0.5),
+				Vector3.new(-1.75 + dirX * 1.1, 3.95 + dirY * 1.1, -0.48), azulBaleia,
 				Enum.PartType.Block, Vector3.new(0, 0, angulo))
 		end
-		pecaDesenho(2, "DesenhoBaleiaNadadeira", Vector3.new(1.7, 0.8, 0.52), Vector3.new(0.55, 4.28, -0.56),
-			Color3.fromRGB(40, 110, 200), Enum.PartType.Ball, Vector3.new(0, 0, -38))
-		pecaDesenho(2, "DesenhoBaleiaOlho", Vector3.new(0.55, 0.55, 0.56), Vector3.new(1.95, 5.62, -0.68),
+		pecaDesenho(2, "DesenhoBaleiaNadadeira", Vector3.new(1.6, 0.75, 0.52), Vector3.new(1.35, 4.75, -0.56),
+			Color3.fromRGB(40, 110, 200), Enum.PartType.Ball, Vector3.new(0, 0, -55))
+		pecaDesenho(2, "DesenhoBaleiaOlho", Vector3.new(0.55, 0.55, 0.56), Vector3.new(2.35, 6.75, -0.68),
 			Color3.fromRGB(25, 30, 48), Enum.PartType.Ball)
-		pecaDesenho(2, "DesenhoBaleiaOlhoBrilho", Vector3.new(0.16, 0.16, 0.32), Vector3.new(2.06, 5.74, -0.7),
+		pecaDesenho(2, "DesenhoBaleiaOlhoBrilho", Vector3.new(0.16, 0.16, 0.32), Vector3.new(2.46, 6.87, -0.7),
 			Color3.fromRGB(255, 255, 255), Enum.PartType.Ball)
-		pecaDesenho(2, "DesenhoBaleiaSorriso", Vector3.new(0.85, 0.2, 0.3), Vector3.new(2.18, 5.02, -0.66),
-			Color3.fromRGB(25, 30, 48), Enum.PartType.Ball, Vector3.new(0, 0, -18))
-		pecaDesenho(2, "DesenhoBaleiaBochecha", Vector3.new(0.55, 0.4, 0.3), Vector3.new(1.55, 5.12, -0.64),
+		pecaDesenho(2, "DesenhoBaleiaSorriso", Vector3.new(0.85, 0.2, 0.3), Vector3.new(2.6, 6.15, -0.66),
+			Color3.fromRGB(25, 30, 48), Enum.PartType.Ball, Vector3.new(0, 0, 24))
+		pecaDesenho(2, "DesenhoBaleiaBochecha", Vector3.new(0.55, 0.4, 0.3), Vector3.new(1.95, 6.2, -0.64),
 			Color3.fromRGB(255, 170, 190), Enum.PartType.Ball)
 		-- Esguicho: gotinhas redondas subindo em leque sobre a cabeca
 		-- (discos pequenos, nao blocos alongados) (v51)
 		for _, gota in ipairs({
-			{ 0.95, 6.85, 0.3 }, { 1.25, 7.25, 0.36 }, { 1.52, 7.5, 0.42 },
-			{ 1.82, 7.3, 0.36 }, { 2.08, 6.95, 0.3 }, { 1.38, 7.85, 0.3 },
-			{ 1.68, 7.85, 0.3 },
+			{ 1.3, 7.68, 0.28 }, { 1.58, 7.92, 0.34 }, { 1.88, 8.0, 0.38 },
+			{ 2.16, 7.88, 0.32 }, { 2.38, 7.6, 0.26 },
 		}) do
 			pecaDesenho(2, "DesenhoBaleiaGota", Vector3.new(gota[3], gota[3], 0.3),
 				Vector3.new(gota[1], gota[2], -0.48), Color3.fromRGB(140, 215, 255),
@@ -5194,12 +5198,12 @@ do
 		for fileira = 0, 1 do
 			for i = 0, 7 do
 				pecaDesenho(3, "DesenhoOnda", Vector3.new(0.88, 0.17, 0.34),
-					Vector3.new(-3.15 + i * 0.9, 3.18 - fileira * 0.55 + (i % 2) * 0.16, -0.48),
+					Vector3.new(-3.15 + i * 0.9, 2.72 - fileira * 0.5 + (i % 2) * 0.16, -0.48),
 					fileira == 0 and Color3.fromRGB(90, 190, 245) or Color3.fromRGB(150, 215, 250),
 					Enum.PartType.Block, Vector3.new(0, 0, i % 2 == 0 and 17 or -17))
 			end
 		end
-		for _, desloc in ipairs({ { -1.7, 3.95 }, { 0.2, 3.7 }, { 2.15, 4.0 } }) do
+		for _, desloc in ipairs({ { -2.6, 3.35 }, { -1.15, 3.2 }, { 0.35, 3.45 } }) do
 			pecaDesenho(3, "DesenhoGotinhaSalto", Vector3.new(0.34, 0.55, 0.3),
 				Vector3.new(desloc[1], desloc[2], -0.48), Color3.fromRGB(140, 215, 255), Enum.PartType.Ball)
 		end
@@ -9678,4 +9682,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v51 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
+print("[Mundo da Nina e do Teo] v52 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
