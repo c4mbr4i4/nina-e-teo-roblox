@@ -6804,27 +6804,27 @@ do
 		end
 	end
 
-	-- Poca de lama do "chof, chof!" entre a lagoa e a clareira ------
+	-- Poca de lama do "chof, chof!" na margem da lagoa, fora da pista ------
 	do
-		local lama = parte("PocaLamaBaile", Vector3.new(0.4, 21, 14), Vector3.new(-4, 0.2, -8),
+		local lama = parte("PocaLamaBaile", Vector3.new(0.4, 21, 14), Vector3.new(-32, 0.2, -32),
 			Color3.fromRGB(122, 88, 58), Enum.PartType.Cylinder)
 		lama.CFrame = CFrame.new(lama.Position) * CFrame.Angles(0, 0, math.rad(90))
 		lama.CanCollide = false
 		lama.Material = Enum.Material.SmoothPlastic
-		local lamaClara = parte("PocaLamaClara", Vector3.new(0.42, 15, 9.5), Vector3.new(-5, 0.3, -8.5),
+		local lamaClara = parte("PocaLamaClara", Vector3.new(0.42, 15, 9.5), Vector3.new(-33, 0.3, -32.5),
 			Color3.fromRGB(146, 110, 74), Enum.PartType.Cylinder)
 		lamaClara.CFrame = CFrame.new(lamaClara.Position) * CFrame.Angles(0, 0, math.rad(90))
 		lamaClara.CanCollide = false
 		for i = 1, 7 do
 			local bolha = parte("BolhaLamaBaile", Vector3.new(1.6, 0.7, 1.6),
-				Vector3.new(-12 + (i * 29) % 17, 0.55, -13 + (i * 17) % 10),
+				Vector3.new(-40 + (i * 29) % 17, 0.55, -37 + (i * 17) % 10),
 				Color3.fromRGB(160, 124, 86), Enum.PartType.Ball)
 			bolha.CanCollide = false
 		end
 		-- Pegadinhas de lama saindo da poca
 		for i = 0, 4 do
 			local pegada = parte("PegadaLamaBaile", Vector3.new(0.24, 1.5, 1.9),
-				Vector3.new(-1 + i * 2.6, 0.32, -14.5 - i * 0.7), Color3.fromRGB(122, 88, 58),
+				Vector3.new(-24 + i * 2.6, 0.32, -38.5 - i * 0.7), Color3.fromRGB(122, 88, 58),
 				Enum.PartType.Cylinder)
 			pegada.CFrame = CFrame.new(pegada.Position) * CFrame.Angles(0, 0, math.rad(90))
 			pegada.CanCollide = false
@@ -7581,7 +7581,7 @@ do
 	-- Botao de comecar junto da Nina na margem da lagoa (nao no spawn)
 	local guiaPreparoBaile = criarGuiaBaile("PreparoBaile", Vector3.new(-34, 0, -48), Color3.fromRGB(110, 215, 110), "baileComecarBtn")
 	local guiaClareiraBaile = criarGuiaBaile("ClareiraBaile", Vector3.new(34, 0, 36), Color3.fromRGB(255, 205, 90), "baileLanternaBtn")
-	local guiaLamaBaile = criarGuiaBaile("LamaBaile", Vector3.new(-14, 0, -26), Color3.fromRGB(255, 160, 100), "baileLamaBtn")
+	local guiaLamaBaile = criarGuiaBaile("LamaBaile", Vector3.new(-16, 0, -36), Color3.fromRGB(255, 160, 100), "baileLamaBtn")
 	local guiaPalcoBaile = criarGuiaBaile("PalcoBaile", Vector3.new(-24, 0, 52), Color3.fromRGB(150, 190, 255), "baileTamborDevagarBtn")
 	local guiaTamborBaile = criarGuiaBaile("TamborBaile", Vector3.new(18, 0, 60), Color3.fromRGB(255, 130, 150), "baileBaterBtn")
 	local guiaRodaBaile = criarGuiaBaile("RodaBaile", Vector3.new(28, 0, -10), Color3.fromRGB(190, 150, 255), "bailePatinhosBtn")
@@ -7972,8 +7972,8 @@ do
 			girarPecasBaile(biaPecas.asas[1], nil, 0, bia)
 			if not esperarBaile(1.8, geracao) then return end
 			moverVariosBaile({
-				{ nina, Vector3.new(-11, 0, -3), 0 },
-				{ teo, Vector3.new(5, 0, -3), 0 },
+				{ nina, Vector3.new(-24, 0, -25), 0 },
+				{ teo, Vector3.new(-15, 0, -24), 0 },
 			}, 2.6, geracao, { pulo = 0.45, pulos = 5 })
 			if geracao ~= aventuraBaile.geracao then return end
 			aventuraBaile.fase = 3
@@ -7988,26 +7988,26 @@ do
 		local geracao = aventuraBaile.geracao
 		task.spawn(function()
 			-- Nina da uma voltinha, mas a lama faz "chof, chof!"
-			moverGrupoBaile(nina, Vector3.new(-7, 0, -8), 0, 1.3, geracao, { pulo = 0.5, pulos = 2 })
+			moverGrupoBaile(nina, Vector3.new(-35, 0, -32), 0, 1.3, geracao, { pulo = 0.5, pulos = 2 })
 			if geracao ~= aventuraBaile.geracao then return end
 			hudTodosBaile("baileChofChof")
 			for volta = 1, 2 do
-				moverGrupoBaile(nina, Vector3.new(-7, 0, -8), volta * 360, 1.15, geracao, { pulo = 0.4, pulos = 2 })
+				moverGrupoBaile(nina, Vector3.new(-35, 0, -32), volta * 360, 1.15, geracao, { pulo = 0.4, pulos = 2 })
 				if geracao ~= aventuraBaile.geracao then return end
-				respingosBaile(OFFSET_BAILE + Vector3.new(-7, 1, -8), 16, Color3.fromRGB(146, 110, 74))
+				respingosBaile(OFFSET_BAILE + Vector3.new(-35, 1, -32), 16, Color3.fromRGB(146, 110, 74))
 			end
 			nina.yaw = 0
 			nina.aplicar()
-			moverGrupoBaile(nina, Vector3.new(-13, 0, -6), 0, 1.1, geracao, { pulo = 0.45, pulos = 2 })
+			moverGrupoBaile(nina, Vector3.new(-23, 0, -28), 0, 1.1, geracao, { pulo = 0.45, pulos = 2 })
 			if geracao ~= aventuraBaile.geracao then return end
 			-- Teo tenta um salto e aterrissa com as patas atoladas
 			hudTodosBaile("baileTeoAtolou")
-			moverGrupoBaile(teo, Vector3.new(-2, 0, -8), 0, 1.5, geracao, { arco = 3.4 })
+			moverGrupoBaile(teo, Vector3.new(-30, 0, -32), 0, 1.5, geracao, { arco = 3.4 })
 			if geracao ~= aventuraBaile.geracao then return end
-			teo.pos = Vector3.new(-2, -0.85, -8)
+			teo.pos = Vector3.new(-30, -0.85, -32)
 			teo.roll = 9
 			girarPecasBaile(teoPecas.tambor, nil, 0.62, teo)
-			respingosBaile(OFFSET_BAILE + Vector3.new(-2, 1, -8), 24, Color3.fromRGB(122, 88, 58))
+			respingosBaile(OFFSET_BAILE + Vector3.new(-30, 1, -32), 24, Color3.fromRGB(122, 88, 58))
 			if not esperarBaile(2.2, geracao) then return end
 			aventuraBaile.fase = 4
 			definirGuiaBaile(guiaLamaBaile, "bailePuxarTeoBtn")
@@ -8023,19 +8023,19 @@ do
 		hudTodosBaile("baileResgatando")
 		task.spawn(function()
 			-- Nina em terra firme segura as patas e puxa: ploft!
-			moverGrupoBaile(nina, Vector3.new(-9.5, 0, -8), -90, 1.1, geracao, { pulo = 0.4, pulos = 2 })
+			moverGrupoBaile(nina, Vector3.new(-23.5, 0, -32), 90, 1.1, geracao, { pulo = 0.4, pulos = 2 })
 			if geracao ~= aventuraBaile.geracao then return end
 			girarPecasBaile(ninaPecas.patasFrente, -1.15, nil, nina)
 			if not esperarBaile(0.8, geracao) then return end
 			moverVariosBaile({
-				{ nina, Vector3.new(-14, 0, -8), -90 },
-				{ teo, Vector3.new(-8, 0, -8), 90 },
+				{ nina, Vector3.new(-17, 0, -32), 90 },
+				{ teo, Vector3.new(-23, 0, -32), -90 },
 			}, 1.15, geracao, { arco = 1.7 })
 			if geracao ~= aventuraBaile.geracao then return end
 			teo.roll = 0
 			girarPecasBaile(teoPecas.tambor, nil, 0, teo)
 			girarPecasBaile(ninaPecas.patasFrente, 0, nil, nina)
-			respingosBaile(OFFSET_BAILE + Vector3.new(-8, 2, -8), 20, Color3.fromRGB(146, 110, 74))
+			respingosBaile(OFFSET_BAILE + Vector3.new(-23, 2, -32), 20, Color3.fromRGB(146, 110, 74))
 			hudTodosBaile("baileTeoSaiu")
 			if not esperarBaile(2, geracao) then return end
 			moverVariosBaile({
@@ -9885,4 +9885,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v55 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
+print("[Mundo da Nina e do Teo] v56 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
