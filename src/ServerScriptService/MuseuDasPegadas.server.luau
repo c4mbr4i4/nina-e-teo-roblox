@@ -140,7 +140,7 @@ local TEXTOS = {
 		bailePatinhosVindo = "🦆 Ao ouvir o tambor, dois patinhos vieram assistir ao baile!",
 		bailePatinhosChegaram = "🦆 Os patinhos subiram pelo barranco seco, deixando pegadinhas!",
 		bailePassoDanca = "💃 Nina abriu os braços e Téo saltou por baixo: um passo de dança na pedra!",
-		baileRodaMissao = "💃 Dance em roda! Pise no tapete que acende! (%d/4)",
+		baileRodaMissao = "%s Dance em roda! Pise no tapete que acende! (%d/4)",
 		bailePassoRoda = "🎵 Isso! Todo mundo dançando, caudas balançando no ritmo! (%d/4)",
 		baileRodaPronta = "🎉 Os patinhos entraram na roda! Que baile bonito! ✨",
 		baileAsasMissao = "🦉 Pise no botão para a Bia abrir as asas diante da lanterna!",
@@ -342,7 +342,7 @@ local TEXTOS = {
 		bailePatinhosVindo = "🦆 Hearing the drum, two ducklings came to watch the ball!",
 		bailePatinhosChegaram = "🦆 The ducklings climbed the dry bank, leaving little footprints!",
 		bailePassoDanca = "💃 Nina opened her arms and Téo leaped under them: a dance step on the stone!",
-		baileRodaMissao = "💃 Dance in a circle! Step on the mat that lights up! (%d/4)",
+		baileRodaMissao = "%s Dance in a circle! Step on the mat that lights up! (%d/4)",
 		bailePassoRoda = "🎵 That's it! Everyone dancing, tails wagging to the rhythm! (%d/4)",
 		baileRodaPronta = "🎉 The ducklings joined the circle! What a lovely ball! ✨",
 		baileAsasMissao = "🦉 Step on the button so Bia can open her wings in front of the lantern!",
@@ -1297,6 +1297,7 @@ local function billboardBoasVindas(alvo, chave, altura)
 	rotulo.BackgroundTransparency = 1
 	rotulo.Font = Enum.Font.FredokaOne
 	rotulo.TextScaled = true
+	rotulo.RichText = true -- nota musical colorida na danca do Baile (v60)
 	rotulo.TextColor3 = Color3.new(1, 1, 1)
 	rotulo.TextStrokeTransparency = 0.35
 	registrarTexto(rotulo, chave)
@@ -5382,12 +5383,13 @@ do
 		guia.entrada.rotulo.Text = TEXTOS[idiomaMundo][chave]
 	end
 	-- Botao de comecar junto ao galpao/carrinho, longe da chegada
-	local guiaPreparo = criarGuiaBib("PreparoBib", Vector3.new(-62, 0, -36), Color3.fromRGB(110, 215, 110), "bibComecarBtn")
+	local guiaPreparo = criarGuiaBib("PreparoBib", Vector3.new(-51, 0, -25), Color3.fromRGB(110, 215, 110), "bibComecarBtn")
 	local guiaDescida = criarGuiaBib("DescidaBib", Vector3.new(33, 0, -26.5), Color3.fromRGB(255, 180, 90), "bibFitaBtn")
 	local guiaBambu = criarGuiaBib("BambuBib", Vector3.new(62, 0, -10), Color3.fromRGB(190, 150, 255), "bibLerQuatisBtn")
 	local guiaEscada = criarGuiaBib("EscadaBib", Vector3.new(14, 0, 26), Color3.fromRGB(120, 210, 255), "bibFolhasBtn")
-	local guiaDudu = criarGuiaBib("DuduBib", Vector3.new(30, 6, 62), Color3.fromRGB(255, 150, 180), "bibEntregarBtn")
-	local guiasBib = { guiaPreparo, guiaDescida, guiaBambu, guiaEscada, guiaDudu }
+	local guiaDudu = criarGuiaBib("DuduBib", Vector3.new(-13, 6, 47), Color3.fromRGB(255, 150, 180), "bibEntregarBtn")
+	local guiaDesenho = criarGuiaBib("DesenhoBib", Vector3.new(36, 6, 74), Color3.fromRGB(120, 200, 255), "bibDesenharBtn")
+	local guiasBib = { guiaPreparo, guiaDescida, guiaBambu, guiaEscada, guiaDudu, guiaDesenho }
 
 	deslocamentoAtual = Vector3.zero
 	-- Portal de voltar junto a cerca esquerda, virado de frente para
@@ -5422,8 +5424,10 @@ do
 			return guiaBambu
 		elseif f == 11 or f == 12 then
 			return guiaEscada
-		elseif f == 13 or f == 14 or f == 15 then
+		elseif f == 13 or f == 14 then
 			return guiaDudu
+		elseif f == 15 then
+			return guiaDesenho
 		end
 		return nil
 	end
@@ -5624,6 +5628,7 @@ do
 		definirGuiaBib(guiaBambu, "bibLerQuatisBtn")
 		definirGuiaBib(guiaEscada, "bibFolhasBtn")
 		definirGuiaBib(guiaDudu, "bibEntregarBtn")
+		definirGuiaBib(guiaDesenho, "bibDesenharBtn")
 	end
 
 	-- Ato 1: preparar o carrinho -----------------------------------------
@@ -6010,7 +6015,7 @@ do
 			if geracao ~= aventuraBib.geracao then return end
 			if not esperarBib(1.2, geracao) then return end
 			aventuraBib.fase = 15
-			definirGuiaBib(guiaDudu, "bibDesenharBtn")
+			definirGuiaBib(guiaDesenho, "bibDesenharBtn")
 			aventuraBib.ocupado = false
 			hudMissaoBib()
 		end)
@@ -6124,7 +6129,13 @@ do
 			entregarBib(jogador)
 		elseif aventuraBib.fase == 14 then
 			lerJuntosBib(jogador)
-		elseif aventuraBib.fase == 15 then
+		else
+			aventuraBib.participantes[jogador] = true
+			hudBib(jogador, textoMissaoBib(jogador))
+		end
+	end)
+	ligarGuiaBib(guiaDesenho, function(jogador)
+		if aventuraBib.fase == 15 then
 			desenharBib(jogador)
 		else
 			aventuraBib.participantes[jogador] = true
@@ -6870,7 +6881,7 @@ do
 		}
 		for i = 0, 3 do
 			local a = math.rad(45 + i * 90)
-			local pos = Vector3.new(2 + math.cos(a) * 8.6, 0, 10 + math.sin(a) * 8.6)
+			local pos = Vector3.new(2 + math.cos(a) * 6.1, 0, 10 + math.sin(a) * 6.1) -- centralizados, longe dos ladrilhos da borda (v60)
 			local anelTapete = parte("AnelTapeteRodaBaile" .. (i + 1), Vector3.new(0.45, 7.1, 7.1),
 				pos + Vector3.new(0, 0.42, 0), Color3.fromRGB(52, 38, 92), Enum.PartType.Cylinder)
 			anelTapete.CFrame = CFrame.new(anelTapete.Position) * CFrame.Angles(0, 0, math.rad(90))
@@ -6883,8 +6894,8 @@ do
 			tapete.Transparency = 0.45
 			local luz = Instance.new("PointLight")
 			luz.Color = coresTapetes[i + 1]
-			luz.Brightness = 0.85
-			luz.Range = 9
+			luz.Brightness = 2.3
+			luz.Range = 15
 			luz.Enabled = false
 			luz.Parent = tapete
 			local bb = Instance.new("BillboardGui")
@@ -6904,7 +6915,7 @@ do
 			rotulo.TextStrokeTransparency = 0
 			registrarTexto(rotulo, "baileTapeteBtn")
 			rotulo.Parent = bb
-			table.insert(tapetesRoda, { disco = tapete, anel = anelTapete, luz = luz, bb = bb, pos = pos })
+			table.insert(tapetesRoda, { disco = tapete, anel = anelTapete, luz = luz, bb = bb, pos = pos, cor = coresTapetes[i + 1] })
 		end
 	end
 
@@ -7628,15 +7639,18 @@ do
 	local guiaPreparoBaile = criarGuiaBaile("PreparoBaile", Vector3.new(-34, 0, -48), Color3.fromRGB(110, 215, 110), "baileComecarBtn")
 	local guiaClareiraBaile = criarGuiaBaile("ClareiraBaile", Vector3.new(34, 0, 36), Color3.fromRGB(255, 205, 90), "baileLanternaBtn")
 	local guiaLamaBaile = criarGuiaBaile("LamaBaile", Vector3.new(-16, 0, -36), Color3.fromRGB(255, 160, 100), "baileLamaBtn")
-	local guiaPalcoBaile = criarGuiaBaile("PalcoBaile", Vector3.new(-24, 0, 52), Color3.fromRGB(150, 190, 255), "baileTamborDevagarBtn")
+	local guiaPalcoBaile = criarGuiaBaile("PalcoBaile", Vector3.new(-19, 0, 59), Color3.fromRGB(150, 190, 255), "baileTamborDevagarBtn")
 	-- Botao do tambor na margem leste da lagoa: e de la que os
 	-- patinhos ouvem as batidas e vem assistir ao baile
 	local guiaTamborBaile = criarGuiaBaile("TamborBaile", Vector3.new(-20, 0, -22), Color3.fromRGB(255, 130, 150), "baileBaterBtn")
 	-- Fora do caminho de pedras (que passa a leste da pista) e da pista
-	local guiaRodaBaile = criarGuiaBaile("RodaBaile", Vector3.new(38, 0, -6), Color3.fromRGB(190, 150, 255), "bailePatinhosBtn")
+	local guiaBandeirinhasBaile = criarGuiaBaile("BandeirinhasBaile", Vector3.new(19, 0, 39), Color3.fromRGB(255, 170, 220), "baileBandeirinhasBtn")
+	local guiaPatinhosBaile = criarGuiaBaile("PatinhosBaile", Vector3.new(-27, 0, -7), Color3.fromRGB(255, 225, 110), "bailePatinhosBtn")
+	local guiaAsasBaile = criarGuiaBaile("AsasBaile", Vector3.new(19, 0, 59), Color3.fromRGB(170, 200, 255), "baileAsasBtn")
+	local guiaPoseBaile = criarGuiaBaile("PoseBaile", Vector3.new(24, 0, 10), Color3.fromRGB(190, 150, 255), "bailePoseBtn")
 	local guiasBaile = {
-		guiaPreparoBaile, guiaClareiraBaile, guiaLamaBaile,
-		guiaPalcoBaile, guiaTamborBaile, guiaRodaBaile,
+		guiaPreparoBaile, guiaBandeirinhasBaile, guiaClareiraBaile, guiaLamaBaile,
+		guiaPalcoBaile, guiaTamborBaile, guiaPatinhosBaile, guiaAsasBaile, guiaPoseBaile,
 	}
 
 	deslocamentoAtual = Vector3.zero
@@ -7666,8 +7680,10 @@ do
 			return nil
 		end
 		local f = aventuraBaile.fase
-		if f == 0 or f == 1 then
+		if f == 0 then
 			return guiaPreparoBaile
+		elseif f == 1 then
+			return guiaBandeirinhasBaile
 		elseif f == 2 then
 			return guiaClareiraBaile
 		elseif f == 3 or f == 4 then
@@ -7676,8 +7692,12 @@ do
 			return guiaPalcoBaile
 		elseif f == 11 then
 			return guiaTamborBaile
-		elseif f == 12 or f == 14 or f == 15 then
-			return guiaRodaBaile
+		elseif f == 12 then
+			return guiaPatinhosBaile
+		elseif f == 14 then
+			return guiaAsasBaile
+		elseif f == 15 then
+			return guiaPoseBaile
 		end
 		return nil
 	end
@@ -7707,7 +7727,7 @@ do
 			tapete.bb.Enabled = ligado
 			tapete.luz.Enabled = ligado
 			if ligado then
-				tapete.luz.Brightness = 0.85 + math.sin(t * 3.4) * 0.2
+				tapete.luz.Brightness = 2.3 + math.sin(t * 3.4) * 0.7
 				local pulso = 5.6 + math.sin(t * 3.4) * 0.4
 				tapete.disco.Size = Vector3.new(0.55, pulso, pulso)
 			end
@@ -7726,7 +7746,11 @@ do
 		if f == 11 then
 			return string.format(T(jogador, "baileBaterMissao"), aventuraBaile.batidas)
 		elseif f == 13 then
-			return string.format(T(jogador, "baileRodaMissao"), aventuraBaile.tapeteAtual - 1)
+			local tapete = tapetesRoda[aventuraBaile.tapeteAtual]
+			local cor = tapete and tapete.cor or Color3.fromRGB(255, 45, 140)
+			local nota = string.format('<font color="rgb(%d,%d,%d)">🎵</font>',
+				math.floor(cor.R * 255), math.floor(cor.G * 255), math.floor(cor.B * 255))
+			return string.format(T(jogador, "baileRodaMissao"), nota, aventuraBaile.tapeteAtual - 1)
 		end
 		local chaves = {
 			[0] = "baileMissao", [1] = "baileBandeirinhasMissao", [2] = "baileLanternaMissao",
@@ -7916,7 +7940,10 @@ do
 		definirGuiaBaile(guiaLamaBaile, "baileLamaBtn")
 		definirGuiaBaile(guiaPalcoBaile, "baileTamborDevagarBtn")
 		definirGuiaBaile(guiaTamborBaile, "baileBaterBtn")
-		definirGuiaBaile(guiaRodaBaile, "bailePatinhosBtn")
+		definirGuiaBaile(guiaBandeirinhasBaile, "baileBandeirinhasBtn")
+		definirGuiaBaile(guiaPatinhosBaile, "bailePatinhosBtn")
+		definirGuiaBaile(guiaAsasBaile, "baileAsasBtn")
+		definirGuiaBaile(guiaPoseBaile, "bailePoseBtn")
 	end
 
 	-- Ato 1: preparar o baile -------------------------------------------
@@ -7947,7 +7974,7 @@ do
 			moverGrupoBaile(teo, TEO_CASA_BAILE, 0, 0.9, geracao, { pulo = 0.8, pulos = 2 })
 			if not esperarBaile(1.2, geracao) then return end
 			mostrarRoloBandeirinhas(true)
-			definirGuiaBaile(guiaPreparoBaile, "baileBandeirinhasBtn")
+			definirGuiaBaile(guiaBandeirinhasBaile, "baileBandeirinhasBtn")
 			aventuraBaile.ocupado = false
 			hudMissaoBaile()
 		end)
@@ -8332,7 +8359,7 @@ do
 				hudTodosBaile("baileTresBatidas")
 				if not esperarBaile(2.2, geracao) then return end
 				aventuraBaile.fase = 12
-				definirGuiaBaile(guiaRodaBaile, "bailePatinhosBtn")
+				definirGuiaBaile(guiaPatinhosBaile, "bailePatinhosBtn")
 				aventuraBaile.ocupado = false
 				hudMissaoBaile()
 			end
@@ -8447,7 +8474,7 @@ do
 				hudTodosBaile("baileRodaPronta")
 				if not esperarBaile(2.2, geracao) then return end
 				aventuraBaile.fase = 14
-				definirGuiaBaile(guiaRodaBaile, "baileAsasBtn")
+				definirGuiaBaile(guiaAsasBaile, "baileAsasBtn")
 				aventuraBaile.ocupado = false
 				hudMissaoBaile()
 			end
@@ -8471,7 +8498,7 @@ do
 			if geracao ~= aventuraBaile.geracao then return end
 			if not esperarBaile(2.2, geracao) then return end
 			aventuraBaile.fase = 15
-			definirGuiaBaile(guiaRodaBaile, "bailePoseBtn")
+			definirGuiaBaile(guiaPoseBaile, "bailePoseBtn")
 			aventuraBaile.ocupado = false
 			hudMissaoBaile()
 		end)
@@ -8550,7 +8577,13 @@ do
 		local f = aventuraBaile.fase
 		if f == 0 then
 			iniciarBaile(jogador)
-		elseif f == 1 then
+		else
+			aventuraBaile.participantes[jogador] = true
+			hudBaile(jogador, textoMissaoBaile(jogador))
+		end
+	end)
+	ligarGuiaBaile(guiaBandeirinhasBaile, function(jogador)
+		if aventuraBaile.fase == 1 then
 			bandeirinhasBaile(jogador)
 		else
 			aventuraBaile.participantes[jogador] = true
@@ -8595,13 +8628,24 @@ do
 		end
 	end)
 	ligarGuiaBaile(guiaTamborBaile, baterNoTamborBaile)
-	ligarGuiaBaile(guiaRodaBaile, function(jogador)
-		local f = aventuraBaile.fase
-		if f == 12 then
+	ligarGuiaBaile(guiaPatinhosBaile, function(jogador)
+		if aventuraBaile.fase == 12 then
 			patinhosBaile(jogador)
-		elseif f == 14 then
+		else
+			aventuraBaile.participantes[jogador] = true
+			hudBaile(jogador, textoMissaoBaile(jogador))
+		end
+	end)
+	ligarGuiaBaile(guiaAsasBaile, function(jogador)
+		if aventuraBaile.fase == 14 then
 			asasBaile(jogador)
-		elseif f == 15 then
+		else
+			aventuraBaile.participantes[jogador] = true
+			hudBaile(jogador, textoMissaoBaile(jogador))
+		end
+	end)
+	ligarGuiaBaile(guiaPoseBaile, function(jogador)
+		if aventuraBaile.fase == 15 then
 			poseFinalBaile(jogador)
 		else
 			aventuraBaile.participantes[jogador] = true
@@ -9939,4 +9983,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v59 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
+print("[Mundo da Nina e do Teo] v60 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
