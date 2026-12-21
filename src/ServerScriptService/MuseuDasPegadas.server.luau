@@ -155,7 +155,7 @@ local TEXTOS = {
 		baileTeoGiganteBtn = "TÉO GIGANTE 🐸", baileIdeiaBtn = "BAILE DE SOMBRAS 🌙",
 		baileFolhaBtn = "LEVANTAR A FOLHA 🍃", baileBaterBtn = "BATER O TAMBOR 🥁",
 		bailePatinhosBtn = "CHAMAR OS PATINHOS 🦆", baileAsasBtn = "ABRIR AS ASAS 🦉",
-		bailePoseBtn = "POSE FINAL 📸",
+		bailePoseBtn = "POSE FINAL 📸", baileTapeteBtn = "DANCE AQUI! 💃",
 		nomeBandeirinhas = "🎏 Bandeirinhas",
 		biaOi = "Oi! Eu sou a Bia 🦉", lilaOi = "Oi! Eu sou a Lila 🐢",
 		patinhosOi = "Somos os patinhos! 🦆",
@@ -357,7 +357,7 @@ local TEXTOS = {
 		baileTeoGiganteBtn = "GIANT TÉO 🐸", baileIdeiaBtn = "SHADOW BALL 🌙",
 		baileFolhaBtn = "LIFT THE LEAF 🍃", baileBaterBtn = "BEAT THE DRUM 🥁",
 		bailePatinhosBtn = "CALL THE DUCKLINGS 🦆", baileAsasBtn = "OPEN THE WINGS 🦉",
-		bailePoseBtn = "FINAL POSE 📸",
+		bailePoseBtn = "FINAL POSE 📸", baileTapeteBtn = "DANCE HERE! 💃",
 		nomeBandeirinhas = "🎏 Bunting",
 		biaOi = "Hi! I'm Bia 🦉", lilaOi = "Hi! I'm Lila 🐢",
 		patinhosOi = "We're the ducklings! 🦆",
@@ -6270,7 +6270,7 @@ do
 		Vector3.new(2, 0, -4), Vector3.new(2, 0, 6),
 	})
 	caminhoBaile({
-		Vector3.new(12, 0, 14), Vector3.new(10, 0, 24), Vector3.new(2, 0, 30),
+		Vector3.new(14, 0, 14), Vector3.new(16, 0, 32), Vector3.new(10, 0, 46),
 	})
 
 	-- Entardecer: sol baixinho a oeste, nuvens rosadas, lua crescente
@@ -6475,8 +6475,8 @@ do
 			tufo.CanCollide = false
 		end
 	end
-	salgueiro(-36, 34)
-	figueira(36, 34)
+	salgueiro(-36, 52)
+	figueira(36, 52)
 
 	-- Bandeirinhas entre o salgueiro e a figueira (aparecem no Ato 1):
 	-- cordao em catenaria com bandeiras grandes de formatos diferentes
@@ -6488,7 +6488,7 @@ do
 			Color3.fromRGB(200, 150, 255), Color3.fromRGB(255, 160, 100),
 		}
 		local function pontoCordao(t)
-			return Vector3.new(-33 + t * 66, 18.2 - math.sin(t * math.pi) * 2.6, 34)
+			return Vector3.new(-33 + t * 66, 18.2 - math.sin(t * math.pi) * 2.6, 52)
 		end
 		for i = 0, 15 do
 			local a, b = pontoCordao(i / 16), pontoCordao((i + 1) / 16)
@@ -6553,21 +6553,21 @@ do
 	-- Pedra lisa grande ao fundo: face lisa virada para a clareira,
 	-- e nela que as sombras da lanterna sao desenhadas por etapa
 	do
-		local pedra = parte("PedraLisaBaile", Vector3.new(36, 19, 5), Vector3.new(0, 9.5, 57),
+		local pedra = parte("PedraLisaBaile", Vector3.new(36, 19, 5), Vector3.new(0, 9.5, 75),
 			Color3.fromRGB(196, 192, 205))
 		pedra.Material = Enum.Material.Slate
-		local topo = parte("PedraLisaTopo", Vector3.new(36, 5.5, 5.5), Vector3.new(0, 19.6, 57),
+		local topo = parte("PedraLisaTopo", Vector3.new(36, 5.5, 5.5), Vector3.new(0, 19.6, 75),
 			Color3.fromRGB(186, 182, 198), Enum.PartType.Cylinder)
 		topo.Material = Enum.Material.Slate
 		topo.CanCollide = false
 		for _, lado in ipairs({ -1, 1 }) do
 			local ombro = parte("PedraLisaOmbro", Vector3.new(13, 7, 7),
-				Vector3.new(lado * 19.5, 6.5, 57.5), Color3.fromRGB(176, 172, 190), Enum.PartType.Cylinder)
+				Vector3.new(lado * 19.5, 6.5, 75.5), Color3.fromRGB(176, 172, 190), Enum.PartType.Cylinder)
 			ombro.CFrame = CFrame.new(ombro.Position) * CFrame.Angles(0, 0, math.rad(90))
 			ombro.Material = Enum.Material.Slate
 			ombro.CanCollide = false
 			local pedrinha = parte("PedraLisaBase", Vector3.new(3.4, 5.5, 5.5),
-				Vector3.new(lado * 15, 1.6, 53.2), Color3.fromRGB(168, 164, 182), Enum.PartType.Cylinder)
+				Vector3.new(lado * 15, 1.6, 71.2), Color3.fromRGB(168, 164, 182), Enum.PartType.Cylinder)
 			pedrinha.CFrame = CFrame.new(pedrinha.Position) * CFrame.Angles(0, 0, math.rad(90))
 			pedrinha.Material = Enum.Material.Slate
 			pedrinha.CanCollide = false
@@ -6575,19 +6575,19 @@ do
 		-- Veios suaves na face lisa
 		for i, dados in ipairs({ { -11, 15.5, 9 }, { 9, 4.2, 12 }, { 13, 16.8, 7 } }) do
 			local veio = parte("PedraLisaVeio", Vector3.new(dados[3], 0.5, 0.24),
-				Vector3.new(dados[1], dados[2], 54.42), Color3.fromRGB(178, 174, 194))
+				Vector3.new(dados[1], dados[2], 72.42), Color3.fromRGB(178, 174, 194))
 			veio.CFrame = CFrame.new(veio.Position) * CFrame.Angles(0, 0, math.rad(i * 9 - 14))
 			veio.CanCollide = false
 		end
 		-- Pedra seca baixinha onde o Teo senta para bater o tambor
-		local pedraSeca = parte("PedraSecaTeo", Vector3.new(1.7, 6.4, 6.4), Vector3.new(-9, 0.85, 40),
+		local pedraSeca = parte("PedraSecaTeo", Vector3.new(1.7, 6.4, 6.4), Vector3.new(-9, 0.85, 58),
 			Color3.fromRGB(188, 184, 200), Enum.PartType.Cylinder)
 		pedraSeca.CFrame = CFrame.new(pedraSeca.Position) * CFrame.Angles(0, 0, math.rad(90))
 		pedraSeca.Material = Enum.Material.Slate
 	end
 
 	-- Sombras desenhadas na pedra (um conjunto por etapa da historia).
-	-- Pecas achatadas na face da pedra (z = 54.15), cor indigo escura.
+	-- Pecas achatadas na face da pedra (z = 72.15), cor indigo escura.
 	local sombrasBaile = {}
 	local bolinhasLuz = {}
 	local corSombra = Color3.fromRGB(54, 50, 92)
@@ -6611,7 +6611,7 @@ do
 	end
 	local function discoSombra(conjunto, nome, diametro, espessura, x, y, cor)
 		local p = parte(nome, Vector3.new(espessura, diametro, diametro),
-			Vector3.new(x, y, 54.15), cor or corSombra, Enum.PartType.Cylinder)
+			Vector3.new(x, y, 72.15), cor or corSombra, Enum.PartType.Cylinder)
 		p.CFrame = CFrame.new(p.Position) * CFrame.Angles(0, math.rad(90), 0)
 		return registrarSombra(conjunto, p)
 	end
@@ -6651,7 +6651,7 @@ do
 			end
 			return primeira
 		end
-		local p = parte(nome, tamanho, Vector3.new(x, y, 54.15), cor or corSombra, forma)
+		local p = parte(nome, tamanho, Vector3.new(x, y, 72.15), cor or corSombra, forma)
 		if giroZ then
 			p.CFrame = CFrame.new(p.Position) * CFrame.Angles(0, 0, math.rad(giroZ))
 		end
@@ -6757,7 +6757,7 @@ do
 		pecaSombra("folha", "SombraFolhaLilaCaule", Vector3.new(7, 1.1, 0.3), -11.5, 6.8, nil, nil, -24)
 		for _, dados in ipairs({ { -5.6, 13.2 }, { 0.4, 9.4 }, { 6.2, 12.6 } }) do
 			local bolinha = parte("BolinhaLuzPedra", Vector3.new(0.36, 3.6, 3.6),
-				Vector3.new(dados[1], dados[2], 54.05), Color3.fromRGB(255, 232, 150), Enum.PartType.Cylinder)
+				Vector3.new(dados[1], dados[2], 72.05), Color3.fromRGB(255, 232, 150), Enum.PartType.Cylinder)
 			bolinha.CFrame = CFrame.new(bolinha.Position) * CFrame.Angles(0, math.rad(90), 0)
 			bolinha.CanCollide = false
 			bolinha.Material = Enum.Material.Neon
@@ -6835,7 +6835,7 @@ do
 	local tapetesRoda = {}
 	do
 		local pista = parte("PistaBaile", Vector3.new(0.4, 31, 31), Vector3.new(2, 0.16, 10),
-			Color3.fromRGB(238, 222, 192), Enum.PartType.Cylinder)
+			Color3.fromRGB(205, 178, 150), Enum.PartType.Cylinder)
 		pista.CFrame = CFrame.new(pista.Position) * CFrame.Angles(0, 0, math.rad(90))
 		pista.CanCollide = false
 		local anel = parte("PistaBaileAnel", Vector3.new(0.34, 34.5, 34.5), Vector3.new(2, 0.1, 10),
@@ -6854,22 +6854,50 @@ do
 			ladrilho.CFrame = CFrame.new(ladrilho.Position) * CFrame.Angles(0, 0, math.rad(90))
 			ladrilho.CanCollide = false
 		end
-		-- Tapetes da danca em roda: um acende de cada vez na etapa
+		-- Tapetes da danca em roda: um acende de cada vez na etapa.
+		-- Cores saturadas + legenda flutuante so no tapete aceso,
+		-- para nao sumirem no reflexo da luz sobre a pista.
+		local coresTapetes = {
+			Color3.fromRGB(255, 45, 140), Color3.fromRGB(0, 185, 255),
+			Color3.fromRGB(255, 200, 0), Color3.fromRGB(30, 215, 105),
+		}
 		for i = 0, 3 do
 			local a = math.rad(45 + i * 90)
 			local pos = Vector3.new(2 + math.cos(a) * 8.6, 0, 10 + math.sin(a) * 8.6)
+			local anelTapete = parte("AnelTapeteRodaBaile" .. (i + 1), Vector3.new(0.45, 7.1, 7.1),
+				pos + Vector3.new(0, 0.42, 0), Color3.fromRGB(52, 38, 92), Enum.PartType.Cylinder)
+			anelTapete.CFrame = CFrame.new(anelTapete.Position) * CFrame.Angles(0, 0, math.rad(90))
+			anelTapete.CanCollide = false
+			anelTapete.Transparency = 0.35
 			local tapete = parte("TapeteRodaBaile" .. (i + 1), Vector3.new(0.55, 5.6, 5.6),
-				pos + Vector3.new(0, 0.5, 0), coresPista[i + 1], Enum.PartType.Cylinder)
+				pos + Vector3.new(0, 0.5, 0), coresTapetes[i + 1], Enum.PartType.Cylinder)
 			tapete.CFrame = CFrame.new(tapete.Position) * CFrame.Angles(0, 0, math.rad(90))
 			tapete.CanCollide = false
-			tapete.Transparency = 0.62
+			tapete.Transparency = 0.45
 			local luz = Instance.new("PointLight")
-			luz.Color = coresPista[i + 1]
-			luz.Brightness = 1.3
-			luz.Range = 13
+			luz.Color = coresTapetes[i + 1]
+			luz.Brightness = 0.85
+			luz.Range = 9
 			luz.Enabled = false
 			luz.Parent = tapete
-			table.insert(tapetesRoda, { disco = tapete, luz = luz, pos = pos })
+			local bb = Instance.new("BillboardGui")
+			bb.Size = UDim2.new(0, 132, 0, 34)
+			bb.StudsOffset = Vector3.new(0, 2.5, 0)
+			bb.AlwaysOnTop = true
+			bb.MaxDistance = 60
+			bb.Enabled = false
+			bb.Parent = tapete
+			local rotulo = Instance.new("TextLabel")
+			rotulo.Size = UDim2.fromScale(1, 1)
+			rotulo.BackgroundColor3 = Color3.fromRGB(45, 32, 20)
+			rotulo.BackgroundTransparency = 0.15
+			rotulo.Font = Enum.Font.FredokaOne
+			rotulo.TextScaled = true
+			rotulo.TextColor3 = Color3.fromRGB(255, 248, 220)
+			rotulo.TextStrokeTransparency = 0
+			registrarTexto(rotulo, "baileTapeteBtn")
+			rotulo.Parent = bb
+			table.insert(tapetesRoda, { disco = tapete, anel = anelTapete, luz = luz, bb = bb, pos = pos })
 		end
 	end
 
@@ -6879,7 +6907,7 @@ do
 		for i = 0, 17 do
 			local a = math.pi + i / 17 * math.pi
 			local risco = parte("RiscoPalcoBaile", Vector3.new(4.4, 0.34, 0.85),
-				Vector3.new(math.cos(a) * 13, 0.36, 52 + math.sin(a) * 13),
+				Vector3.new(math.cos(a) * 13, 0.36, 70 + math.sin(a) * 13),
 				Color3.fromRGB(252, 248, 232), Enum.PartType.Ball)
 			risco.CFrame = CFrame.new(risco.Position) * CFrame.Angles(0, -a, 0)
 			risco.CanCollide = false
@@ -6896,7 +6924,7 @@ do
 	-- Feixe de luz da lanterna ate a pedra (Bia ajusta no Ato 2) -----
 	local pecasFeixe = {}
 	do
-		for i, dados in ipairs({ { 0, 8.6, 44, 21, 0.86 }, { -5.5, 7.4, 44, 19, 0.9 }, { 5.5, 7.4, 44, 19, 0.9 } }) do
+		for i, dados in ipairs({ { 0, 8.6, 62, 21, 0.86 }, { -5.5, 7.4, 62, 19, 0.9 }, { 5.5, 7.4, 62, 19, 0.9 } }) do
 			local feixe = parte("FeixeLanternaBaile", Vector3.new(3.2, 2.6, dados[4]),
 				Vector3.new(dados[1], dados[2], dados[3]), Color3.fromRGB(255, 226, 150))
 			feixe.CFrame = CFrame.new(feixe.Position)
@@ -6946,7 +6974,7 @@ do
 	-- Vagalumes da clareira e da lagoa (brilham mais no final) -------
 	local vagalumes = {}
 	for i = 1, 26 do
-		local base = Vector3.new(-70 + (i * 41) % 140, 2.2 + (i * 7) % 5, -34 + (i * 29) % 78)
+		local base = Vector3.new(-70 + (i * 41) % 140, 2.2 + (i * 7) % 5, -34 + (i * 29) % 96)
 		local vagalume = parte("VagalumeBaile", Vector3.new(0.42, 0.42, 0.42), base,
 			Color3.fromRGB(255, 240, 150), Enum.PartType.Ball)
 		vagalume.CanCollide = false
@@ -6956,7 +6984,7 @@ do
 	end
 
 	-- Estrela da aventura sobre a pedra no final ----------------------
-	local estrelaBaile = parte("EstrelaBaile", Vector3.new(1, 1, 1), Vector3.new(0, 24.5, 52),
+	local estrelaBaile = parte("EstrelaBaile", Vector3.new(1, 1, 1), Vector3.new(0, 24.5, 70),
 		Color3.fromRGB(255, 215, 60))
 	estrelaBaile.CanCollide = false
 	estrelaBaile.Transparency = 1
@@ -7243,8 +7271,8 @@ do
 		end
 		local luz = Instance.new("PointLight")
 		luz.Color = Color3.fromRGB(255, 205, 120)
-		luz.Brightness = 2.1
-		luz.Range = 34
+		luz.Brightness = 1.35
+		luz.Range = 24
 		luz.Enabled = false
 		luz.Parent = corpo.parte
 		grupo.aplicar()
@@ -7440,9 +7468,9 @@ do
 	-- Posicoes iniciais da historia ------------------------------------
 	local NINA_CASA_BAILE = Vector3.new(-30, 0, -30)
 	local TEO_CASA_BAILE = Vector3.new(-19, 0, -25)
-	local BIA_CASA_BAILE = Vector3.new(32.5, 9.7, 34)
-	local LANTERNA_CASA_BAILE = Vector3.new(25, 5.2, 34)
-	local LANTERNA_PENDURADA = Vector3.new(0, 5, 34)
+	local BIA_CASA_BAILE = Vector3.new(32.5, 9.7, 52)
+	local LANTERNA_CASA_BAILE = Vector3.new(25, 5.2, 52)
+	local LANTERNA_PENDURADA = Vector3.new(0, 5, 52)
 	local LILA_CASA_BAILE = Vector3.new(62, 0, 4)
 	local PATINHOS_CASA = { Vector3.new(-52, 0.35, -6), Vector3.new(-43, 0.35, -17) }
 	local nina, ninaPecas = criarNinaBaile(NINA_CASA_BAILE)
@@ -7552,10 +7580,10 @@ do
 	end
 	-- Botao de comecar junto da Nina na margem da lagoa (nao no spawn)
 	local guiaPreparoBaile = criarGuiaBaile("PreparoBaile", Vector3.new(-34, 0, -48), Color3.fromRGB(110, 215, 110), "baileComecarBtn")
-	local guiaClareiraBaile = criarGuiaBaile("ClareiraBaile", Vector3.new(34, 0, 18), Color3.fromRGB(255, 205, 90), "baileLanternaBtn")
+	local guiaClareiraBaile = criarGuiaBaile("ClareiraBaile", Vector3.new(34, 0, 36), Color3.fromRGB(255, 205, 90), "baileLanternaBtn")
 	local guiaLamaBaile = criarGuiaBaile("LamaBaile", Vector3.new(-14, 0, -26), Color3.fromRGB(255, 160, 100), "baileLamaBtn")
-	local guiaPalcoBaile = criarGuiaBaile("PalcoBaile", Vector3.new(-24, 0, 34), Color3.fromRGB(150, 190, 255), "baileTamborDevagarBtn")
-	local guiaTamborBaile = criarGuiaBaile("TamborBaile", Vector3.new(18, 0, 42), Color3.fromRGB(255, 130, 150), "baileBaterBtn")
+	local guiaPalcoBaile = criarGuiaBaile("PalcoBaile", Vector3.new(-24, 0, 52), Color3.fromRGB(150, 190, 255), "baileTamborDevagarBtn")
+	local guiaTamborBaile = criarGuiaBaile("TamborBaile", Vector3.new(18, 0, 60), Color3.fromRGB(255, 130, 150), "baileBaterBtn")
 	local guiaRodaBaile = criarGuiaBaile("RodaBaile", Vector3.new(28, 0, -10), Color3.fromRGB(190, 150, 255), "bailePatinhosBtn")
 	local guiasBaile = {
 		guiaPreparoBaile, guiaClareiraBaile, guiaLamaBaile,
@@ -7625,9 +7653,12 @@ do
 			local ligado = aventuraBaile.fase == 13 and not aventuraBaile.ocupado
 				and i == aventuraBaile.tapeteAtual
 			tapete.disco.Material = ligado and Enum.Material.Neon or Enum.Material.SmoothPlastic
-			tapete.disco.Transparency = ligado and 0 or 0.62
+			tapete.disco.Transparency = ligado and 0 or 0.45
+			tapete.anel.Transparency = ligado and 0 or 0.35
+			tapete.bb.Enabled = ligado
 			tapete.luz.Enabled = ligado
 			if ligado then
+				tapete.luz.Brightness = 0.85 + math.sin(t * 3.4) * 0.2
 				local pulso = 5.6 + math.sin(t * 3.4) * 0.4
 				tapete.disco.Size = Vector3.new(0.55, pulso, pulso)
 			end
@@ -7883,11 +7914,11 @@ do
 			-- Nina estica o cordao do lado do salgueiro e o Teo
 			-- amarra a outra ponta num galho baixo da figueira
 			moverVariosBaile({
-				{ nina, Vector3.new(-29, 0, 26), 180 },
-				{ teo, Vector3.new(29, 0, 26), 180 },
+				{ nina, Vector3.new(-29, 0, 44), 180 },
+				{ teo, Vector3.new(29, 0, 44), 180 },
 			}, 3.2, geracao, { pulo = 0.45, pulos = 6 })
 			if geracao ~= aventuraBaile.geracao then return end
-			moverGrupoBaile(teo, Vector3.new(29, 2.6, 29), 180, 0.8, geracao, { pulo = 0.9, pulos = 1 })
+			moverGrupoBaile(teo, Vector3.new(29, 2.6, 47), 180, 0.8, geracao, { pulo = 0.9, pulos = 1 })
 			if geracao ~= aventuraBaile.geracao then return end
 			for i, peca in ipairs(pecasBandeirinhas) do
 				peca.Transparency = 0
@@ -7900,8 +7931,8 @@ do
 			hudTodosBaile("baileBandeirinhasProntas")
 			if not esperarBaile(2.1, geracao) then return end
 			moverVariosBaile({
-				{ nina, Vector3.new(-13, 0, 18), 0 },
-				{ teo, Vector3.new(13, 0, 18), 0 },
+				{ nina, Vector3.new(-13, 0, 36), 0 },
+				{ teo, Vector3.new(13, 0, 36), 0 },
 			}, 2.2, geracao, { pulo = 0.45, pulos = 4 })
 			if geracao ~= aventuraBaile.geracao then return end
 			aventuraBaile.fase = 2
@@ -7921,7 +7952,7 @@ do
 			girarPecasBaile(biaPecas.asas[-1], nil, -1.5)
 			girarPecasBaile(biaPecas.asas[1], nil, 1.5, bia)
 			moverVariosBaile({
-				{ bia, Vector3.new(6, 10.6, 29), -90 },
+				{ bia, Vector3.new(6, 10.6, 47), -90 },
 				{ lanterna, LANTERNA_PENDURADA + Vector3.new(2.5, 2.6, -5), 0 },
 			}, 2.8, geracao, { arco = 3.2 })
 			if geracao ~= aventuraBaile.geracao then return end
@@ -7935,7 +7966,7 @@ do
 			for _, vagalume in ipairs(vagalumes) do
 				vagalume.parte.Transparency = 0.12
 			end
-			moverGrupoBaile(bia, Vector3.new(28, 3, 24), -30, 2.2, geracao, { arco = 2.2 })
+			moverGrupoBaile(bia, Vector3.new(28, 3, 42), -30, 2.2, geracao, { arco = 2.2 })
 			if geracao ~= aventuraBaile.geracao then return end
 			girarPecasBaile(biaPecas.asas[-1], nil, 0)
 			girarPecasBaile(biaPecas.asas[1], nil, 0, bia)
@@ -8008,8 +8039,8 @@ do
 			hudTodosBaile("baileTeoSaiu")
 			if not esperarBaile(2, geracao) then return end
 			moverVariosBaile({
-				{ nina, Vector3.new(-16, 0, 34), 180 },
-				{ teo, Vector3.new(-9, 1.55, 40), 180 },
+				{ nina, Vector3.new(-16, 0, 52), 180 },
+				{ teo, Vector3.new(-9, 1.55, 58), 180 },
 			}, 3.4, geracao, { pulo = 0.45, pulos = 6 })
 			if geracao ~= aventuraBaile.geracao then return end
 			aventuraBaile.fase = 5
@@ -8060,7 +8091,7 @@ do
 		local geracao = aventuraBaile.geracao
 		task.spawn(function()
 			-- Nina passa diante da lanterna e a sombra cobre as folhas
-			moverGrupoBaile(nina, Vector3.new(0, 0, 41), 180, 2.2, geracao, { pulo = 0.45, pulos = 4 })
+			moverGrupoBaile(nina, Vector3.new(0, 0, 59), 180, 2.2, geracao, { pulo = 0.45, pulos = 4 })
 			if geracao ~= aventuraBaile.geracao then return end
 			girarPecasBaile({ ninaPecas.patasFrente[1] }, nil, -2.2, nina)
 			mostrarSombra("nina")
@@ -8094,7 +8125,7 @@ do
 			end
 			girarPecasBaile(ninaPecas.orelhas, nil, 0, nina)
 			girarPecasBaile({ ninaPecas.patasFrente[1] }, nil, 0, nina)
-			moverGrupoBaile(nina, Vector3.new(-13, 0, 42), 0, 1.6, geracao, { pulo = 0.45, pulos = 3 })
+			moverGrupoBaile(nina, Vector3.new(-13, 0, 60), 0, 1.6, geracao, { pulo = 0.45, pulos = 3 })
 			if geracao ~= aventuraBaile.geracao then return end
 			aventuraBaile.fase = 8
 			definirGuiaBaile(guiaPalcoBaile, "baileTeoGiganteBtn")
@@ -8109,15 +8140,15 @@ do
 		local geracao = aventuraBaile.geracao
 		task.spawn(function()
 			-- Teo pula diante da luz e vira um sapo gigante na pedra
-			moverGrupoBaile(teo, Vector3.new(0, 0, 41), 180, 1.8, geracao, { pulo = 0.9, pulos = 3 })
+			moverGrupoBaile(teo, Vector3.new(0, 0, 59), 180, 1.8, geracao, { pulo = 0.9, pulos = 3 })
 			if geracao ~= aventuraBaile.geracao then return end
 			girarPecasBaile({ teoPecas.bracos[1] }, nil, -2.3)
 			girarPecasBaile({ teoPecas.bracos[2] }, nil, 2.3, teo)
-			moverGrupoBaile(teo, Vector3.new(0, 0, 41), 180, 1.3, geracao, { arco = 3.6 })
+			moverGrupoBaile(teo, Vector3.new(0, 0, 59), 180, 1.3, geracao, { arco = 3.6 })
 			if geracao ~= aventuraBaile.geracao then return end
 			mostrarSombra("teo")
 			hudTodosBaile("baileTeoGigante")
-			moverGrupoBaile(teo, Vector3.new(0, 0, 41), 180, 1.1, geracao, { pulo = 0.8, pulos = 2 })
+			moverGrupoBaile(teo, Vector3.new(0, 0, 59), 180, 1.1, geracao, { pulo = 0.8, pulos = 2 })
 			if geracao ~= aventuraBaile.geracao then return end
 			if not esperarBaile(1.8, geracao) then return end
 			girarPecasBaile(teoPecas.bracos, nil, 0, teo)
@@ -8134,7 +8165,7 @@ do
 		local geracao = aventuraBaile.geracao
 		task.spawn(function()
 			-- "Ja sei! Vamos fazer um baile de sombras!", disse a Nina
-			moverGrupoBaile(nina, Vector3.new(-7, 0, 42), 0, 1.3, geracao, { pulo = 0.5, pulos = 2 })
+			moverGrupoBaile(nina, Vector3.new(-7, 0, 60), 0, 1.3, geracao, { pulo = 0.5, pulos = 2 })
 			if geracao ~= aventuraBaile.geracao then return end
 			girarPecasBaile({ ninaPecas.patasFrente[2] }, -2.3, nil, nina)
 			girarPecasBaile({ teoPecas.bracos[1] }, nil, -2.5)
@@ -8145,14 +8176,14 @@ do
 			girarPecasBaile(teoPecas.bracos, nil, 0, teo)
 			-- Bia ajusta a lanterna para a parte lisa da pedra
 			hudTodosBaile("baileBiaAjusta")
-			moverGrupoBaile(bia, Vector3.new(4.5, 8.8, 29.5), -90, 2.2, geracao, { arco = 2 })
+			moverGrupoBaile(bia, Vector3.new(4.5, 8.8, 47.5), -90, 2.2, geracao, { arco = 2 })
 			if geracao ~= aventuraBaile.geracao then return end
 			lanterna.pitch = -7
 			lanterna.aplicar()
 			mostrarFeixe(true)
 			brilhoBaile:Emit(30)
 			if not esperarBaile(1.6, geracao) then return end
-			moverGrupoBaile(bia, Vector3.new(28, 3, 24), -30, 2.2, geracao, { arco = 2 })
+			moverGrupoBaile(bia, Vector3.new(28, 3, 42), -30, 2.2, geracao, { arco = 2 })
 			if geracao ~= aventuraBaile.geracao then return end
 			-- Com um galho, Nina marca o palco num cantinho seco
 			hudTodosBaile("baileMarcandoPalco")
@@ -8160,7 +8191,7 @@ do
 			local pontos = {}
 			for i = 0, 6 do
 				local a = math.pi + i / 6 * math.pi
-				table.insert(pontos, Vector3.new(math.cos(a) * 12, 0, 52 + math.sin(a) * 12))
+				table.insert(pontos, Vector3.new(math.cos(a) * 12, 0, 70 + math.sin(a) * 12))
 			end
 			for i, ponto in ipairs(pontos) do
 				moverGrupoBaile(nina, ponto, i < 4 and 90 or -90, 0.85, geracao, { pulo = 0.3, pulos = 2 })
@@ -8172,11 +8203,11 @@ do
 			if not esperarBaile(1.8, geracao) then return end
 			-- Lila, a tartaruga, chega carregando a folha furada
 			hudTodosBaile("baileLilaChegou")
-			moverGrupoBaile(lila, Vector3.new(24, 0, 18), -65, 3.6, geracao, { pulo = 0.22, pulos = 7 })
+			moverGrupoBaile(lila, Vector3.new(24, 0, 36), -65, 3.6, geracao, { pulo = 0.22, pulos = 7 })
 			if geracao ~= aventuraBaile.geracao then return end
-			moverGrupoBaile(lila, Vector3.new(0, 0, 26.5), 180, 3, geracao, { pulo = 0.22, pulos = 6 })
+			moverGrupoBaile(lila, Vector3.new(0, 0, 44.5), 180, 3, geracao, { pulo = 0.22, pulos = 6 })
 			if geracao ~= aventuraBaile.geracao then return end
-			moverGrupoBaile(teo, Vector3.new(11, 0, 37), 180, 1.8, geracao, { pulo = 0.8, pulos = 3 })
+			moverGrupoBaile(teo, Vector3.new(11, 0, 55), 180, 1.8, geracao, { pulo = 0.8, pulos = 3 })
 			if geracao ~= aventuraBaile.geracao then return end
 			aventuraBaile.fase = 10
 			definirGuiaBaile(guiaPalcoBaile, "baileFolhaBtn")
@@ -8290,15 +8321,15 @@ do
 			-- Nina abre os bracos e o Teo salta por baixo deles:
 			-- na pedra, os contornos se juntam num passo de danca
 			moverVariosBaile({
-				{ nina, Vector3.new(-5, 0, 42), 180 },
-				{ teo, Vector3.new(6, 0, 42), -90 },
+				{ nina, Vector3.new(-5, 0, 60), 180 },
+				{ teo, Vector3.new(6, 0, 60), -90 },
 			}, 2.2, geracao, { pulo = 0.5, pulos = 4 })
 			if geracao ~= aventuraBaile.geracao then return end
 			girarPecasBaile({ ninaPecas.patasFrente[1] }, nil, -2.5)
 			girarPecasBaile({ ninaPecas.patasFrente[2] }, nil, 2.5, nina)
 			mostrarSombra("danca")
 			hudTodosBaile("bailePassoDanca")
-			moverGrupoBaile(teo, Vector3.new(-11, 0, 42), -90, 1.5, geracao, { arco = 2.6 })
+			moverGrupoBaile(teo, Vector3.new(-11, 0, 60), -90, 1.5, geracao, { arco = 2.6 })
 			if geracao ~= aventuraBaile.geracao then return end
 			girarPecasBaile(ninaPecas.patasFrente, nil, 0, nina)
 			if not esperarBaile(1.8, geracao) then return end
@@ -8379,11 +8410,11 @@ do
 			-- sombra abraca a pedra de ponta a ponta
 			girarPecasBaile(biaPecas.asas[-1], nil, -2.45)
 			girarPecasBaile(biaPecas.asas[1], nil, 2.45, bia)
-			moverGrupoBaile(bia, Vector3.new(0, 4.2, 41), 180, 2.6, geracao)
+			moverGrupoBaile(bia, Vector3.new(0, 4.2, 59), 180, 2.6, geracao)
 			if geracao ~= aventuraBaile.geracao then return end
 			mostrarSombra("asas")
 			hudTodosBaile("baileAsas")
-			moverGrupoBaile(bia, Vector3.new(0, 5.2, 41), 180, 1.6, geracao, { pulo = 0.5, pulos = 2 })
+			moverGrupoBaile(bia, Vector3.new(0, 5.2, 59), 180, 1.6, geracao, { pulo = 0.5, pulos = 2 })
 			if geracao ~= aventuraBaile.geracao then return end
 			if not esperarBaile(2.2, geracao) then return end
 			aventuraBaile.fase = 15
@@ -8403,12 +8434,12 @@ do
 			baterTamborBaile(geracao, false)
 			if geracao ~= aventuraBaile.geracao then return end
 			moverVariosBaile({
-				{ nina, Vector3.new(-13, 0, 44), 0 },
-				{ teo, Vector3.new(-6, 0, 44), 0 },
-				{ bia, Vector3.new(0.5, 3.2, 45), 0 },
-				{ lila, Vector3.new(8, 0, 44), 0 },
-				{ patinhos[1], Vector3.new(13.5, 0, 44), 0 },
-				{ patinhos[2], Vector3.new(17.5, 0, 44), 0 },
+				{ nina, Vector3.new(-13, 0, 62), 0 },
+				{ teo, Vector3.new(-6, 0, 62), 0 },
+				{ bia, Vector3.new(0.5, 3.2, 63), 0 },
+				{ lila, Vector3.new(8, 0, 62), 0 },
+				{ patinhos[1], Vector3.new(13.5, 0, 62), 0 },
+				{ patinhos[2], Vector3.new(17.5, 0, 62), 0 },
 			}, 3, geracao, { pulo = 0.55, pulos = 5 })
 			if geracao ~= aventuraBaile.geracao then return end
 			girarPecasBaile({ ninaPecas.patasFrente[1] }, nil, -2.5, nina)
@@ -8427,7 +8458,7 @@ do
 			hudTodosBaile("baileVitoria")
 			bbEstrelaBaile.Enabled = true
 			estrelaBaile.Transparency = 0
-			confetesBaile(Vector3.new(0, 2, 42), 80)
+			confetesBaile(Vector3.new(0, 2, 60), 80)
 			for _, vagalume in ipairs(vagalumes) do
 				vagalume.parte.Transparency = 0
 			end
@@ -8542,7 +8573,7 @@ do
 		atualizarGuiaBaile(t)
 		animarSombrasBaile(t)
 		if luzLanterna.Enabled then
-			luzLanterna.Brightness = 2.05 + math.sin(t * 7.3) * 0.14 + math.sin(t * 13.1) * 0.07
+			luzLanterna.Brightness = 1.3 + math.sin(t * 7.3) * 0.09 + math.sin(t * 13.1) * 0.04
 			lanterna.roll = math.sin(t * 1.15) * 2.4
 			lanterna.aplicar()
 		end
@@ -9854,4 +9885,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v54 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
+print("[Mundo da Nina e do Teo] v55 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
