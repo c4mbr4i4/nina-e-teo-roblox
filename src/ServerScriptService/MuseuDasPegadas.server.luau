@@ -526,7 +526,9 @@ end
 -- um trofeu dourado aparece na praca central com confetes + HUD.
 do
 	local Debris = game:GetService("Debris")
-	local centroPlacar = Vector3.new(17, 0, 16)
+	-- Deslocado para a esquerda de quem spawna (+x olhando para +z),
+	-- fora do eixo casa/placa principal, perto da estrada da Chaleira.
+	local centroPlacar = Vector3.new(38, 0, 16)
 	local placa = parte("PlacarAventuras", Vector3.new(25, 14, 1),
 		centroPlacar + Vector3.new(0, 9, 0), Color3.fromRGB(105, 68, 38))
 	for _, lado in ipairs({ -1, 1 }) do
@@ -3507,4 +3509,4 @@ end
 print("[Chaleira] area pronta: forno, portal de voltar virado e botao ACORDAR O BRASA registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v29 pronto: bilingue PT/EN, hub com 3 portais, placar + trofeu (3 aventuras), Museu + boss, Chaleira e Nuvem jogaveis!")
+print("[Mundo da Nina e do Teo] v30 pronto: bilingue PT/EN, hub com 3 portais, placar + trofeu (3 aventuras), Museu + boss, Chaleira e Nuvem jogaveis!")
