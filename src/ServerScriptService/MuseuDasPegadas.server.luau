@@ -1297,7 +1297,6 @@ local function billboardBoasVindas(alvo, chave, altura)
 	rotulo.BackgroundTransparency = 1
 	rotulo.Font = Enum.Font.FredokaOne
 	rotulo.TextScaled = true
-	rotulo.RichText = true -- nota musical colorida na danca do Baile (v60)
 	rotulo.TextColor3 = Color3.new(1, 1, 1)
 	rotulo.TextStrokeTransparency = 0.35
 	registrarTexto(rotulo, chave)
@@ -1372,6 +1371,7 @@ local function criarHud(jogador)
 	rotulo.BackgroundTransparency = 0.25
 	rotulo.Font = Enum.Font.FredokaOne
 	rotulo.TextScaled = true
+	rotulo.RichText = true -- nota musical colorida na danca do Baile (v62)
 	rotulo.TextColor3 = Color3.new(1, 1, 1)
 	rotulo.Text = T(jogador, "boasVindas")
 	rotulo.Parent = gui
@@ -9983,4 +9983,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v61 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
+print("[Mundo da Nina e do Teo] v62 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
