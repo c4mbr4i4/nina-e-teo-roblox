@@ -1,4 +1,4 @@
--- Mundo da Nina e do Teo (v20 bilingue PT/EN): hub central com portais para as
+-- Mundo da Nina e do Teo (v29 bilingue PT/EN): hub central com portais para as
 -- aventuras de cada livro. Tudo num lugar so: hub na origem, Museu das
 -- Pegadas em x=1200, Nuvem em x=-1200, Chaleira em z=1200 (bem longe
 -- umas das outras para nenhuma area/legenda vazar na tela da vizinha).
@@ -64,6 +64,21 @@ local TEXTOS = {
 		brasaFinal = "Amanhã a gente faz pão em forma de sapo? 🐸🍞",
 		soprar = "SOPRAR 💨",
 		acordar = "ACORDAR O BRASA 🐉",
+		nuvemMissao = "☁️ Pise no botão para chamar o Pompom! ✨",
+		pompomOi = "Atchim! Desculpa... meu nariz está coçando! ☁️",
+		cheirosMissao = "🌸 O que faz o Pompom espirrar? Cheire os 3 lugares! (%d/3)",
+		cheiroPolen = "ATCHIM! Espirro gigante de pólen! 🌼💨",
+		cheiroFolhas = "Atchim! Espirro médio de folhas secas! 🍂",
+		cheiroMorango = "Hmm, cheiro bom! Sem espirro 🍓",
+		teoDescoberta = "🐸 Téo: É o pólen das flores amarelas!",
+		nuvemColetaMissao = "🧺 Pegue os itens para cuidar do Pompom! (%d/4)",
+		nuvemEntregarMissao = "🧺 Leve tudo para o Pompom! ☁️",
+		nuvemVitoria = "🎉 Arco-íris no jardim! Você conseguiu! ⭐",
+		pompomFinal = "Atchim... de alegria! 🌈",
+		chamarPompom = "CHAMAR O POMPOM ☁️",
+		nomePolen = "🌼 Flores de pólen", nomeFolhas = "🍂 Folhas secas", nomeMorango = "🍓 Morangos",
+		itemLenco = "o lenço gigante", itemOculos = "os óculos de sol", itemGuardaChuva = "o guarda-chuva", itemMel = "o pote de mel",
+		nomeLenco = "🤧 Lenço gigante", nomeOculos = "🕶️ Óculos de sol", nomeGuardaChuva = "☂️ Guarda-chuva", nomeMel = "🍯 Pote de mel",
 		itemFarinha = "a farinha", itemGeleia = "a geleia", itemPratos = "os pratos", itemTravesseiro = "o travesseiro",
 		nomeFarinha = "🌾 Farinha", nomeGeleia = "🍓 Geleia", nomePratos = "🍽️ Pratos", nomeTravesseiro = "🛏️ Travesseiro",
 		animais = { "Pati, a pata", "Bento, o coelho", "Mimi, a caracol", "Lili, a lagarta", "A formiga", "Nina e Téo" },
@@ -108,6 +123,21 @@ local TEXTOS = {
 		brasaFinal = "Tomorrow, can we make frog-shaped bread? 🐸🍞",
 		soprar = "BLOW 💨",
 		acordar = "WAKE EMBER 🐉",
+		nuvemMissao = "☁️ Step on the button to call Pompom! ✨",
+		pompomOi = "Achoo! Sorry... my nose is itchy! ☁️",
+		cheirosMissao = "🌸 What makes Pompom sneeze? Smell the 3 places! (%d/3)",
+		cheiroPolen = "ACHOO! A giant pollen sneeze! 🌼💨",
+		cheiroFolhas = "Achoo! A medium dry-leaf sneeze! 🍂",
+		cheiroMorango = "Mmm, that smells good! No sneeze 🍓",
+		teoDescoberta = "🐸 Téo: It's the yellow flower pollen!",
+		nuvemColetaMissao = "🧺 Collect the items to take care of Pompom! (%d/4)",
+		nuvemEntregarMissao = "🧺 Take everything to Pompom! ☁️",
+		nuvemVitoria = "🎉 A rainbow over the garden! You did it! ⭐",
+		pompomFinal = "Achoo... of joy! 🌈",
+		chamarPompom = "CALL POMPOM ☁️",
+		nomePolen = "🌼 Pollen flowers", nomeFolhas = "🍂 Dry leaves", nomeMorango = "🍓 Strawberries",
+		itemLenco = "the giant hanky", itemOculos = "the sunglasses", itemGuardaChuva = "the umbrella", itemMel = "the honey jar",
+		nomeLenco = "🤧 Giant hanky", nomeOculos = "🕶️ Sunglasses", nomeGuardaChuva = "☂️ Umbrella", nomeMel = "🍯 Honey jar",
 		itemFarinha = "the flour", itemGeleia = "the jam", itemPratos = "the plates", itemTravesseiro = "the pillow",
 		nomeFarinha = "🌾 Flour", nomeGeleia = "🍓 Jam", nomePratos = "🍽️ Plates", nomeTravesseiro = "🛏️ Pillow",
 		animais = { "Pati the duck", "Bento the rabbit", "Mimi the snail", "Lili the caterpillar", "The ant", "Nina and Téo" },
@@ -154,9 +184,7 @@ local aventurasConcluidas = {} -- [jogador] = { museu=bool, chaleira=bool, nuvem
 local trofeuCelebrado = {} -- [jogador] = true (confetes/HUD uma vez por jogador)
 local jogadorDoPlacar -- jogador cujo progresso a placa esta mostrando
 -- Aventuras que ja da para concluir (trofeu exige todas estas).
--- Quando a Nuvem ficar jogavel, basta incluir "nuvem" aqui e chamar
--- marcarAventuraConcluida(jogador, "nuvem") no final daquela area.
-local AVENTURAS_CONCLUIVEIS = { "museu", "chaleira" }
+local AVENTURAS_CONCLUIVEIS = { "museu", "chaleira", "nuvem" }
 local marcarAventuraConcluida -- definido na secao do hub
 
 -- Cenario ---------------------------------------------------------------
@@ -663,7 +691,7 @@ end
 -- Os tres portais das aventuras, todos fora do eixo central para nao
 -- obstruir a vista da casinha e da placa de quem spawna.
 criarPortal(Vector3.new(-66, 0, -6), Color3.fromRGB(140, 200, 255), "nuvem",
-	OFFSET_NUVEM + Vector3.new(0, 3, -30), Vector3.new(0, 0, 1), "nuvemEmBreveHud")
+	OFFSET_NUVEM + Vector3.new(0, 3, -30), Vector3.new(0, 0, 1), "nuvemMissao")
 criarPortal(Vector3.new(-40, 0, 44), Color3.fromRGB(255, 180, 90), "museu",
 	OFFSET_MUSEU + Vector3.new(0, 3, -40), Vector3.new(0, 0, 1), "CONTADOR")
 criarPortal(Vector3.new(62, 0, 16), Color3.fromRGB(255, 130, 110), "chaleira",
@@ -1673,54 +1701,792 @@ RunService.Heartbeat:Connect(function()
 end)
 
 
--- Areas "em breve": Nuvem e Chaleira -------------------------------------
--- Cenarios tematicos simples para os portais ja funcionarem; as
--- aventuras jogaveis vem nas proximas etapas.
-
-local flutuando = {} -- { parte, base, fase }
-
-local function areaEmBreve(offset, corChao, chavePlaca)
-	deslocamentoAtual = offset
-	parte("ChaoArea", Vector3.new(100, 1, 100), Vector3.new(0, -0.45, 0), corChao)
-	placaComTexto(Vector3.new(0, 7, 20), Vector3.new(26, 6, 1), chavePlaca,
-		Color3.fromRGB(150, 105, 65), Color3.fromRGB(255, 248, 220))
-	parte("PlacaAreaPosteEsq", Vector3.new(1, 6, 1), Vector3.new(-10, 3, 20), Color3.fromRGB(110, 75, 45))
-	parte("PlacaAreaPosteDir", Vector3.new(1, 6, 1), Vector3.new(10, 3, 20), Color3.fromRGB(110, 75, 45))
-	deslocamentoAtual = Vector3.zero
-	criarPortal(offset + Vector3.new(16, 0, -30), Color3.fromRGB(150, 220, 150), "voltar",
-		Vector3.new(0, 3, -104), Vector3.new(0, 0, 1), "boasVindas")
-	deslocamentoAtual = offset
-end
-
--- Nuvem que Espirrava: nuvenzinha fofa flutuando sobre o quintal
+-- Nuvem que Espirrava: area jogavel em 3 atos ---------------------------
+-- Ato 1: botao CHAMAR O POMPOM; ele desce e espirra chuva de gotinhas.
+-- Ato 2: 3 estacoes de cheiros (polen = espirro gigante, folhas =
+-- espirro medio, morango = sem espirro) ate descobrir o culpado.
+-- Ato 3: coleta de 4 itens, entrega ao Pompom e o ultimo espirro
+-- vira arco-iris sobre o jardim. Depois a area reseta.
 do
-	areaEmBreve(OFFSET_NUVEM, Color3.fromRGB(150, 220, 170), "nuvemEmBreve")
-	local branco = Color3.new(1, 1, 1)
-	local corpo = parte("NuvemCorpo", Vector3.new(15, 7, 10), Vector3.new(0, 13, 4), branco)
-	corpo.Shape = Enum.PartType.Ball
-	corpo.CanCollide = false
-	table.insert(flutuando, { parte = corpo, base = corpo.Position, fase = 0 })
-	for _, desloc in ipairs({ Vector3.new(-6, -1, 0), Vector3.new(6, -1, 0), Vector3.new(0, 2.5, -1) }) do
-		local bolota = parte("NuvemBolota", Vector3.new(8, 6, 8), Vector3.new(0, 13, 4) + desloc, branco)
-		bolota.Shape = Enum.PartType.Ball
-		bolota.CanCollide = false
-		table.insert(flutuando, { parte = bolota, base = bolota.Position, fase = 0 })
+	deslocamentoAtual = OFFSET_NUVEM
+	parte("ChaoNuvem", Vector3.new(130, 1, 130), Vector3.new(0, -0.45, 0), Color3.fromRGB(150, 220, 160))
+	placaComTexto(Vector3.new(0, 19, 44), Vector3.new(34, 7, 1), "nuvem",
+		Color3.fromRGB(150, 105, 65), Color3.fromRGB(255, 248, 220))
+	parte("PlacaNuvemPosteEsq", Vector3.new(1.2, 24, 1.2), Vector3.new(-14, 12, 44), corMadeiraEscura)
+	parte("PlacaNuvemPosteDir", Vector3.new(1.2, 24, 1.2), Vector3.new(14, 12, 44), corMadeiraEscura)
+
+	-- Cerca do jardim
+	trechoCerca(-58, -48, 58, -48)
+	trechoCerca(-58, -48, -58, 52)
+	trechoCerca(58, -48, 58, 52)
+	trechoCerca(-58, 52, 58, 52)
+	arvore(-48, 38, 1.05)
+	arvore(48, 40, 1)
+	arvore(-52, -12, 0.95) -- longe do portal de voltar (-50,-40)
+	arvore(52, -14, 1)
+
+	-- Tapete de chegada
+	local chegada = parte("ChegadaNuvem", Vector3.new(0.35, 9, 9), Vector3.new(0, 0.2, -38), Color3.fromRGB(240, 225, 180))
+	chegada.Shape = Enum.PartType.Cylinder
+	chegada.CFrame = CFrame.new(chegada.Position) * CFrame.Angles(0, 0, math.rad(90))
+	chegada.CanCollide = false
+
+	-- Jardim: muitas flores coloridas (balancam no espirro e abrem
+	-- no arco-iris do final)
+	local floresJardim = {} -- { parte, base, tamanhoBase, fase }
+	local coresJardim = {
+		Color3.fromRGB(255, 110, 160), Color3.fromRGB(255, 210, 80),
+		Color3.fromRGB(170, 130, 255), Color3.fromRGB(255, 140, 90),
+		Color3.fromRGB(120, 200, 255), Color3.new(1, 1, 1),
+	}
+	for i = 1, 44 do
+		local x = -52 + (i * 37) % 104
+		local z = -42 + (i * 53) % 88
+		-- Fora do caminho central, do botao e das estacoes/itens
+		if math.abs(x) > 9 or z < -16 then
+			local caule = parte("FlorNuvemCaule", Vector3.new(0.2, 1.1, 0.2),
+				Vector3.new(x, 0.55, z), Color3.fromRGB(60, 150, 70))
+			caule.CanCollide = false
+			local flor = parte("FlorNuvem", Vector3.new(1.15, 1.15, 1.15),
+				Vector3.new(x, 1.45, z), coresJardim[(i - 1) % #coresJardim + 1], Enum.PartType.Ball)
+			flor.CanCollide = false
+			table.insert(floresJardim, { parte = flor, base = flor.Position, tamanhoBase = flor.Size, fase = i * 0.9 })
+		end
 	end
+
+	-- Nina e Teo da area, de frente para quem chega
+	local function npcNuvem(base, ehNina)
+		if ehNina then
+			local marrom = Color3.fromRGB(150, 105, 70)
+			local claro = Color3.fromRGB(190, 145, 100)
+			pecaNpc("NinaNuvemCorpo", Vector3.new(3.4, 2.6, 4.2), base + Vector3.new(0, 1.7, 0), marrom, Enum.PartType.Ball)
+			pecaNpc("NinaNuvemCabeca", Vector3.new(2.4, 2.1, 2.2), base + Vector3.new(0, 3.3, -1.4), marrom, Enum.PartType.Ball)
+			pecaNpc("NinaNuvemFocinho", Vector3.new(1.7, 1.2, 1.4), base + Vector3.new(0, 2.9, -2.7), claro, Enum.PartType.Ball)
+			for _, lado in ipairs({ -1, 1 }) do
+				pecaNpc("NinaNuvemOrelha", Vector3.new(0.7, 0.7, 0.35), base + Vector3.new(lado * 0.95, 4.35, -1.2), claro, Enum.PartType.Ball)
+				pecaNpc("NinaNuvemOlho", Vector3.new(0.42, 0.42, 0.42), base + Vector3.new(lado * 0.75, 3.7, -2.35), Color3.fromRGB(35, 25, 20), Enum.PartType.Ball)
+				pecaNpc("NinaNuvemPata", Vector3.new(0.85, 1.1, 0.85), base + Vector3.new(lado * 1.15, 0.55, -1.3), claro)
+				pecaNpc("NinaNuvemPataTras", Vector3.new(0.85, 1.1, 0.85), base + Vector3.new(lado * 1.15, 0.55, 1.4), claro)
+			end
+		else
+			local verde = Color3.fromRGB(85, 190, 95)
+			local claro = Color3.fromRGB(215, 245, 190)
+			pecaNpc("TeoNuvemCorpo", Vector3.new(3, 2.7, 2.8), base + Vector3.new(0, 1.6, 0), verde, Enum.PartType.Ball)
+			pecaNpc("TeoNuvemBarriga", Vector3.new(2, 2, 1.2), base + Vector3.new(0, 1.35, -1.15), claro, Enum.PartType.Ball)
+			for _, lado in ipairs({ -1, 1 }) do
+				pecaNpc("TeoNuvemOlhoBase", Vector3.new(0.95, 0.95, 0.95), base + Vector3.new(lado * 0.8, 3.15, -0.7), verde, Enum.PartType.Ball)
+				pecaNpc("TeoNuvemOlho", Vector3.new(0.72, 0.72, 0.72), base + Vector3.new(lado * 0.8, 3.3, -1.05), Color3.new(1, 1, 1), Enum.PartType.Ball)
+				pecaNpc("TeoNuvemPupila", Vector3.new(0.36, 0.36, 0.36), base + Vector3.new(lado * 0.8, 3.35, -1.42), Color3.fromRGB(30, 30, 40), Enum.PartType.Ball)
+				pecaNpc("TeoNuvemPerna", Vector3.new(1.5, 0.8, 2.2), base + Vector3.new(lado * 1.7, 0.4, 0.5), verde, Enum.PartType.Ball)
+			end
+		end
+	end
+	npcNuvem(Vector3.new(-15, 0, -6), true)
+	npcNuvem(Vector3.new(15, 0, -6), false)
+
+	-- Pompom, a nuvem fofa (grupo movel que flutua e balanca)
+	local pompomGrupo = {} -- { parte, desloc }
+	local function pecaPompom(nome, tamanho, desloc, cor, forma)
+		local p = parte(nome, tamanho, Vector3.new(0, 15, 10) + desloc, cor)
+		if forma then
+			p.Shape = forma
+		end
+		p.CanCollide = false
+		table.insert(pompomGrupo, { parte = p, desloc = desloc })
+		return p
+	end
+	local brancoNuvem = Color3.new(1, 1, 1)
+	local sombraNuvem = Color3.fromRGB(225, 235, 250)
+	local pompomCorpo = pecaPompom("PompomCorpo", Vector3.new(13, 7.5, 9), Vector3.new(0, 0, 0), brancoNuvem, Enum.PartType.Ball)
+	pecaPompom("PompomBolotaEsq", Vector3.new(7.5, 6, 7.5), Vector3.new(-5.5, -1, 0.5), brancoNuvem, Enum.PartType.Ball)
+	pecaPompom("PompomBolotaDir", Vector3.new(7.5, 6, 7.5), Vector3.new(5.5, -1, 0.5), brancoNuvem, Enum.PartType.Ball)
+	pecaPompom("PompomTopo", Vector3.new(8, 6, 7.5), Vector3.new(0, 2.8, -0.5), brancoNuvem, Enum.PartType.Ball)
+	pecaPompom("PompomBase", Vector3.new(10, 4.5, 7.5), Vector3.new(0, -2.6, 0.3), sombraNuvem, Enum.PartType.Ball)
 	for _, lado in ipairs({ -1, 1 }) do
-		local olho = parte("NuvemOlho", Vector3.new(0.9, 1.3, 0.9), Vector3.new(lado * 2.6, 13.6, -0.7), Color3.fromRGB(40, 40, 60))
-		olho.Shape = Enum.PartType.Ball
-		olho.CanCollide = false
-		table.insert(flutuando, { parte = olho, base = olho.Position, fase = 0 })
-		local bochecha = parte("NuvemBochecha", Vector3.new(1.7, 1, 0.7), Vector3.new(lado * 4.6, 12.3, -0.2), Color3.fromRGB(255, 180, 195))
-		bochecha.Shape = Enum.PartType.Ball
-		bochecha.CanCollide = false
-		table.insert(flutuando, { parte = bochecha, base = bochecha.Position, fase = 0 })
+		pecaPompom("PompomOlho", Vector3.new(0.9, 1.35, 0.9), Vector3.new(lado * 2.4, 0.7, -4.3),
+			Color3.fromRGB(40, 40, 60), Enum.PartType.Ball)
+		pecaPompom("PompomOlhoBrilho", Vector3.new(0.32, 0.32, 0.32), Vector3.new(lado * 2.2, 1.05, -4.65),
+			Color3.new(1, 1, 1), Enum.PartType.Ball)
+		pecaPompom("PompomBochecha", Vector3.new(1.8, 1.05, 0.8), Vector3.new(lado * 4.4, -0.7, -3.9),
+			Color3.fromRGB(255, 180, 195), Enum.PartType.Ball)
+		-- Bracinho fofo dos lados
+		pecaPompom("PompomBraco", Vector3.new(2.6, 1.7, 1.7), Vector3.new(lado * 7.6, -1.6, -1.2),
+			brancoNuvem, Enum.PartType.Ball)
 	end
-	local boquinha = parte("NuvemBoquinha", Vector3.new(1.4, 1.4, 0.7), Vector3.new(0, 12.2, -0.9), Color3.fromRGB(90, 60, 70))
-	boquinha.Shape = Enum.PartType.Ball
-	boquinha.CanCollide = false
-	table.insert(flutuando, { parte = boquinha, base = boquinha.Position, fase = 0 })
+	-- Narizinho vermelho (o culpado dos espirros!) e boquinha
+	pecaPompom("PompomNariz", Vector3.new(1.6, 1.6, 1.6), Vector3.new(0, -0.1, -4.7),
+		Color3.fromRGB(240, 80, 90), Enum.PartType.Ball)
+	pecaPompom("PompomBoquinha", Vector3.new(1.3, 1.3, 0.7), Vector3.new(0, -1.9, -4.3),
+		Color3.fromRGB(90, 60, 70), Enum.PartType.Ball)
+	-- Balao do Pompom (texto muda por ato, idioma selecionado)
+	local bbPompom = Instance.new("BillboardGui")
+	bbPompom.Size = UDim2.new(0, 230, 0, 46)
+	bbPompom.StudsOffset = Vector3.new(0, 6.4, 0)
+	bbPompom.AlwaysOnTop = false
+	bbPompom.MaxDistance = 80
+	bbPompom.Enabled = false
+	bbPompom.Parent = pompomCorpo
+	local rotuloPompom = Instance.new("TextLabel")
+	rotuloPompom.Size = UDim2.fromScale(1, 1)
+	rotuloPompom.BackgroundColor3 = Color3.fromRGB(45, 32, 20)
+	rotuloPompom.BackgroundTransparency = 0.25
+	rotuloPompom.Font = Enum.Font.FredokaOne
+	rotuloPompom.TextScaled = true
+	rotuloPompom.TextWrapped = true
+	rotuloPompom.TextColor3 = Color3.new(1, 1, 1)
+	rotuloPompom.Parent = bbPompom
+	local itemTextoPompom = { rotulo = rotuloPompom, chave = "pompomOi" }
+	rotuloPompom.Text = TEXTOS[idiomaMundo].pompomOi
+	table.insert(textosDinamicos, itemTextoPompom)
+
+	-- Botao CHAMAR O POMPOM: disco redondo vibrante em frente ao
+	-- jardim; o Ato 1 so comeca ao pisar nele
+	local anelChamar = parte("AnelChamarPompom", Vector3.new(0.5, 12.5, 12.5), Vector3.new(0, 0.25, -7),
+		Color3.fromRGB(255, 215, 60), Enum.PartType.Cylinder)
+	anelChamar.CFrame = CFrame.new(anelChamar.Position) * CFrame.Angles(0, 0, math.rad(90))
+	anelChamar.Material = Enum.Material.Neon
+	anelChamar.CanCollide = false
+	local botaoChamar = parte("BotaoChamarPompom", Vector3.new(1, 10, 10), Vector3.new(0, 0.55, -7),
+		Color3.fromRGB(80, 180, 255), Enum.PartType.Cylinder)
+	botaoChamar.CFrame = CFrame.new(botaoChamar.Position) * CFrame.Angles(0, 0, math.rad(90))
+	botaoChamar.Material = Enum.Material.Neon
+	botaoChamar.CanCollide = false
+	local luzChamar = Instance.new("PointLight")
+	luzChamar.Color = Color3.fromRGB(120, 200, 255)
+	luzChamar.Brightness = 1.2
+	luzChamar.Range = 16
+	luzChamar.Parent = botaoChamar
+	local bbChamar = Instance.new("BillboardGui")
+	bbChamar.Size = UDim2.new(0, 150, 0, 34)
+	bbChamar.StudsOffset = Vector3.new(0, 2.6, 0)
+	bbChamar.AlwaysOnTop = true
+	bbChamar.MaxDistance = 70
+	bbChamar.Parent = botaoChamar
+	local textoChamar = Instance.new("TextLabel")
+	textoChamar.Size = UDim2.fromScale(1, 1)
+	textoChamar.BackgroundColor3 = Color3.fromRGB(30, 90, 150)
+	textoChamar.BackgroundTransparency = 0.15
+	textoChamar.Font = Enum.Font.FredokaOne
+	textoChamar.TextScaled = true
+	textoChamar.TextColor3 = Color3.new(1, 1, 1)
+	textoChamar.TextStrokeTransparency = 0
+	registrarTexto(textoChamar, "chamarPompom")
+	textoChamar.Parent = bbChamar
+
+	-- Estacoes de cheiros do Ato 2: modelo + tapete + nome flutuante
+	local estacoesCheiros = {} -- { chave, posicao, tapete, chaveHud, forca }
+	local function criarEstacaoCheiro(chave, chaveNome, chaveHud, forca, posicao, corTapete, montar)
+		montar()
+		local anel = parte("AnelCheiro", Vector3.new(0.5, 11.5, 11.5), posicao + Vector3.new(0, 0.25, -9),
+			Color3.fromRGB(255, 215, 60), Enum.PartType.Cylinder)
+		anel.CFrame = CFrame.new(anel.Position) * CFrame.Angles(0, 0, math.rad(90))
+		anel.Material = Enum.Material.Neon
+		anel.CanCollide = false
+		local tapete = parte("TapeteCheiro", Vector3.new(1, 9.5, 9.5), posicao + Vector3.new(0, 0.55, -9),
+			corTapete, Enum.PartType.Cylinder)
+		tapete.CFrame = CFrame.new(tapete.Position) * CFrame.Angles(0, 0, math.rad(90))
+		tapete.Material = Enum.Material.Neon
+		tapete.CanCollide = false
+		local ancora = parte("CheiroAncora", Vector3.new(1, 1, 1), posicao + Vector3.new(0, 6.2, 0),
+			Color3.fromRGB(255, 220, 120))
+		ancora.CanCollide = false
+		ancora.Transparency = 1
+		local bb = Instance.new("BillboardGui")
+		bb.Size = UDim2.new(0, 110, 0, 30)
+		bb.AlwaysOnTop = true
+		bb.MaxDistance = 70
+		bb.Parent = ancora
+		local rotulo = Instance.new("TextLabel")
+		rotulo.Size = UDim2.fromScale(1, 1)
+		rotulo.BackgroundColor3 = Color3.fromRGB(45, 32, 20)
+		rotulo.BackgroundTransparency = 0.2
+		rotulo.Font = Enum.Font.FredokaOne
+		rotulo.TextScaled = true
+		rotulo.TextColor3 = Color3.new(1, 1, 1)
+		rotulo.TextStrokeTransparency = 0
+		registrarTexto(rotulo, chaveNome)
+		rotulo.Parent = bb
+		local estacao = {
+			chave = chave, posicao = posicao, tapete = tapete,
+			chaveHud = chaveHud, forca = forca, descoberta = false,
+		}
+		table.insert(estacoesCheiros, estacao)
+		return estacao
+	end
+	-- Flores de polen amarelo: canteiro com flores amarelas e polen
+	criarEstacaoCheiro("polen", "nomePolen", "cheiroPolen", 3, Vector3.new(-36, 0, 18),
+		Color3.fromRGB(255, 200, 50), function()
+			local canteiro = parte("CanteiroPolen", Vector3.new(0.8, 13, 13), Vector3.new(-36, 0.4, 18),
+				Color3.fromRGB(90, 175, 85), Enum.PartType.Cylinder)
+			canteiro.CFrame = CFrame.new(canteiro.Position) * CFrame.Angles(0, 0, math.rad(90))
+			for i = 1, 12 do
+				local x = -36 + math.cos(i * 2.4) * (2 + (i % 3) * 1.6)
+				local z = 18 + math.sin(i * 2.4) * (2 + (i % 3) * 1.6)
+				local caule = parte("PolenCaule", Vector3.new(0.22, 2.2, 0.22), Vector3.new(x, 1.4, z),
+					Color3.fromRGB(60, 150, 70))
+				caule.CanCollide = false
+				local flor = parte("FlorPolen", Vector3.new(1.9, 1.9, 1.9), Vector3.new(x, 2.9, z),
+					Color3.fromRGB(255, 215, 60), Enum.PartType.Ball)
+				flor.CanCollide = false
+				local miolo = parte("FlorPolenMiolo", Vector3.new(0.9, 0.9, 0.9), Vector3.new(x, 3.4, z - 0.6),
+					Color3.fromRGB(240, 160, 50), Enum.PartType.Ball)
+				miolo.CanCollide = false
+			end
+			local polen = Instance.new("ParticleEmitter")
+			polen.Rate = 20
+			polen.Lifetime = NumberRange.new(1, 2)
+			polen.Speed = NumberRange.new(0.6, 1.4)
+			polen.Size = NumberSequence.new(0.3)
+			polen.Color = ColorSequence.new(Color3.fromRGB(255, 225, 100))
+			polen.Parent = canteiro
+		end)
+	-- Pilha de folhas secas
+	criarEstacaoCheiro("folhas", "nomeFolhas", "cheiroFolhas", 2, Vector3.new(36, 0, 18),
+		Color3.fromRGB(235, 140, 60), function()
+			local coresFolhas = {
+				Color3.fromRGB(220, 130, 55), Color3.fromRGB(190, 95, 45),
+				Color3.fromRGB(235, 170, 70), Color3.fromRGB(170, 75, 50),
+			}
+			for i = 1, 16 do
+				local a = i * 2.7
+				local raio = (i % 4) * 1.5
+				local folha = parte("FolhaSeca", Vector3.new(3.4, 0.7, 2.6),
+					Vector3.new(36 + math.cos(a) * raio, 0.6 + (i % 3) * 0.55, 18 + math.sin(a) * raio),
+					coresFolhas[(i - 1) % #coresFolhas + 1], Enum.PartType.Ball)
+				folha.CFrame = CFrame.new(folha.Position) * CFrame.Angles(0, a, math.rad(8))
+				folha.CanCollide = false
+			end
+		end)
+	-- Cesta de morangos
+	criarEstacaoCheiro("morango", "nomeMorango", "cheiroMorango", 0, Vector3.new(0, 0, 34),
+		Color3.fromRGB(240, 90, 110), function()
+			parte("CestaMorango", Vector3.new(7, 3, 5.5), Vector3.new(0, 1.5, 34), corMadeira)
+			parte("CestaMorangoBorda", Vector3.new(7.6, 0.6, 6.1), Vector3.new(0, 3.1, 34), corMadeiraEscura)
+			for i = 1, 9 do
+				local x = -2.4 + (i - 1) % 3 * 2.4
+				local z = 34 - 1.5 + math.floor((i - 1) / 3) * 1.5
+				local morango = parte("Morango", Vector3.new(1.7, 2, 1.7), Vector3.new(x, 3.9, z),
+					Color3.fromRGB(230, 45, 75), Enum.PartType.Ball)
+				morango.CanCollide = false
+				local folha = parte("MorangoFolha", Vector3.new(1.1, 0.5, 1.1), Vector3.new(x, 4.95, z),
+					Color3.fromRGB(80, 190, 95), Enum.PartType.Ball)
+				folha.CanCollide = false
+			end
+		end)
+
+	-- Itens coletaveis do Ato 3 (escondidos ate la), mesmo padrao da
+	-- Chaleira: modelo reconhecivel, nome flutuante, brilho e flutuacao
+	local itensNuvem = {}
+	local function criarItemNuvem(chaveNome, chaveRotulo, posicao, montar)
+		local pecas = {}
+		local transparencias = {}
+		local function peca(nome, tamanho, desloc, cor, forma, transparencia)
+			local p = parte(nome, tamanho, posicao + desloc, cor)
+			if forma then
+				p.Shape = forma
+			end
+			p.CanCollide = false
+			p.Transparency = 1
+			transparencias[p] = transparencia or 0
+			table.insert(pecas, p)
+			return p
+		end
+		local function cilindroEmPe(p)
+			p.CFrame = CFrame.new(p.Position) * CFrame.Angles(0, 0, math.rad(90))
+			return p
+		end
+		montar(peca, cilindroEmPe)
+		local ancora = parte("ItemNuvemAncora", Vector3.new(1, 1, 1), posicao + Vector3.new(0, 6.4, 0),
+			Color3.fromRGB(255, 220, 120))
+		ancora.CanCollide = false
+		ancora.Transparency = 1
+		local bbItem = Instance.new("BillboardGui")
+		bbItem.Size = UDim2.new(0, 110, 0, 30)
+		bbItem.AlwaysOnTop = true
+		bbItem.MaxDistance = 70
+		bbItem.Enabled = false
+		bbItem.Parent = ancora
+		local rotuloItem = Instance.new("TextLabel")
+		rotuloItem.Size = UDim2.fromScale(1, 1)
+		rotuloItem.BackgroundColor3 = Color3.fromRGB(45, 32, 20)
+		rotuloItem.BackgroundTransparency = 0.2
+		rotuloItem.Font = Enum.Font.FredokaOne
+		rotuloItem.TextScaled = true
+		rotuloItem.TextColor3 = Color3.new(1, 1, 1)
+		rotuloItem.TextStrokeTransparency = 0
+		registrarTexto(rotuloItem, chaveRotulo)
+		rotuloItem.Parent = bbItem
+		local luzItem = Instance.new("PointLight")
+		luzItem.Color = Color3.fromRGB(255, 210, 110)
+		luzItem.Brightness = 1.4
+		luzItem.Range = 15
+		luzItem.Enabled = false
+		luzItem.Parent = ancora
+		local faiscas = Instance.new("ParticleEmitter")
+		faiscas.Rate = 16
+		faiscas.Lifetime = NumberRange.new(0.7, 1.4)
+		faiscas.Speed = NumberRange.new(1, 2.5)
+		faiscas.Size = NumberSequence.new(0.4)
+		faiscas.Color = ColorSequence.new(Color3.fromRGB(255, 220, 120))
+		faiscas.Enabled = false
+		faiscas.Parent = ancora
+		local bases = {}
+		for _, p in ipairs(pecas) do
+			bases[p] = p.Position
+		end
+		local item = {
+			chaveNome = chaveNome, pecas = pecas, bases = bases,
+			transparencias = transparencias, coletado = false,
+			rotulo = bbItem, luz = luzItem, particulas = faiscas,
+			fase = #itensNuvem * 1.7,
+		}
+		table.insert(itensNuvem, item)
+		return item
+	end
+	local function mostrarItemNuvem(item, mostrar)
+		for _, p in ipairs(item.pecas) do
+			p.Transparency = mostrar and item.transparencias[p] or 1
+		end
+		item.rotulo.Enabled = mostrar
+		item.luz.Enabled = mostrar
+		item.particulas.Enabled = mostrar
+	end
+	-- Lenco gigante: pano branco dobrado com borda azul e nozinho
+	criarItemNuvem("itemLenco", "nomeLenco", Vector3.new(-44, 0, -28), function(peca)
+		peca("ItemLenco", Vector3.new(7, 1.1, 6), Vector3.new(0, 1.6, 0),
+			Color3.new(1, 1, 1), Enum.PartType.Ball)
+		peca("ItemLencoDobra", Vector3.new(5.6, 1, 4.6), Vector3.new(0, 2.5, 0),
+			Color3.fromRGB(245, 248, 255), Enum.PartType.Ball)
+		for _, dz in ipairs({ -2.9, 2.9 }) do
+			peca("ItemLencoBorda", Vector3.new(7.1, 0.7, 0.7), Vector3.new(0, 1.7, dz),
+				Color3.fromRGB(110, 175, 235), Enum.PartType.Ball)
+		end
+		for _, dx in ipairs({ -3.4, 3.4 }) do
+			peca("ItemLencoBorda", Vector3.new(0.7, 0.7, 6.1), Vector3.new(dx, 1.7, 0),
+				Color3.fromRGB(110, 175, 235), Enum.PartType.Ball)
+		end
+		peca("ItemLencoNo", Vector3.new(1.5, 1.5, 1.5), Vector3.new(2.2, 3.3, -1.6),
+			Color3.fromRGB(255, 170, 190), Enum.PartType.Ball)
+	end)
+	-- Oculos de sol: lentes escuras redondas, ponte e hastes
+	criarItemNuvem("itemOculos", "nomeOculos", Vector3.new(46, 0, -16), function(peca)
+		for _, lado in ipairs({ -1, 1 }) do
+			local aro = peca("ItemOculosAro", Vector3.new(0.6, 3.4, 3.4), Vector3.new(lado * 2.1, 2.6, 0),
+				Color3.fromRGB(240, 90, 110), Enum.PartType.Cylinder)
+			aro.CFrame = CFrame.new(aro.Position) * CFrame.Angles(0, math.rad(90), 0)
+			local lente = peca("ItemOculosLente", Vector3.new(0.7, 2.8, 2.8), Vector3.new(lado * 2.1, 2.6, -0.1),
+				Color3.fromRGB(45, 45, 70), Enum.PartType.Cylinder, 0.25)
+			lente.CFrame = CFrame.new(lente.Position) * CFrame.Angles(0, math.rad(90), 0)
+			peca("ItemOculosHaste", Vector3.new(0.45, 0.45, 4.6), Vector3.new(lado * 3.9, 3.4, 2.2),
+				Color3.fromRGB(240, 90, 110))
+		end
+		peca("ItemOculosPonte", Vector3.new(1.6, 0.5, 0.5), Vector3.new(0, 3.3, 0),
+			Color3.fromRGB(240, 90, 110))
+	end)
+	-- Guarda-chuva: cupula vermelha com bolinhas, cabo e gancho
+	criarItemNuvem("itemGuardaChuva", "nomeGuardaChuva", Vector3.new(-44, 0, 36), function(peca)
+		peca("ItemGuardaChuvaCupula", Vector3.new(8.5, 3.6, 8.5), Vector3.new(0, 5.4, 0),
+			Color3.fromRGB(235, 70, 80), Enum.PartType.Ball)
+		for i = 0, 7 do
+			local a = i / 8 * math.pi * 2
+			peca("ItemGuardaChuvaBolinha", Vector3.new(1.15, 0.8, 1.15),
+				Vector3.new(math.cos(a) * 3.1, 6.1, math.sin(a) * 3.1),
+				Color3.new(1, 1, 1), Enum.PartType.Ball)
+		end
+		peca("ItemGuardaChuvaPonta", Vector3.new(0.55, 1.8, 0.55), Vector3.new(0, 7.9, 0),
+			Color3.fromRGB(255, 215, 60))
+		peca("ItemGuardaChuvaCabo", Vector3.new(0.5, 6.4, 0.5), Vector3.new(0, 2.8, 0),
+			corMadeiraEscura)
+		peca("ItemGuardaChuvaGancho", Vector3.new(1.7, 0.55, 0.55), Vector3.new(0.75, 0.35, 0),
+			corMadeiraEscura, Enum.PartType.Ball)
+		peca("ItemGuardaChuvaGanchoPonta", Vector3.new(0.55, 1.2, 0.55), Vector3.new(1.5, 0.85, 0),
+			corMadeiraEscura, Enum.PartType.Ball)
+	end)
+	-- Pote de mel: vidro ambar, tampa, rotulo e colher de mel
+	criarItemNuvem("itemMel", "nomeMel", Vector3.new(44, 0, 36), function(peca, cilindroEmPe)
+		cilindroEmPe(peca("ItemMelConteudo", Vector3.new(3.8, 3.1, 3.1), Vector3.new(0, 2.1, 0),
+			Color3.fromRGB(245, 165, 40), Enum.PartType.Cylinder))
+		cilindroEmPe(peca("ItemMelVidro", Vector3.new(4.3, 3.6, 3.6), Vector3.new(0, 2.25, 0),
+			Color3.fromRGB(255, 230, 180), Enum.PartType.Cylinder, 0.4))
+		cilindroEmPe(peca("ItemMelTampa", Vector3.new(0.9, 3.9, 3.9), Vector3.new(0, 4.7, 0),
+			Color3.fromRGB(160, 100, 55), Enum.PartType.Cylinder))
+		peca("ItemMelRotulo", Vector3.new(2.3, 1.8, 0.25), Vector3.new(0, 2.1, -1.82),
+			Color3.fromRGB(255, 248, 230))
+		peca("ItemMelAbelha", Vector3.new(1.1, 1.1, 0.5), Vector3.new(0, 2.1, -2),
+			Color3.fromRGB(255, 205, 60), Enum.PartType.Ball)
+		local colher = peca("ItemMelColher", Vector3.new(0.45, 5.2, 0.45), Vector3.new(2.9, 3.4, 0),
+			corMadeira)
+		colher.CFrame = CFrame.new(colher.Position) * CFrame.Angles(0, 0, math.rad(-22))
+		peca("ItemMelColherPonta", Vector3.new(1.6, 1.9, 1.6), Vector3.new(3.9, 5.9, 0),
+			Color3.fromRGB(245, 165, 40), Enum.PartType.Ball)
+	end)
+
+	-- Arco-iris do final (escondido ate o ultimo espirro): arcos
+	-- coloridos de bolinhas sobre o jardim, de frente para a chegada
+	local arcoIrisPecas = {}
+	local coresArcoIris = {
+		Color3.fromRGB(240, 80, 80), Color3.fromRGB(245, 150, 60),
+		Color3.fromRGB(250, 215, 70), Color3.fromRGB(95, 205, 110),
+		Color3.fromRGB(90, 170, 245), Color3.fromRGB(165, 120, 235),
+	}
+	for faixa, cor in ipairs(coresArcoIris) do
+		local raio = 36 - (faixa - 1) * 2.4
+		for i = 0, 26 do
+			local a = math.pi * (i / 26)
+			local seg = parte("ArcoIris", Vector3.new(3.1, 3.1, 2.2),
+				Vector3.new(math.cos(a) * raio, math.sin(a) * raio * 0.72 + 1, 26),
+				cor, Enum.PartType.Ball)
+			seg.CanCollide = false
+			seg.Transparency = 1
+			table.insert(arcoIrisPecas, seg)
+		end
+	end
+
+	-- Estrela da aventura (final)
+	local estrelaNuvem = parte("EstrelaNuvem", Vector3.new(1, 1, 1), Vector3.new(0, 14, 0), Color3.fromRGB(255, 215, 60))
+	estrelaNuvem.CanCollide = false
+	estrelaNuvem.Transparency = 1
+	local bbEstrelaNuvem = Instance.new("BillboardGui")
+	bbEstrelaNuvem.Size = UDim2.new(0, 130, 0, 130)
+	bbEstrelaNuvem.AlwaysOnTop = true
+	bbEstrelaNuvem.MaxDistance = 80
+	bbEstrelaNuvem.Enabled = false
+	bbEstrelaNuvem.Parent = estrelaNuvem
+	local rotuloEstrelaNuvem = Instance.new("TextLabel")
+	rotuloEstrelaNuvem.Size = UDim2.fromScale(1, 1)
+	rotuloEstrelaNuvem.BackgroundTransparency = 1
+	rotuloEstrelaNuvem.Font = Enum.Font.FredokaOne
+	rotuloEstrelaNuvem.TextScaled = true
+	rotuloEstrelaNuvem.Text = "⭐"
+	rotuloEstrelaNuvem.Parent = bbEstrelaNuvem
+
+	deslocamentoAtual = Vector3.zero
+	-- Portal de voltar junto a cerca do canto da frente, virado de
+	-- lado (90 graus) para ficar de frente para quem esta na area
+	criarPortal(OFFSET_NUVEM + Vector3.new(-50, 0, -40), Color3.fromRGB(150, 220, 150), "voltar",
+		Vector3.new(0, 3, -104), Vector3.new(0, 0, 1), "boasVindas", 90)
+
+	-- Estado da aventura (compartilhado no servidor, como a Chaleira)
+	local aventuraNuvem = {
+		fase = 0, -- 0 espera, 1 intro, 2 cheiros, 3 coleta, 4 final
+		descobertas = 0,
+		coletados = 0,
+		geracao = 0,
+		participantes = {},
+		cheirando = false,
+	}
+	local pompomCentro = OFFSET_NUVEM + Vector3.new(0, 15, 10)
+	local pompomAlvo = pompomCentro
+	local sacudindoAte = 0
+	local floresBalancandoAte = 0
+	local floresAbertas = false
+
+	local function hudNuvem(jogador, texto)
+		local dados = garantirProgresso(jogador)
+		dados.feedback = (dados.feedback or 0) + 1
+		dados.rotulo.Text = texto
+	end
+	local function hudTodosNuvem(montarTexto)
+		for jogador in pairs(aventuraNuvem.participantes) do
+			hudNuvem(jogador, montarTexto(jogador))
+		end
+	end
+	local function textoMissaoNuvem(jogador)
+		if aventuraNuvem.fase == 2 then
+			return string.format(T(jogador, "cheirosMissao"), aventuraNuvem.descobertas)
+		elseif aventuraNuvem.fase == 3 then
+			if aventuraNuvem.coletados >= 4 then
+				return T(jogador, "nuvemEntregarMissao")
+			end
+			return string.format(T(jogador, "nuvemColetaMissao"), aventuraNuvem.coletados)
+		elseif aventuraNuvem.fase == 4 then
+			return T(jogador, "nuvemVitoria")
+		end
+		return T(jogador, "nuvemMissao")
+	end
+
+	-- Espirro: Pompom sacode, chuva de gotinhas cai e as flores
+	-- balancam. forca 0 = sem espirro; chuva colorida no espirro
+	-- gigante (polen) e no final.
+	local function espirrar(forca, colorida)
+		if forca <= 0 then
+			return
+		end
+		sacudindoAte = os.clock() + 0.7 + forca * 0.35
+		floresBalancandoAte = os.clock() + 2.2
+		local Debris = game:GetService("Debris")
+		local quantidade = 30 + forca * 35
+		for _ = 1, quantidade do
+			local cor = colorida and Color3.fromHSV(math.random(), 0.65, 1)
+				or Color3.fromRGB(140, 200, 250)
+			local gotinha = parte("GotinhaEspirro", Vector3.new(0.45, 0.7, 0.45),
+				pompomCentro + Vector3.new(math.random(-16, 16), math.random(-3, 2), math.random(-12, 8)),
+				cor, Enum.PartType.Ball)
+			gotinha.Anchored = false
+			gotinha.CanCollide = false
+			gotinha.AssemblyLinearVelocity = Vector3.new(math.random(-4, 4), -6, math.random(-9, -3))
+			Debris:AddItem(gotinha, 3)
+		end
+	end
+
+	local function resetarNuvem()
+		aventuraNuvem.geracao += 1
+		aventuraNuvem.fase = 0
+		aventuraNuvem.descobertas = 0
+		aventuraNuvem.coletados = 0
+		aventuraNuvem.cheirando = false
+		for _, estacao in ipairs(estacoesCheiros) do
+			estacao.descoberta = false
+		end
+		pompomAlvo = OFFSET_NUVEM + Vector3.new(0, 15, 10)
+		bbPompom.Enabled = false
+		bbEstrelaNuvem.Enabled = false
+		estrelaNuvem.Transparency = 1
+		for _, item in ipairs(itensNuvem) do
+			item.coletado = false
+			mostrarItemNuvem(item, false)
+		end
+		for _, p in ipairs(arcoIrisPecas) do
+			p.Transparency = 1
+		end
+		floresAbertas = false
+		for _, flor in ipairs(floresJardim) do
+			flor.parte.Size = flor.tamanhoBase
+			flor.parte.Position = flor.base
+		end
+		itemTextoPompom.chave = "pompomOi"
+		atualizarTextosDinamicos()
+	end
+
+	local function iniciarAto3Nuvem()
+		aventuraNuvem.fase = 3
+		pompomAlvo = OFFSET_NUVEM + Vector3.new(0, 10, 8)
+		for _, item in ipairs(itensNuvem) do
+			mostrarItemNuvem(item, true)
+		end
+		hudTodosNuvem(function(jogador)
+			return string.format(T(jogador, "nuvemColetaMissao"), 0)
+		end)
+	end
+
+	local function finalizarNuvem(geracao)
+		aventuraNuvem.fase = 4
+		-- Ultimo espirro: chuva colorida que vira arco-iris
+		espirrar(3, true)
+		task.delay(0.9, function()
+			if geracao ~= aventuraNuvem.geracao then
+				return
+			end
+			for _, p in ipairs(arcoIrisPecas) do
+				p.Transparency = 0.12
+			end
+			-- Flores abrem coloridas sob o arco-iris
+			floresAbertas = true
+			for _, flor in ipairs(floresJardim) do
+				flor.parte.Size = flor.tamanhoBase * 1.9
+			end
+		end)
+		itemTextoPompom.chave = "pompomFinal"
+		atualizarTextosDinamicos()
+		bbPompom.Enabled = true
+		estrelaNuvem.Transparency = 0
+		bbEstrelaNuvem.Enabled = true
+		hudTodosNuvem(function(jogador)
+			return T(jogador, "nuvemVitoria")
+		end)
+		for jogador in pairs(aventuraNuvem.participantes) do
+			if jogador.Character then
+				comemorar(jogador.Character)
+			end
+			marcarAventuraConcluida(jogador, "nuvem")
+		end
+		task.delay(11, function()
+			if geracao == aventuraNuvem.geracao and aventuraNuvem.fase == 4 then
+				resetarNuvem()
+				hudTodosNuvem(function(jogador)
+					return T(jogador, "nuvemMissao")
+				end)
+			end
+		end)
+	end
+
+	local function iniciarIntroNuvem(jogador)
+		aventuraNuvem.participantes[jogador] = true
+		if aventuraNuvem.fase ~= 0 then
+			hudNuvem(jogador, textoMissaoNuvem(jogador))
+			return
+		end
+		aventuraNuvem.fase = 1
+		print("[Nuvem] Ato 1 disparado para " .. jogador.Name)
+		aventuraNuvem.geracao += 1
+		local geracao = aventuraNuvem.geracao
+		-- Pompom desce para perto do jardim e espirra
+		pompomAlvo = OFFSET_NUVEM + Vector3.new(0, 10.5, 8)
+		itemTextoPompom.chave = "pompomOi"
+		atualizarTextosDinamicos()
+		task.spawn(function()
+			task.wait(1.8)
+			if geracao ~= aventuraNuvem.geracao then
+				return
+			end
+			espirrar(2, false)
+			bbPompom.Enabled = true
+			task.wait(3)
+			if geracao ~= aventuraNuvem.geracao then
+				return
+			end
+			aventuraNuvem.fase = 2
+			hudTodosNuvem(function(j)
+				return string.format(T(j, "cheirosMissao"), 0)
+			end)
+		end)
+	end
+
+	-- Ato 1 so comeca ao pisar no botao CHAMAR O POMPOM
+	botaoChamar.Touched:Connect(function(toque)
+		local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
+		if jogador then
+			iniciarIntroNuvem(jogador)
+		end
+	end)
+
+	-- Ato 2: pisar no tapete chama o Pompom para cheirar a estacao
+	for _, estacao in ipairs(estacoesCheiros) do
+		estacao.tapete.Touched:Connect(function(toque)
+			local personagem = toque.Parent
+			local jogador = personagem and Players:GetPlayerFromCharacter(personagem)
+			if not jogador or aventuraNuvem.fase ~= 2 or aventuraNuvem.cheirando then
+				return
+			end
+			aventuraNuvem.participantes[jogador] = true
+			aventuraNuvem.cheirando = true
+			local geracao = aventuraNuvem.geracao
+			-- Pompom voa ate cima da estacao para cheirar
+			pompomAlvo = OFFSET_NUVEM + estacao.posicao + Vector3.new(0, 10, 2)
+			task.spawn(function()
+				task.wait(1.9)
+				if geracao ~= aventuraNuvem.geracao or aventuraNuvem.fase ~= 2 then
+					aventuraNuvem.cheirando = false
+					return
+				end
+				espirrar(estacao.forca, estacao.forca >= 3)
+				if estacao.forca > 0 and personagem then
+					comemorar(personagem)
+				end
+				local novaDescoberta = not estacao.descoberta
+				if novaDescoberta then
+					estacao.descoberta = true
+					aventuraNuvem.descobertas += 1
+				end
+				hudTodosNuvem(function(j)
+					return T(j, estacao.chaveHud)
+				end)
+				task.wait(2.4)
+				if geracao ~= aventuraNuvem.geracao then
+					return
+				end
+				pompomAlvo = OFFSET_NUVEM + Vector3.new(0, 10.5, 8)
+				aventuraNuvem.cheirando = false
+				if aventuraNuvem.descobertas >= 3 and aventuraNuvem.fase == 2 then
+					hudTodosNuvem(function(j)
+						return T(j, "teoDescoberta")
+					end)
+					task.delay(2.6, function()
+						if geracao == aventuraNuvem.geracao and aventuraNuvem.fase == 2 then
+							iniciarAto3Nuvem()
+						end
+					end)
+				elseif aventuraNuvem.fase == 2 then
+					hudTodosNuvem(function(j)
+						return string.format(T(j, "cheirosMissao"), aventuraNuvem.descobertas)
+					end)
+				end
+			end)
+		end)
+	end
+
+	-- Coleta dos itens e entrega ao Pompom (zona sob ele)
+	for _, item in ipairs(itensNuvem) do
+		for _, peca in ipairs(item.pecas) do
+			peca.Touched:Connect(function(toque)
+				local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
+				if not jogador or aventuraNuvem.fase ~= 3 or item.coletado then
+					return
+				end
+				item.coletado = true
+				aventuraNuvem.coletados += 1
+				aventuraNuvem.participantes[jogador] = true
+				mostrarItemNuvem(item, false)
+				if aventuraNuvem.coletados >= 4 then
+					hudTodosNuvem(function(j)
+						return T(j, "nuvemEntregarMissao")
+					end)
+				else
+					hudTodosNuvem(function(j)
+						return string.format(T(j, "itemPegou"), T(j, item.chaveNome), aventuraNuvem.coletados)
+					end)
+				end
+			end)
+		end
+	end
+	local zonaPompom = parte("ZonaEntregaPompom", Vector3.new(20, 10, 14),
+		OFFSET_NUVEM + Vector3.new(0, 4, 4), Color3.fromRGB(170, 220, 255))
+	zonaPompom.Transparency = 1
+	zonaPompom.CanCollide = false
+	zonaPompom.CanQuery = false
+	zonaPompom.Touched:Connect(function(toque)
+		local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
+		if not jogador or aventuraNuvem.fase ~= 3 or aventuraNuvem.coletados < 4 then
+			return
+		end
+		aventuraNuvem.participantes[jogador] = true
+		finalizarNuvem(aventuraNuvem.geracao)
+	end)
+
+	-- Animacao: Pompom flutuando/balancando (sacode no espirro),
+	-- botao pulsando, itens flutuando e flores balancando
+	RunService.Heartbeat:Connect(function(dt)
+		local t = os.clock()
+		pompomCentro = pompomCentro:Lerp(pompomAlvo, math.min(1, dt * 1.4))
+		local bob = math.sin(t * 1.6) * 0.55
+		local sacode = 0
+		if t < sacudindoAte then
+			sacode = math.sin(t * 38) * 0.5
+		end
+		for _, item in ipairs(pompomGrupo) do
+			item.parte.Position = pompomCentro + item.desloc
+				+ Vector3.new(sacode, bob + math.abs(sacode) * 0.5, 0)
+		end
+		local pulso = 10 + math.sin(t * 3.2) * 0.6
+		botaoChamar.Size = Vector3.new(1, pulso, pulso)
+		luzChamar.Brightness = aventuraNuvem.fase == 0 and (1.2 + math.sin(t * 3.2) * 0.45) or 0.35
+		if aventuraNuvem.fase == 3 then
+			for _, item in ipairs(itensNuvem) do
+				if not item.coletado then
+					local sobe = math.sin(t * 2.2 + item.fase) * 0.45 + 0.45
+					for _, p in ipairs(item.pecas) do
+						p.Position = item.bases[p] + Vector3.new(0, sobe, 0)
+					end
+				end
+			end
+		end
+		if t < floresBalancandoAte then
+			for _, flor in ipairs(floresJardim) do
+				flor.parte.Position = flor.base
+					+ Vector3.new(math.sin(t * 9 + flor.fase) * 0.35, 0, 0)
+			end
+		elseif not floresAbertas then
+			for _, flor in ipairs(floresJardim) do
+				if flor.parte.Position ~= flor.base then
+					flor.parte.Position = flor.base
+				end
+			end
+		end
+	end)
 end
+
+print("[Nuvem] area pronta: jardim, Pompom, cheiros e arco-iris registrados")
+deslocamentoAtual = Vector3.zero
 
 -- Dragao da Chaleira: area jogavel em 3 atos ----------------------------
 -- Ato 1: a chaleira treme, a tampa pula e o Brasa aparece.
@@ -2741,12 +3507,4 @@ end
 print("[Chaleira] area pronta: forno, portal de voltar virado e botao ACORDAR O BRASA registrados")
 deslocamentoAtual = Vector3.zero
 
--- Nuvem e Brasa flutuando de leve
-RunService.Heartbeat:Connect(function()
-	local t = os.clock()
-	for _, item in ipairs(flutuando) do
-		item.parte.Position = item.base + Vector3.new(0, math.sin(t * 1.4 + item.fase) * 0.7, 0)
-	end
-end)
-
-print("[Mundo da Nina e do Teo] v28 pronto: placa alta, placar de aventuras e trofeu,  bilingue PT/EN, hub com 3 portais, area da Chaleira jogavel, " .. #girando .. " estacoes no museu + boss dragao!")
+print("[Mundo da Nina e do Teo] v29 pronto: bilingue PT/EN, hub com 3 portais, placar + trofeu (3 aventuras), Museu + boss, Chaleira e Nuvem jogaveis!")
