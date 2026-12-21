@@ -1,4 +1,4 @@
--- Mundo da Nina e do Teo (v15 bilingue PT/EN): hub central com portais para as
+-- Mundo da Nina e do Teo (v16 bilingue PT/EN): hub central com portais para as
 -- aventuras de cada livro. Tudo num lugar so: hub na origem, Museu das
 -- Pegadas em x=400, Nuvem em x=-400, Chaleira em z=400.
 -- Como usar: Rojo sincroniza este script; aperte Play no Studio.
@@ -25,7 +25,7 @@ local ESTACOES = {
 local TEXTOS = {
 	pt = {
 		boasVindas = "Bem-vindo ao Mundo da Nina e do Téo! Escolha um portal ✨",
-		placaHub = "MUNDO DA NINA E DO TÉO — Escolha uma aventura!",
+		placaHub = "MUNDO DA NINA E DO TÉO\nEscolha uma aventura!",
 		nuvem = "☁️ A Nuvem que Espirrava",
 		museu = "🐾 O Museu das Pegadas",
 		chaleira = "🐉 O Dragão da Chaleira",
@@ -51,7 +51,7 @@ local TEXTOS = {
 	},
 	en = {
 		boasVindas = "Welcome to Nina and Téo's World! Choose a portal ✨",
-		placaHub = "NINA AND TÉO'S WORLD — Choose an adventure!",
+		placaHub = "NINA AND TÉO'S WORLD\nChoose an adventure!",
 		nuvem = "☁️ The Sneezing Cloud",
 		museu = "🐾 The Footprint Museum",
 		chaleira = "🐉 The Teapot Dragon",
@@ -160,12 +160,16 @@ local function placaComTexto(posicao, tamanho, chave, corFundo, corTexto)
 	gui.Face = Enum.NormalId.Front
 	gui.Parent = placa
 	local rotulo = Instance.new("TextLabel")
-	rotulo.Size = UDim2.fromScale(1, 1)
+	rotulo.Size = UDim2.fromScale(0.94, 0.9)
+	rotulo.Position = UDim2.fromScale(0.03, 0.05)
 	rotulo.BackgroundTransparency = 1
 	registrarTexto(rotulo, chave)
 	rotulo.Font = Enum.Font.FredokaOne
 	rotulo.TextScaled = true
+	rotulo.TextWrapped = true
+	rotulo.LineHeight = 1.15
 	rotulo.TextColor3 = corTexto
+	rotulo.TextStrokeTransparency = 0.55
 	rotulo.Parent = gui
 	return placa
 end
@@ -196,18 +200,20 @@ local function criarPortal(posicao, cor, chavePlaca, destino, olharPara, chaveRo
 	brilho.Color = ColorSequence.new(cor)
 	brilho.Parent = painel
 	local bb = Instance.new("BillboardGui")
-	bb.Size = UDim2.new(0, 270, 0, 44)
-	bb.StudsOffset = Vector3.new(0, 6.2, 0)
-	bb.AlwaysOnTop = false
+	bb.Size = UDim2.new(0, 300, 0, 50)
+	-- Bem acima do arco (topo ~10.3): painel em y=4.1 + 8.4 = 12.5
+	bb.StudsOffset = Vector3.new(0, 8.4, 0)
+	bb.AlwaysOnTop = true
 	bb.MaxDistance = 110
 	bb.Parent = painel
 	local nomePortal = Instance.new("TextLabel")
 	nomePortal.Size = UDim2.fromScale(1, 1)
-	nomePortal.BackgroundTransparency = 1
+	nomePortal.BackgroundColor3 = Color3.fromRGB(45, 32, 20)
+	nomePortal.BackgroundTransparency = 0.25
 	nomePortal.Font = Enum.Font.FredokaOne
 	nomePortal.TextScaled = true
 	nomePortal.TextColor3 = Color3.new(1, 1, 1)
-	nomePortal.TextStrokeTransparency = 0.3
+	nomePortal.TextStrokeTransparency = 0
 	registrarTexto(nomePortal, chavePlaca)
 	nomePortal.Parent = bb
 
@@ -266,11 +272,11 @@ do
 end
 
 -- Placa principal do hub
-placaComTexto(Vector3.new(0, 9, 70), Vector3.new(34, 6, 1),
+placaComTexto(Vector3.new(0, 10, 70), Vector3.new(46, 10, 1),
 	"placaHub",
-	Color3.fromRGB(150, 105, 65), Color3.fromRGB(255, 248, 220))
-parte("PlacaHubPosteEsq", Vector3.new(1, 7, 1), Vector3.new(-14, 3.5, 70), Color3.fromRGB(110, 75, 45))
-parte("PlacaHubPosteDir", Vector3.new(1, 7, 1), Vector3.new(14, 3.5, 70), Color3.fromRGB(110, 75, 45))
+	Color3.fromRGB(105, 68, 38), Color3.fromRGB(255, 248, 220))
+parte("PlacaHubPosteEsq", Vector3.new(1.4, 11, 1.4), Vector3.new(-19, 5.5, 70), Color3.fromRGB(85, 55, 32))
+parte("PlacaHubPosteDir", Vector3.new(1.4, 11, 1.4), Vector3.new(19, 5.5, 70), Color3.fromRGB(85, 55, 32))
 
 -- Nascimento do jogador (no hub)
 local spawn = Instance.new("SpawnLocation")
@@ -1486,4 +1492,4 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-print("[Mundo da Nina e do Teo] v15 pronto: bilingue PT/EN, legendas so no idioma selecionado, hub com 3 portais, " .. #girando .. " estacoes no museu + boss dragao!")
+print("[Mundo da Nina e do Teo] v16 pronto: bilingue PT/EN, legendas so no idioma selecionado, hub com 3 portais, " .. #girando .. " estacoes no museu + boss dragao!")
