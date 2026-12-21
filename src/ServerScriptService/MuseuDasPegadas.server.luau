@@ -387,14 +387,44 @@ do
 	cercaHub(-95, 115, 95, 115)
 end
 
--- Caminho de pedrinhas do spawn ate os portais
-for i = 0, 38 do
-	local pedra = parte("PedrinhaHub", Vector3.new(0.35, 3, 3),
-		Vector3.new(math.sin(i * 0.7) * 2.6, 0.2, -101 + i * 3.1), Color3.fromRGB(205, 195, 175))
-	pedra.Shape = Enum.PartType.Cylinder
-	pedra.CFrame = CFrame.new(pedra.Position) * CFrame.Angles(0, 0, math.rad(90))
-	pedra.CanCollide = false
+-- Estradas de pedrinhas: entrada -> praca central -> cada portal/casa.
+-- O eixo central (x=0) fica livre: nenhum portal na frente da casinha
+-- nem da placa "Mundo da Nina e do Teo".
+local PRACA = Vector3.new(0, 0, -30)
+local function estradaHub(de, para)
+	local delta = para - de
+	local comprimento = math.sqrt(delta.X * delta.X + delta.Z * delta.Z)
+	local passos = math.max(1, math.floor(comprimento / 3.1))
+	-- perpendicular no plano XZ, para a curvinha das pedras
+	local perp = Vector3.new(-delta.Z / comprimento, 0, delta.X / comprimento)
+	for i = 0, passos do
+		local t = i / passos
+		local pos = de + delta * t + perp * (math.sin(i * 0.7) * 1.1)
+		local pedra = parte("PedrinhaHub", Vector3.new(0.35, 3, 3),
+			Vector3.new(pos.X, 0.2, pos.Z), Color3.fromRGB(205, 195, 175))
+		pedra.Shape = Enum.PartType.Cylinder
+		pedra.CFrame = CFrame.new(pedra.Position) * CFrame.Angles(0, 0, math.rad(90))
+		pedra.CanCollide = false
+	end
 end
+-- Praca central redonda onde as estradas se encontram
+do
+	local praca = parte("PracaHub", Vector3.new(0.35, 22, 22),
+		Vector3.new(PRACA.X, 0.12, PRACA.Z), Color3.fromRGB(225, 210, 180))
+	praca.Shape = Enum.PartType.Cylinder
+	praca.CFrame = CFrame.new(praca.Position) * CFrame.Angles(0, 0, math.rad(90))
+	praca.CanCollide = false
+	local anel = parte("PracaHubAnel", Vector3.new(0.3, 24, 24),
+		Vector3.new(PRACA.X, 0.06, PRACA.Z), Color3.fromRGB(190, 170, 140))
+	anel.Shape = Enum.PartType.Cylinder
+	anel.CFrame = CFrame.new(anel.Position) * CFrame.Angles(0, 0, math.rad(90))
+	anel.CanCollide = false
+end
+estradaHub(Vector3.new(0, 0, -101), PRACA) -- entrada -> praca
+estradaHub(PRACA, Vector3.new(-61, 0, -9)) -- praca -> portal da Nuvem
+estradaHub(PRACA, Vector3.new(-36, 0, 39)) -- praca -> portal do Museu
+estradaHub(PRACA, Vector3.new(57, 0, 12)) -- praca -> portal da Chaleira
+estradaHub(PRACA, Vector3.new(0, 0, 66)) -- praca -> casinha/placa
 
 -- Portaozinho de entrada (atras do spawn, na cerca)
 for _, lado in ipairs({ -1, 1 }) do
@@ -439,12 +469,13 @@ do
 	lagoa.Transparency = 0.15
 end
 
--- Os tres portais das aventuras
-criarPortal(Vector3.new(-52, 0, 8), Color3.fromRGB(140, 200, 255), "nuvem",
+-- Os tres portais das aventuras, todos fora do eixo central para nao
+-- obstruir a vista da casinha e da placa de quem spawna.
+criarPortal(Vector3.new(-66, 0, -6), Color3.fromRGB(140, 200, 255), "nuvem",
 	OFFSET_NUVEM + Vector3.new(0, 3, -30), Vector3.new(0, 0, 1), "nuvemEmBreveHud")
-criarPortal(Vector3.new(0, 0, 20), Color3.fromRGB(255, 180, 90), "museu",
+criarPortal(Vector3.new(-40, 0, 44), Color3.fromRGB(255, 180, 90), "museu",
 	OFFSET_MUSEU + Vector3.new(0, 3, -40), Vector3.new(0, 0, 1), "CONTADOR")
-criarPortal(Vector3.new(52, 0, 8), Color3.fromRGB(255, 130, 110), "chaleira",
+criarPortal(Vector3.new(62, 0, 16), Color3.fromRGB(255, 130, 110), "chaleira",
 	OFFSET_CHALEIRA + Vector3.new(0, 3, -30), Vector3.new(0, 0, 1), "chaleiraMissao")
 
 -- Placa de selecao de idioma (bandeiras desenhadas em pecas) -------------
@@ -2516,4 +2547,4 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-print("[Mundo da Nina e do Teo] v26 pronto: bilingue PT/EN, hub com 3 portais, area da Chaleira jogavel, " .. #girando .. " estacoes no museu + boss dragao!")
+print("[Mundo da Nina e do Teo] v27 pronto: bilingue PT/EN, hub com 3 portais, area da Chaleira jogavel, " .. #girando .. " estacoes no museu + boss dragao!")
