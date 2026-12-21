@@ -1695,19 +1695,54 @@ do
 	local massa = parte("MassaPao", Vector3.new(5.5, 3, 5.5), Vector3.new(-30, 5.1, 18), Color3.fromRGB(250, 235, 200), Enum.PartType.Ball)
 	massa.CanCollide = false
 
-	-- Forno de barro com boca em arco (lado direito)
+	-- Forno de barro de verdade (lado direito): base de tijolos, cupula
+	-- achatada, boca em arco escura com brasa dentro e chamine pequena.
+	-- Menor que a chaleira; barra de sopro acima e botao SOPRAR em frente.
 	local barro = Color3.fromRGB(185, 120, 85)
-	local forno = parte("FornoCorpo", Vector3.new(15, 11, 13), Vector3.new(28, 5.5, 22), barro, Enum.PartType.Ball)
-	forno.CanCollide = true
-	local boca = parte("FornoBoca", Vector3.new(7, 6.5, 1.2), Vector3.new(28, 3.6, 15.2), Color3.fromRGB(45, 30, 25), Enum.PartType.Ball)
+	local barroEscuro = Color3.fromRGB(150, 90, 60)
+	local tijolo = Color3.fromRGB(165, 85, 60)
+	-- Base retangular de tijolos com fiadas aparentes
+	local baseForno = parte("FornoBase", Vector3.new(14, 3, 12), Vector3.new(28, 1.5, 22), tijolo)
+	baseForno.CanCollide = true
+	for i = 1, 3 do
+		parte("FornoFiada", Vector3.new(14.2, 0.35, 12.2), Vector3.new(28, i * 0.95, 22), Color3.fromRGB(215, 180, 150))
+	end
+	for _, dx in ipairs({ -4.5, 0, 4.5 }) do
+		parte("FornoJunta", Vector3.new(0.35, 3, 12.2), Vector3.new(28 + dx, 1.5, 22), Color3.fromRGB(215, 180, 150))
+	end
+	-- Prateleira de pedra na frente da boca
+	parte("FornoPrateleira", Vector3.new(10, 0.6, 3.5), Vector3.new(28, 3.1, 15.2), Color3.fromRGB(190, 175, 160))
+	-- Cupula de barro: meia-esfera achatada sobre a base (nao bola inteira)
+	local cupula = parte("FornoCupula", Vector3.new(13, 7.5, 11), Vector3.new(28, 5.2, 22.5), barro, Enum.PartType.Ball)
+	cupula.CanCollide = true
+	-- Anel de barro escuro na base da cupula
+	local anelCupula = parte("FornoAnel", Vector3.new(1.1, 13.4, 11.4), Vector3.new(28, 3.3, 22.5), barroEscuro, Enum.PartType.Cylinder)
+	anelCupula.CFrame = CFrame.new(anelCupula.Position) * CFrame.Angles(0, 0, math.rad(90))
+	-- Boca em arco: moldura de tijolos + abertura escura + brasa dentro
+	local moldura = parte("FornoMoldura", Vector3.new(7.6, 6.4, 1), Vector3.new(28, 5.6, 17.1), tijolo, Enum.PartType.Ball)
+	moldura.CanCollide = false
+	local boca = parte("FornoBoca", Vector3.new(6.2, 5.2, 1.2), Vector3.new(28, 5.3, 16.9), Color3.fromRGB(35, 22, 18), Enum.PartType.Ball)
 	boca.CanCollide = false
-	local arco = parte("FornoArco", Vector3.new(9, 8, 0.8), Vector3.new(28, 4.2, 15.7), Color3.fromRGB(160, 100, 70), Enum.PartType.Ball)
-	arco.CanCollide = false
-	arco.Transparency = 0.35
-	local chamineForno = parte("FornoChamine", Vector3.new(2.2, 5, 2.2), Vector3.new(28, 12.5, 24), barro, Enum.PartType.Cylinder)
+	local brasa = parte("FornoBrasa", Vector3.new(4.6, 1.6, 0.8), Vector3.new(28, 3.9, 16.6), Color3.fromRGB(255, 110, 40), Enum.PartType.Ball)
+	brasa.Material = Enum.Material.Neon
+	brasa.CanCollide = false
+	local luzForno = Instance.new("PointLight")
+	luzForno.Color = Color3.fromRGB(255, 130, 60)
+	luzForno.Brightness = 1
+	luzForno.Range = 12
+	luzForno.Parent = brasa
+	-- Chamine pequena no topo traseiro da cupula
+	local chamineForno = parte("FornoChamine", Vector3.new(3.6, 1.8, 1.8), Vector3.new(28, 9.6, 25), barroEscuro, Enum.PartType.Cylinder)
 	chamineForno.CFrame = CFrame.new(chamineForno.Position) * CFrame.Angles(0, 0, math.rad(90))
+	local chapeuChamine = parte("FornoChamineChapeu", Vector3.new(0.7, 2.6, 2.6), Vector3.new(28, 11.6, 25), tijolo, Enum.PartType.Cylinder)
+	chapeuChamine.CFrame = CFrame.new(chapeuChamine.Position) * CFrame.Angles(0, 0, math.rad(90))
+	-- Pa de madeira encostada ao lado do forno
+	local paCabo = parte("PaCabo", Vector3.new(0.45, 7, 0.45), Vector3.new(36.5, 3.2, 17), corMadeira)
+	paCabo.CFrame = CFrame.new(paCabo.Position) * CFrame.Angles(math.rad(-18), 0, math.rad(12))
+	local paLamina = parte("PaLamina", Vector3.new(3.2, 0.35, 4), Vector3.new(35.6, 0.5, 15.4), Color3.fromRGB(220, 185, 140))
+	paLamina.CFrame = CFrame.new(paLamina.Position) * CFrame.Angles(math.rad(-10), math.rad(15), 0)
 	-- Chama pequena e redonda na boca (aparece no sopro certo)
-	local chama = parte("ChamaForno", Vector3.new(2.6, 2.6, 1.4), Vector3.new(28, 3.4, 14.6), Color3.fromRGB(255, 160, 60), Enum.PartType.Ball)
+	local chama = parte("ChamaForno", Vector3.new(2.6, 2.6, 1.4), Vector3.new(28, 5, 16.2), Color3.fromRGB(255, 160, 60), Enum.PartType.Ball)
 	chama.Material = Enum.Material.Neon
 	chama.CanCollide = false
 	chama.Transparency = 1
@@ -2416,4 +2451,4 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-print("[Mundo da Nina e do Teo] v21 pronto: bilingue PT/EN, hub com 3 portais, area da Chaleira jogavel, " .. #girando .. " estacoes no museu + boss dragao!")
+print("[Mundo da Nina e do Teo] v22 pronto: bilingue PT/EN, hub com 3 portais, area da Chaleira jogavel, " .. #girando .. " estacoes no museu + boss dragao!")
