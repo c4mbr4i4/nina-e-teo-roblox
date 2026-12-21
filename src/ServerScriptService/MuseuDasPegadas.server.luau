@@ -1,4 +1,4 @@
--- Mundo da Nina e do Teo (v35 bilingue PT/EN): hub central com 6 portais
+-- Mundo da Nina e do Teo (v36 bilingue PT/EN): hub central com 6 portais
 -- para as aventuras de cada livro. Tudo num lugar so: hub na origem,
 -- Museu x=1200, Nuvem x=-1200, Chaleira z=1200, Semente z=-1200,
 -- Biblioteca (1200,1200), Baile (-1200,1200) (bem longe
@@ -4309,7 +4309,7 @@ do
 
 	-- Itens um de cada vez: graveto comprido e concha com agua
 	local itensSemente = {}
-	local function criarItemSemente(chaveNome, chaveRotulo, posicao, montar)
+	local function criarItemSemente(chaveNome, chaveRotulo, posicao, montar, alturaRotulo)
 		local pecas = {}
 		local transparencias = {}
 		local function peca(nome, tamanho, desloc, cor, forma, transparencia)
@@ -4324,7 +4324,7 @@ do
 			return p
 		end
 		montar(peca)
-		local ancora = parte("ItemSementeAncora", Vector3.new(1, 1, 1), posicao + Vector3.new(0, 6.2, 0),
+		local ancora = parte("ItemSementeAncora", Vector3.new(1, 1, 1), posicao + Vector3.new(0, alturaRotulo or 6.2, 0),
 			Color3.fromRGB(255, 220, 120))
 		ancora.CanCollide = false
 		ancora.Transparency = 1
@@ -4419,37 +4419,67 @@ do
 				Color3.fromRGB(175, 175, 180), Enum.PartType.Ball)
 		end
 	end)
-	-- Concha leque aberta: gomos radiais, interior claro, agua dentro
+	-- Concha do mar aberta em leque, grande: duas metades em disco
+	-- achatado inclinadas, gomos radiais em relevo, borda ondulada,
+	-- interior perolado e agua azul brilhante na metade de baixo.
 	local itemConcha = criarItemSemente("itemConcha", "nomeConcha", Vector3.new(-36, 0, -10), function(peca)
-		local dobradica = Vector3.new(0, 1.1, 0.4)
-		-- Casca de tras (leque achatado)
-		local casca = peca("ItemConchaCasca", Vector3.new(7.6, 6.4, 1.5), Vector3.new(0, 3.6, 0.75),
-			Color3.fromRGB(248, 180, 168), Enum.PartType.Ball)
-		casca.CFrame = CFrame.new(casca.Position) * CFrame.Angles(math.rad(-8), 0, 0)
-		-- Interior claro do leque, na frente da casca
-		local interior = peca("ItemConchaInterior", Vector3.new(6.6, 5.5, 1), Vector3.new(0, 3.6, 0.05),
-			Color3.fromRGB(255, 240, 228), Enum.PartType.Ball)
-		interior.CFrame = CFrame.new(interior.Position) * CFrame.Angles(math.rad(-8), 0, 0)
-		-- Gomos radiais saindo da dobradica
-		for i = -3, 3 do
-			local a = math.rad(i * 21)
-			local dir = Vector3.new(math.sin(a), math.cos(a), 0)
-			local gomo = peca("ItemConchaGomo", Vector3.new(0.95, 5.6, 0.75),
-				dobradica + dir * 2.75 + Vector3.new(0, 0, -0.55),
-				i % 2 == 0 and Color3.fromRGB(250, 195, 180) or Color3.fromRGB(255, 225, 205),
-				Enum.PartType.Ball)
-			gomo.CFrame = CFrame.new(gomo.Position) * CFrame.Angles(0, 0, -a)
+		local coral = Color3.fromRGB(246, 150, 135)
+		local coralEscuro = Color3.fromRGB(232, 118, 105)
+		local perolado = Color3.fromRGB(255, 238, 226)
+		local peroladoRosa = Color3.fromRGB(255, 214, 205)
+		-- Dobradica horizontal (referencia de mundo para montar as metades)
+		local dobradica = peca("ItemConchaDobradica", Vector3.new(5.5, 2.2, 2.2),
+			Vector3.new(0, 2.1, 0.6), coralEscuro, Enum.PartType.Cylinder)
+		local base = CFrame.new(dobradica.Position)
+		-- Monta uma metade do leque inclinada em torno da dobradica:
+		-- disco externo coral + disco interno perolado + gomos radiais
+		local function metade(inclinacao, raio, centroY)
+			local giro = CFrame.Angles(math.rad(inclinacao), 0, 0)
+			local casca = peca("ItemConchaCasca", Vector3.new(1, raio * 2, raio * 2),
+				Vector3.new(0, 0, 0), coral, Enum.PartType.Cylinder)
+			casca.CFrame = base * giro * CFrame.new(0, centroY, 0.25)
+				* CFrame.Angles(0, math.rad(90), 0)
+			local interior = peca("ItemConchaInterior",
+				Vector3.new(0.8, raio * 2 - 1.6, raio * 2 - 1.6),
+				Vector3.new(0, 0, 0), perolado, Enum.PartType.Cylinder)
+			interior.CFrame = base * giro * CFrame.new(0, centroY, -0.45)
+				* CFrame.Angles(0, math.rad(90), 0)
+			-- Gomos radiais em relevo: cilindros finos da dobradica a borda
+			for i = -3, 3 do
+				local a = math.rad(i * 20)
+				local dir = Vector3.new(math.sin(a), math.cos(a), 0)
+				local gomo = peca("ItemConchaGomo", Vector3.new(raio + 2.2, 0.85, 0.85),
+					Vector3.new(0, 0, 0),
+					i % 2 == 0 and peroladoRosa or coral,
+					Enum.PartType.Cylinder)
+				gomo.CFrame = base * giro
+					* CFrame.new(dir * ((raio + 2.2) / 2 - 0.6) + Vector3.new(0, 0.6, -1))
+					* CFrame.Angles(0, 0, math.pi / 2 - a)
+			end
+			-- Borda ondulada: disquinhos achatados ao longo do arco
+			for i = -4, 4 do
+				local a = math.rad(i * 17)
+				local pos = Vector3.new(math.sin(a) * raio,
+					centroY + math.cos(a) * raio, -0.1)
+				local onda = peca("ItemConchaBorda", Vector3.new(0.9, 2.3, 2.3),
+					Vector3.new(0, 0, 0), coralEscuro, Enum.PartType.Cylinder)
+				onda.CFrame = base * giro * CFrame.new(pos)
+					* CFrame.Angles(0, math.rad(90), 0)
+			end
 		end
-		-- Agua azul guardada na parte de baixo do leque
-		local aguaConcha = peca("ItemConchaAgua", Vector3.new(5.2, 1.5, 2.1), Vector3.new(0, 2.15, -0.85),
-			Color3.fromRGB(95, 190, 245), Enum.PartType.Ball, 0.12)
+		-- Metade de cima, aberta e inclinada para tras
+		metade(16, 6.8, 4.4)
+		-- Metade de baixo, deitada como tigela segurando a agua
+		metade(-64, 5.9, 3.9)
+		-- Agua azul brilhante dentro da metade de baixo
+		local aguaConcha = peca("ItemConchaAgua", Vector3.new(0.9, 8.6, 8.6),
+			Vector3.new(0, 2.6, -2.7), Color3.fromRGB(70, 180, 250),
+			Enum.PartType.Cylinder, 0.15)
+		aguaConcha.CFrame = CFrame.new(aguaConcha.Position)
+			* CFrame.Angles(0, 0, math.rad(90))
 		aguaConcha.Material = Enum.Material.Glass
-		-- Dobradica e perola
-		peca("ItemConchaDobradica", Vector3.new(2.4, 1.3, 1.6), dobradica + Vector3.new(0, -0.15, -0.3),
-			Color3.fromRGB(238, 160, 148), Enum.PartType.Ball)
-		peca("ItemConchaPerola", Vector3.new(1.45, 1.45, 1.45), Vector3.new(2.35, 2.5, -1.35),
-			Color3.fromRGB(255, 248, 240), Enum.PartType.Ball)
-	end)
+		aguaConcha.Reflectance = 0.35
+	end, 13.6)
 
 	-- Montinho de terra + buraco no pe da colina (aparece ao cavar)
 	local montinho = parte("MontinhoTerra", Vector3.new(8.5, 3.2, 8.5), Vector3.new(0, 0.7, 31),
@@ -4960,4 +4990,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v35 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (4 aventuras), Museu + boss, Chaleira, Nuvem e Semente jogaveis; Biblioteca e Baile em breve!")
+print("[Mundo da Nina e do Teo] v36 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (4 aventuras), Museu + boss, Chaleira, Nuvem e Semente jogaveis; Biblioteca e Baile em breve!")
