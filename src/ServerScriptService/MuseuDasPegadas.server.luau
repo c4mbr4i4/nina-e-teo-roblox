@@ -7146,44 +7146,52 @@ do
 		local marrom = Color3.fromRGB(146, 104, 74)
 		local escuro = Color3.fromRGB(110, 76, 52)
 		local creme = Color3.fromRGB(250, 236, 205)
-		local corpo = grupo.adicionar("BiaCorpo", Vector3.new(3.1, 3.9, 2.9), base + Vector3.new(0, 2.1, 0), marrom, Enum.PartType.Ball)
-		grupo.adicionar("BiaBarriga", Vector3.new(2.3, 2.9, 1.3), base + Vector3.new(0, 1.85, -1.15), creme, Enum.PartType.Ball)
+		-- Corpo e cabeca: esferas de diametro uniforme (Ball achatada
+		-- renderiza pela menor dimensao e some)
+		local corpo = grupo.adicionar("BiaCorpo", Vector3.new(3.4, 3.4, 3.4), base + Vector3.new(0, 2.1, 0), marrom, Enum.PartType.Ball)
+		grupo.adicionar("BiaCorpoBaixo", Vector3.new(2.9, 2.9, 2.9), base + Vector3.new(0, 1.25, 0.15), marrom, Enum.PartType.Ball)
+		-- Barriga: disco plano de frente (cilindro com eixo em Z)
+		grupo.adicionar("BiaBarriga", Vector3.new(0.55, 2.5, 2.5), base + Vector3.new(0, 1.8, -1.45), creme,
+			Enum.PartType.Cylinder, Vector3.new(0, 90, 0))
 		for i = 0, 2 do
-			grupo.adicionar("BiaBarrigaPinta", Vector3.new(0.55, 0.4, 0.3),
-				base + Vector3.new((i - 1) * 0.75, 1.5 + (i % 2) * 0.8, -1.82), escuro, Enum.PartType.Ball)
+			grupo.adicionar("BiaBarrigaPinta", Vector3.new(0.3, 0.55, 0.55),
+				base + Vector3.new((i - 1) * 0.75, 1.45 + (i % 2) * 0.8, -1.78), escuro,
+				Enum.PartType.Cylinder, Vector3.new(0, 90, 0))
 		end
-		-- Disco facial da coruja: dois aneis claros com olhos grandes
-		grupo.adicionar("BiaCabeca", Vector3.new(3.3, 2.9, 2.7), base + Vector3.new(0, 4.6, -0.25), marrom, Enum.PartType.Ball)
+		grupo.adicionar("BiaCabeca", Vector3.new(3.2, 3.2, 3.2), base + Vector3.new(0, 4.65, -0.2), marrom, Enum.PartType.Ball)
 		for _, lado in ipairs({ -1, 1 }) do
-			grupo.adicionar("BiaTufoOrelha", Vector3.new(0.62, 1.5, 0.5),
-				base + Vector3.new(lado * 1.25, 6.35, -0.2), escuro, Enum.PartType.Ball,
+			grupo.adicionar("BiaTufoOrelha", Vector3.new(0.55, 1.5, 0.45),
+				base + Vector3.new(lado * 1.2, 6.45, -0.15), escuro, nil,
 				Vector3.new(0, 0, lado * -20))
-			grupo.adicionar("BiaAnelOlho", Vector3.new(1.45, 1.45, 0.5),
-				base + Vector3.new(lado * 0.82, 4.85, -1.5), creme, Enum.PartType.Ball)
-			grupo.adicionar("BiaOlho", Vector3.new(0.78, 0.78, 0.45),
-				base + Vector3.new(lado * 0.82, 4.85, -1.78), Color3.fromRGB(40, 30, 24), Enum.PartType.Ball)
-			grupo.adicionar("BiaOlhoBrilho", Vector3.new(0.26, 0.26, 0.2),
-				base + Vector3.new(lado * 0.62, 5.12, -2.02), Color3.new(1, 1, 1), Enum.PartType.Ball)
-			grupo.adicionar("BiaPe", Vector3.new(0.95, 0.4, 1.25),
-				base + Vector3.new(lado * 0.85, 0.22, -0.55), Color3.fromRGB(245, 170, 70), Enum.PartType.Ball)
+			-- Disco facial: anel claro + olho grande, discos de frente
+			grupo.adicionar("BiaAnelOlho", Vector3.new(0.4, 1.55, 1.55),
+				base + Vector3.new(lado * 0.82, 4.9, -1.62), creme,
+				Enum.PartType.Cylinder, Vector3.new(0, 90, 0))
+			grupo.adicionar("BiaOlho", Vector3.new(0.35, 0.85, 0.85),
+				base + Vector3.new(lado * 0.82, 4.9, -1.88), Color3.fromRGB(40, 30, 24),
+				Enum.PartType.Cylinder, Vector3.new(0, 90, 0))
+			grupo.adicionar("BiaOlhoBrilho", Vector3.new(0.28, 0.28, 0.28),
+				base + Vector3.new(lado * 0.62, 5.18, -2.08), Color3.new(1, 1, 1), Enum.PartType.Ball)
+			grupo.adicionar("BiaPe", Vector3.new(0.95, 0.38, 1.3),
+				base + Vector3.new(lado * 0.85, 0.2, -0.6), Color3.fromRGB(245, 170, 70))
 		end
-		grupo.adicionar("BiaBico", Vector3.new(0.72, 0.62, 0.85), base + Vector3.new(0, 4.18, -1.78),
-			Color3.fromRGB(245, 170, 70), Enum.PartType.Ball, Vector3.new(32, 0, 0))
-		grupo.adicionar("BiaRabo", Vector3.new(1.9, 2.4, 0.55), base + Vector3.new(0, 0.95, 1.45),
-			escuro, Enum.PartType.Ball, Vector3.new(-24, 0, 0))
-		-- Asas com pivo no ombro (abrem no baile de sombras)
+		grupo.adicionar("BiaBico", Vector3.new(0.75, 0.65, 0.9), base + Vector3.new(0, 4.15, -1.85),
+			Color3.fromRGB(245, 170, 70), nil, Vector3.new(32, 0, 0))
+		grupo.adicionar("BiaRabo", Vector3.new(1.9, 2.3, 0.5), base + Vector3.new(0, 0.95, 1.55),
+			escuro, nil, Vector3.new(-24, 0, 0))
+		-- Asas: discos laterais (cilindro com eixo em X) + penas
 		local asas = {}
 		for _, lado in ipairs({ -1, 1 }) do
 			local asa = {}
-			local principal = grupo.adicionar("BiaAsa", Vector3.new(1.15, 4.3, 2.5),
-				base + Vector3.new(lado * 1.85, 2.5, 0.15), escuro, Enum.PartType.Ball,
-				Vector3.new(0, 0, lado * 10))
+			local principal = grupo.adicionar("BiaAsa", Vector3.new(0.7, 3.9, 3.9),
+				base + Vector3.new(lado * 1.85, 2.45, 0.25), escuro,
+				Enum.PartType.Cylinder, Vector3.new(0, 0, lado * 8))
 			principal.pivo = Vector3.new(lado * 1.45, 3.9, 0.1)
 			table.insert(asa, principal)
 			for i = 0, 2 do
-				local pena = grupo.adicionar("BiaAsaPena", Vector3.new(0.85, 2.6 - i * 0.35, 0.8),
-					base + Vector3.new(lado * (2.05 + i * 0.28), 1.15 + i * 0.32, 0.75 - i * 0.55),
-					marrom, Enum.PartType.Ball, Vector3.new(0, 0, lado * (14 + i * 8)))
+				local pena = grupo.adicionar("BiaAsaPena", Vector3.new(0.55, 2.3 - i * 0.35, 2.3 - i * 0.35),
+					base + Vector3.new(lado * (2.0 + i * 0.22), 1.15 + i * 0.35, 0.85 - i * 0.55),
+					marrom, Enum.PartType.Cylinder, Vector3.new(0, 0, lado * (10 + i * 7)))
 				pena.pivo = Vector3.new(lado * 1.45, 3.9, 0.1)
 				table.insert(asa, pena)
 			end
@@ -7245,65 +7253,138 @@ do
 	local function criarLilaBaile(base)
 		local grupo = novoGrupoBaile(base)
 		local verde = Color3.fromRGB(96, 178, 110)
-		local verdeClaro = Color3.fromRGB(150, 215, 140)
+		local verdeClaro = Color3.fromRGB(160, 222, 145)
+		local cascoEscuro = Color3.fromRGB(62, 132, 74)
+		local cascoMedio = Color3.fromRGB(88, 165, 92)
+		local cascoClaro = Color3.fromRGB(122, 198, 112)
+		local creme = Color3.fromRGB(246, 232, 186)
 		local patasFrenteLila = {}
-		local casco = grupo.adicionar("LilaCasco", Vector3.new(4.6, 2.9, 5.4), base + Vector3.new(0, 1.75, 0.35),
-			Color3.fromRGB(88, 158, 96), Enum.PartType.Ball)
-		-- Poucas divisoes grandes no casco, para colorir
-		grupo.adicionar("LilaCascoPlacaCentro", Vector3.new(2.5, 1.15, 3.1), base + Vector3.new(0, 3.05, 0.35),
-			Color3.fromRGB(116, 190, 112), Enum.PartType.Ball)
-		for _, lado in ipairs({ -1, 1 }) do
-			grupo.adicionar("LilaCascoPlacaLado", Vector3.new(1.9, 1, 2.7),
-				base + Vector3.new(lado * 1.75, 2.75, 0.35), Color3.fromRGB(72, 140, 84),
-				Enum.PartType.Ball, Vector3.new(0, 0, lado * 22))
-			grupo.adicionar("LilaCascoLinha", Vector3.new(0.34, 0.5, 4.6),
-				base + Vector3.new(lado * 1.18, 3.18, 0.35), Color3.fromRGB(58, 118, 70))
+		-- Tartaruga fofa construida com esferas de diametro uniforme e
+		-- discos (cilindros): Ball achatada renderiza pela menor
+		-- dimensao e o casco/folha sumiam, sobrando pecas soltas.
+		-- Barriga clara (plastrao): dois discos horizontais sobrepostos
+		for _, dz in ipairs({ -1.0, 0.95 }) do
+			grupo.adicionar("LilaBarriga", Vector3.new(0.75, 4.3, 4.3),
+				base + Vector3.new(0, 0.72, dz), creme,
+				Enum.PartType.Cylinder, Vector3.new(0, 0, 90))
 		end
-		grupo.adicionar("LilaCascoLinhaMeio", Vector3.new(4.2, 0.5, 0.34), base + Vector3.new(0, 3.22, 0.35),
-			Color3.fromRGB(58, 118, 70))
-		grupo.adicionar("LilaBarriga", Vector3.new(3.9, 1.1, 4.7), base + Vector3.new(0, 0.72, 0.3),
-			Color3.fromRGB(240, 228, 180), Enum.PartType.Ball)
-		grupo.adicionar("LilaCabeca", Vector3.new(1.9, 1.7, 1.9), base + Vector3.new(0, 1.95, -3.15), verdeClaro, Enum.PartType.Ball)
-		grupo.adicionar("LilaPescoco", Vector3.new(1.15, 1.15, 1.5), base + Vector3.new(0, 1.6, -2.35), verde, Enum.PartType.Ball)
-		for _, lado in ipairs({ -1, 1 }) do
-			grupo.adicionar("LilaOlho", Vector3.new(0.4, 0.44, 0.34),
-				base + Vector3.new(lado * 0.62, 2.35, -3.92), Color3.fromRGB(35, 40, 32), Enum.PartType.Ball)
-			grupo.adicionar("LilaBochecha", Vector3.new(0.55, 0.4, 0.3),
-				base + Vector3.new(lado * 0.95, 1.8, -3.8), Color3.fromRGB(255, 175, 185), Enum.PartType.Ball)
-			local pataFrente = grupo.adicionar("LilaPataFrente", Vector3.new(1.05, 0.95, 1.5),
-				base + Vector3.new(lado * 1.85, 0.5, -1.85), verde, Enum.PartType.Ball)
-			pataFrente.pivo = Vector3.new(lado * 1.85, 0.95, -1.85)
-			table.insert(patasFrenteLila, pataFrente)
-			grupo.adicionar("LilaPataTras", Vector3.new(1.05, 0.95, 1.5),
-				base + Vector3.new(lado * 1.95, 0.5, 2.1), verde, Enum.PartType.Ball)
+		-- Borda do casco: discos horizontais verde-escuros um pouco
+		-- maiores que a barriga, formando o oval do casco
+		for _, dz in ipairs({ -1.05, 1.0 }) do
+			grupo.adicionar("LilaCascoBorda", Vector3.new(0.85, 4.95, 4.95),
+				base + Vector3.new(0, 1.18, dz), cascoEscuro,
+				Enum.PartType.Cylinder, Vector3.new(0, 0, 90))
 		end
-		grupo.adicionar("LilaRabinho", Vector3.new(0.7, 0.7, 1.2), base + Vector3.new(0, 1.15, 3.15),
-			verde, Enum.PartType.Ball, Vector3.new(28, 0, 0))
-		-- Folha larga com tres furos redondos, carregada na frente
+		-- Cupula do casco: fileiras de esferas sobrepostas (oval)
+		local casco = grupo.adicionar("LilaCasco", Vector3.new(3.3, 3.3, 3.3),
+			base + Vector3.new(0, 2.15, 0.1), cascoMedio, Enum.PartType.Ball)
+		for _, dz in ipairs({ -1.35, 1.45 }) do
+			grupo.adicionar("LilaCascoPonta", Vector3.new(2.7, 2.7, 2.7),
+				base + Vector3.new(0, 1.95, dz), cascoMedio, Enum.PartType.Ball)
+		end
+		for _, lado in ipairs({ -1, 1 }) do
+			for _, dz in ipairs({ -0.85, 0.95 }) do
+				grupo.adicionar("LilaCascoLado", Vector3.new(2.45, 2.45, 2.45),
+					base + Vector3.new(lado * 1.55, 1.8, dz), cascoEscuro, Enum.PartType.Ball)
+			end
+		end
+		grupo.adicionar("LilaCascoTopo", Vector3.new(2.75, 2.75, 2.75),
+			base + Vector3.new(0, 3.0, 0.1), cascoMedio, Enum.PartType.Ball)
+		-- Padrao do casco: placas claras em disco sobre a cupula
+		grupo.adicionar("LilaCascoPlacaCentro", Vector3.new(0.4, 1.85, 1.85),
+			base + Vector3.new(0, 4.32, 0.1), cascoClaro,
+			Enum.PartType.Cylinder, Vector3.new(0, 0, 90))
+		for _, dados in ipairs({
+			{ 0, 3.95, -1.55, 1.35 }, { 0, 3.9, 1.75, 1.3 },
+			{ -1.85, 3.35, 0.1, 1.25 }, { 1.85, 3.35, 0.1, 1.25 },
+			{ -1.45, 3.6, -1.45, 1.05 }, { 1.45, 3.6, -1.45, 1.05 },
+			{ -1.45, 3.55, 1.65, 1.05 }, { 1.45, 3.55, 1.65, 1.05 },
+		}) do
+			grupo.adicionar("LilaCascoPlaca", Vector3.new(0.36, dados[4], dados[4]),
+				base + Vector3.new(dados[1], dados[2], dados[3]), cascoClaro,
+				Enum.PartType.Cylinder, Vector3.new(0, 0, 90))
+		end
+		-- Pescoco e cabeca bem na frente do casco
+		grupo.adicionar("LilaPescoco", Vector3.new(1.5, 1.35, 1.35),
+			base + Vector3.new(0, 1.75, -2.75), verde,
+			Enum.PartType.Cylinder, Vector3.new(0, 90, 0))
+		grupo.adicionar("LilaCabeca", Vector3.new(2.15, 2.15, 2.15),
+			base + Vector3.new(0, 2.15, -3.85), verdeClaro, Enum.PartType.Ball)
+		-- Focinho claro, olhos com brilho, bochechas e sorrisinho
+		grupo.adicionar("LilaFocinho", Vector3.new(0.55, 1.35, 1.35),
+			base + Vector3.new(0, 1.85, -4.78), creme,
+			Enum.PartType.Cylinder, Vector3.new(0, 90, 0))
+		for _, lado in ipairs({ -1, 1 }) do
+			grupo.adicionar("LilaOlho", Vector3.new(0.46, 0.46, 0.46),
+				base + Vector3.new(lado * 0.68, 2.55, -4.72), Color3.fromRGB(35, 40, 32), Enum.PartType.Ball)
+			grupo.adicionar("LilaOlhoBrilho", Vector3.new(0.17, 0.17, 0.17),
+				base + Vector3.new(lado * 0.56, 2.72, -4.92), Color3.new(1, 1, 1), Enum.PartType.Ball)
+			grupo.adicionar("LilaBochecha", Vector3.new(0.3, 0.62, 0.62),
+				base + Vector3.new(lado * 1.02, 2.0, -4.45), Color3.fromRGB(255, 175, 185),
+				Enum.PartType.Cylinder, Vector3.new(0, 90, 0))
+		end
+		grupo.adicionar("LilaSorriso", Vector3.new(0.62, 0.16, 0.2),
+			base + Vector3.new(0, 1.72, -5.08), Color3.fromRGB(90, 70, 55))
+		-- Quatro patinhas com pezinhos e dedinhos
+		for _, lado in ipairs({ -1, 1 }) do
+			for _, frente in ipairs({ true, false }) do
+				local dz = frente and -2.05 or 2.25
+				local perna = grupo.adicionar(frente and "LilaPataFrente" or "LilaPataTras",
+					Vector3.new(1.05, 1.15, 1.15), base + Vector3.new(lado * 1.95, 0.62, dz), verde,
+					Enum.PartType.Cylinder, Vector3.new(0, 0, 90))
+				local pe = grupo.adicionar("LilaPe", Vector3.new(0.45, 1.45, 1.45),
+					base + Vector3.new(lado * 2.0, 0.24, dz - 0.35), verdeClaro,
+					Enum.PartType.Cylinder, Vector3.new(0, 0, 90))
+				local pecasPata = { perna, pe }
+				for dedo = -1, 1 do
+					local dedinho = grupo.adicionar("LilaDedinho", Vector3.new(0.34, 0.34, 0.34),
+						base + Vector3.new(lado * 2.0 + dedo * 0.42, 0.3, dz - 1.05), creme, Enum.PartType.Ball)
+					table.insert(pecasPata, dedinho)
+				end
+				if frente then
+					for _, peca in ipairs(pecasPata) do
+						peca.pivo = Vector3.new(lado * 1.95, 1.1, dz)
+						table.insert(patasFrenteLila, peca)
+					end
+				end
+			end
+		end
+		-- Rabinho apontando para tras e para baixo
+		grupo.adicionar("LilaRabinho", Vector3.new(0.75, 0.75, 0.75),
+			base + Vector3.new(0, 1.25, 3.35), verde, Enum.PartType.Ball)
+		grupo.adicionar("LilaRabinhoPonta", Vector3.new(0.48, 0.48, 0.48),
+			base + Vector3.new(0, 0.95, 3.85), verdeClaro, Enum.PartType.Ball)
+		-- Folha larga com tres furos, carregada na frente: discos
+		-- planos de frente sobrepostos formando a folha oval
 		local folha = {}
-		local centroFolha = Vector3.new(0, 3.1, -4.7)
+		local centroFolha = Vector3.new(0, 3.35, -5.15)
 		local function pecaFolha(nome, tamanho, desloc, cor, forma, giro)
 			local entrada = grupo.adicionar(nome, tamanho, base + centroFolha + desloc, cor, forma, giro)
-			entrada.pivo = Vector3.new(0, 1.1, -3.4)
+			entrada.pivo = Vector3.new(0, 1.1, -3.6)
 			table.insert(folha, entrada)
 			return entrada
 		end
-		pecaFolha("FolhaFuradaLila", Vector3.new(5.6, 4.3, 0.42), Vector3.zero,
-			Color3.fromRGB(86, 196, 104), Enum.PartType.Ball, Vector3.new(-12, 0, -10))
-		pecaFolha("FolhaFuradaPonta", Vector3.new(2.8, 2.1, 0.42), Vector3.new(3.15, 1.35, 0),
-			Color3.fromRGB(86, 196, 104), Enum.PartType.Ball, Vector3.new(-12, 0, -34))
-		pecaFolha("FolhaFuradaCaule", Vector3.new(0.42, 3.1, 0.42), Vector3.new(-2.5, -2.3, 0.25),
-			Color3.fromRGB(58, 148, 76), nil, Vector3.new(0, 0, 38))
-		pecaFolha("FolhaFuradaVeio", Vector3.new(6.4, 0.34, 0.5), Vector3.new(0.3, 0.25, -0.28),
-			Color3.fromRGB(58, 148, 76), nil, Vector3.new(0, 0, 24))
-		for _, dados in ipairs({ { -1.55, 1.05 }, { 0.15, -0.75 }, { 1.75, 0.85 } }) do
-			-- Furo: anel claro com o meio escuro, bem visivel
-			pecaFolha("FolhaFuradaAnel", Vector3.new(1.35, 1.35, 0.52), Vector3.new(dados[1], dados[2], -0.3),
-				Color3.fromRGB(196, 240, 180), Enum.PartType.Ball)
-			pecaFolha("FolhaFuradaFuro", Vector3.new(0.95, 0.95, 0.56), Vector3.new(dados[1], dados[2], -0.36),
-				Color3.fromRGB(44, 92, 58), Enum.PartType.Ball)
+		local corFolha = Color3.fromRGB(86, 196, 104)
+		for _, dados in ipairs({
+			{ 0, 0, 4.6 }, { -1.9, 0.55, 3.4 }, { 1.9, 0.75, 3.3 },
+			{ -1.2, -1.35, 3.2 }, { 1.35, -1.2, 3.1 }, { 3.15, 1.75, 2.2 },
+		}) do
+			pecaFolha("FolhaFuradaLila", Vector3.new(0.38, dados[3], dados[3]),
+				Vector3.new(dados[1], dados[2], 0), corFolha,
+				Enum.PartType.Cylinder, Vector3.new(0, 90, 0))
 		end
-		rotuloNpcBaile(casco.parte, "lilaOi", 4.9)
+		pecaFolha("FolhaFuradaCaule", Vector3.new(0.42, 3.0, 0.42), Vector3.new(-2.7, -2.5, 0.25),
+			Color3.fromRGB(58, 148, 76), nil, Vector3.new(0, 0, 38))
+		pecaFolha("FolhaFuradaVeio", Vector3.new(6.2, 0.3, 0.2), Vector3.new(0.3, 0.3, -0.28),
+			Color3.fromRGB(58, 148, 76), nil, Vector3.new(0, 0, 24))
+		for _, dados in ipairs({ { -1.55, 1.05 }, { 0.15, -0.85 }, { 1.8, 0.9 } }) do
+			-- Furo: anel claro com o meio escuro, bem visivel
+			pecaFolha("FolhaFuradaAnel", Vector3.new(0.3, 1.35, 1.35), Vector3.new(dados[1], dados[2], -0.3),
+				Color3.fromRGB(196, 240, 180), Enum.PartType.Cylinder, Vector3.new(0, 90, 0))
+			pecaFolha("FolhaFuradaFuro", Vector3.new(0.34, 0.95, 0.95), Vector3.new(dados[1], dados[2], -0.36),
+				Color3.fromRGB(44, 92, 58), Enum.PartType.Cylinder, Vector3.new(0, 90, 0))
+		end
+		rotuloNpcBaile(casco.parte, "lilaOi", 5.6)
 		grupo.aplicar()
 		return grupo, { folha = folha, patasFrente = patasFrenteLila }
 	end
@@ -7311,29 +7392,43 @@ do
 		local grupo = novoGrupoBaile(base)
 		local amarelo = Color3.fromRGB(255, 216, 84)
 		local amareloClaro = Color3.fromRGB(255, 236, 150)
-		local corpo = grupo.adicionar("PatinhoCorpo", Vector3.new(2.3, 2, 2.9), base + Vector3.new(0, 1.25, 0.2), amarelo, Enum.PartType.Ball)
-		grupo.adicionar("PatinhoBarriga", Vector3.new(1.7, 1.5, 1.6), base + Vector3.new(0, 1.05, -0.95), amareloClaro, Enum.PartType.Ball)
-		grupo.adicionar("PatinhoCabeca", Vector3.new(1.85, 1.75, 1.85), base + Vector3.new(0, 2.85, -0.85), amarelo, Enum.PartType.Ball)
-		grupo.adicionar("PatinhoBico", Vector3.new(1.25, 0.5, 1.15), base + Vector3.new(0, 2.62, -2.05),
-			Color3.fromRGB(248, 150, 60), Enum.PartType.Ball)
-		grupo.adicionar("PatinhoTopete", Vector3.new(0.5, 0.85, 0.5), base + Vector3.new(0, 3.95, -0.8),
-			amareloClaro, Enum.PartType.Ball, Vector3.new(-18, 0, 0))
+		local laranja = Color3.fromRGB(248, 150, 60)
+		-- Esferas de diametro uniforme + discos (Ball achatada some)
+		local corpo = grupo.adicionar("PatinhoCorpo", Vector3.new(2.6, 2.6, 2.6), base + Vector3.new(0, 1.3, 0.25), amarelo, Enum.PartType.Ball)
+		grupo.adicionar("PatinhoCorpoTras", Vector3.new(2.15, 2.15, 2.15), base + Vector3.new(0, 1.45, 1.25), amarelo, Enum.PartType.Ball)
+		grupo.adicionar("PatinhoBarriga", Vector3.new(0.5, 1.9, 1.9), base + Vector3.new(0, 1.1, -1.15), amareloClaro,
+			Enum.PartType.Cylinder, Vector3.new(0, 90, 0))
+		grupo.adicionar("PatinhoCabeca", Vector3.new(1.95, 1.95, 1.95), base + Vector3.new(0, 2.95, -0.85), amarelo, Enum.PartType.Ball)
+		-- Bico chato: dois discos horizontais sobrepostos
+		grupo.adicionar("PatinhoBico", Vector3.new(0.45, 1.45, 1.45), base + Vector3.new(0, 2.68, -1.95),
+			laranja, Enum.PartType.Cylinder, Vector3.new(0, 0, 90))
+		grupo.adicionar("PatinhoBicoPonta", Vector3.new(0.4, 1.1, 1.1), base + Vector3.new(0, 2.62, -2.55),
+			laranja, Enum.PartType.Cylinder, Vector3.new(0, 0, 90))
+		grupo.adicionar("PatinhoTopete", Vector3.new(0.55, 0.55, 0.55), base + Vector3.new(0, 4.05, -0.8),
+			amareloClaro, Enum.PartType.Ball)
+		grupo.adicionar("PatinhoTopetePonta", Vector3.new(0.4, 0.4, 0.4), base + Vector3.new(0.18, 4.38, -0.72),
+			amareloClaro, Enum.PartType.Ball)
 		local asas = {}
 		for _, lado in ipairs({ -1, 1 }) do
-			grupo.adicionar("PatinhoOlho", Vector3.new(0.36, 0.42, 0.3),
-				base + Vector3.new(lado * 0.68, 3.12, -1.58), Color3.fromRGB(40, 34, 28), Enum.PartType.Ball)
-			grupo.adicionar("PatinhoBochecha", Vector3.new(0.5, 0.36, 0.28),
-				base + Vector3.new(lado * 0.92, 2.72, -1.45), Color3.fromRGB(255, 180, 160), Enum.PartType.Ball)
-			local asa = grupo.adicionar("PatinhoAsa", Vector3.new(0.55, 1.5, 2),
-				base + Vector3.new(lado * 1.22, 1.45, 0.35), amareloClaro, Enum.PartType.Ball,
-				Vector3.new(0, 0, lado * 14))
+			grupo.adicionar("PatinhoOlho", Vector3.new(0.4, 0.4, 0.4),
+				base + Vector3.new(lado * 0.7, 3.22, -1.62), Color3.fromRGB(40, 34, 28), Enum.PartType.Ball)
+			grupo.adicionar("PatinhoOlhoBrilho", Vector3.new(0.15, 0.15, 0.15),
+				base + Vector3.new(lado * 0.58, 3.36, -1.8), Color3.new(1, 1, 1), Enum.PartType.Ball)
+			grupo.adicionar("PatinhoBochecha", Vector3.new(0.28, 0.58, 0.58),
+				base + Vector3.new(lado * 0.95, 2.82, -1.5), Color3.fromRGB(255, 180, 160),
+				Enum.PartType.Cylinder, Vector3.new(0, 90, 0))
+			-- Asinha: disco lateral (cilindro com eixo em X)
+			local asa = grupo.adicionar("PatinhoAsa", Vector3.new(0.5, 2.0, 2.0),
+				base + Vector3.new(lado * 1.3, 1.5, 0.45), amareloClaro,
+				Enum.PartType.Cylinder, Vector3.new(0, 0, lado * 12))
 			asa.pivo = Vector3.new(lado * 1.05, 2.1, 0.3)
 			table.insert(asas, asa)
-			grupo.adicionar("PatinhoPe", Vector3.new(0.95, 0.34, 1.35),
-				base + Vector3.new(lado * 0.62, 0.18, -0.75), Color3.fromRGB(248, 150, 60), Enum.PartType.Ball)
+			grupo.adicionar("PatinhoPe", Vector3.new(0.34, 1.15, 1.15),
+				base + Vector3.new(lado * 0.62, 0.18, -0.85), laranja,
+				Enum.PartType.Cylinder, Vector3.new(0, 0, 90))
 		end
-		local rabo = grupo.adicionar("PatinhoRabo", Vector3.new(1.15, 1.25, 1.1), base + Vector3.new(0, 1.95, 1.75),
-			amareloClaro, Enum.PartType.Ball, Vector3.new(-34, 0, 0))
+		local rabo = grupo.adicionar("PatinhoRabo", Vector3.new(1.15, 1.15, 1.15), base + Vector3.new(0, 2.05, 1.95),
+			amareloClaro, Enum.PartType.Ball)
 		rabo.pivo = Vector3.new(0, 1.45, 1.35)
 		if comRotulo then
 			rotuloNpcBaile(corpo.parte, "patinhosOi", 4.4, 150)
@@ -8318,7 +8413,9 @@ do
 			if geracao ~= aventuraBaile.geracao then return end
 			girarPecasBaile({ ninaPecas.patasFrente[1] }, nil, -2.5, nina)
 			girarPecasBaile({ teoPecas.bracos[2] }, nil, 2.6, teo)
-			girarPecasBaile({ lilaPecas.patasFrente[2] }, nil, 2.4, lila)
+			local pataAltaLila = {}
+			for i = 6, 10 do table.insert(pataAltaLila, lilaPecas.patasFrente[i]) end
+			girarPecasBaile(pataAltaLila, nil, 2.4, lila)
 			girarPecasBaile(biaPecas.asas[-1], nil, -0.7)
 			girarPecasBaile(biaPecas.asas[1], nil, 2.6, bia)
 			for i, pecas in ipairs(patinhosPecas) do
@@ -9757,4 +9854,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v53 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
+print("[Mundo da Nina e do Teo] v54 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
