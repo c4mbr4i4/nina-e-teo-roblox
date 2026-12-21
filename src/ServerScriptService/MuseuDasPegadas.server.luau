@@ -27,6 +27,8 @@ local TEXTOS = {
 	pt = {
 		boasVindas = "Bem-vindo ao Mundo da Nina e do Téo! Escolha um portal ✨",
 		placaHub = "MUNDO DA NINA E DO TÉO\nEscolha uma aventura!",
+		placarTitulo = "🏆 PLACAR DE AVENTURAS",
+		trofeuHud = "🏆 Você completou todas as aventuras! Parabéns! 🎉",
 		nuvem = "☁️ A Nuvem que Espirrava",
 		museu = "🐾 O Museu das Pegadas",
 		chaleira = "🐉 O Dragão da Chaleira",
@@ -69,6 +71,8 @@ local TEXTOS = {
 	en = {
 		boasVindas = "Welcome to Nina and Téo's World! Choose a portal ✨",
 		placaHub = "NINA AND TÉO'S WORLD\nChoose an adventure!",
+		placarTitulo = "🏆 ADVENTURE BOARD",
+		trofeuHud = "🏆 You completed every adventure! Congratulations! 🎉",
 		nuvem = "☁️ The Sneezing Cloud",
 		museu = "🐾 The Footprint Museum",
 		chaleira = "🐉 The Teapot Dragon",
@@ -129,6 +133,8 @@ local function registrarTexto(rotulo, chave)
 	table.insert(textosDinamicos, { rotulo = rotulo, chave = chave })
 end
 
+local atualizarPlacarAventuras -- definido na secao do hub (placar + trofeu)
+
 local function atualizarTextosDinamicos()
 	for _, item in ipairs(textosDinamicos) do
 		if item.animal then
@@ -137,7 +143,21 @@ local function atualizarTextosDinamicos()
 			item.rotulo.Text = TEXTOS[idiomaMundo][item.chave]
 		end
 	end
+	if atualizarPlacarAventuras then
+		atualizarPlacarAventuras()
+	end
 end
+
+-- Aventuras concluidas POR JOGADOR; a placa do hub (e o trofeu) refletem
+-- o ultimo jogador ativo: quem selecionou o idioma ou concluiu algo.
+local aventurasConcluidas = {} -- [jogador] = { museu=bool, chaleira=bool, nuvem=bool }
+local trofeuCelebrado = {} -- [jogador] = true (confetes/HUD uma vez por jogador)
+local jogadorDoPlacar -- jogador cujo progresso a placa esta mostrando
+-- Aventuras que ja da para concluir (trofeu exige todas estas).
+-- Quando a Nuvem ficar jogavel, basta incluir "nuvem" aqui e chamar
+-- marcarAventuraConcluida(jogador, "nuvem") no final daquela area.
+local AVENTURAS_CONCLUIVEIS = { "museu", "chaleira" }
+local marcarAventuraConcluida -- definido na secao do hub
 
 -- Cenario ---------------------------------------------------------------
 
@@ -320,12 +340,13 @@ do
 	end
 end
 
--- Placa principal do hub
-placaComTexto(Vector3.new(0, 10, 70), Vector3.new(46, 10, 1),
+-- Placa principal do hub: bem ALTA, acima do telhado/chamine da
+-- casinha (~20 studs), totalmente visivel de quem spawna.
+placaComTexto(Vector3.new(0, 24, 70), Vector3.new(46, 10, 1),
 	"placaHub",
 	Color3.fromRGB(105, 68, 38), Color3.fromRGB(255, 248, 220))
-parte("PlacaHubPosteEsq", Vector3.new(1.4, 11, 1.4), Vector3.new(-19, 5.5, 70), Color3.fromRGB(85, 55, 32))
-parte("PlacaHubPosteDir", Vector3.new(1.4, 11, 1.4), Vector3.new(19, 5.5, 70), Color3.fromRGB(85, 55, 32))
+parte("PlacaHubPosteEsq", Vector3.new(1.4, 25, 1.4), Vector3.new(-19, 12.5, 70), Color3.fromRGB(85, 55, 32))
+parte("PlacaHubPosteDir", Vector3.new(1.4, 25, 1.4), Vector3.new(19, 12.5, 70), Color3.fromRGB(85, 55, 32))
 
 -- Nascimento do jogador (no hub)
 local spawn = Instance.new("SpawnLocation")
@@ -469,6 +490,176 @@ do
 	lagoa.Transparency = 0.15
 end
 
+-- Placar de aventuras + trofeu -----------------------------------------
+-- Placa ao lado da estrada praca->casinha, de frente para quem chega:
+-- lista os 3 portais com check verde (concluido) ou circulo (pendente).
+-- Mostra o progresso do ultimo jogador ativo (jogadorDoPlacar), no
+-- idioma selecionado. Ao concluir todas as aventuras conclutiveis,
+-- um trofeu dourado aparece na praca central com confetes + HUD.
+do
+	local Debris = game:GetService("Debris")
+	local centroPlacar = Vector3.new(17, 0, 16)
+	local placa = parte("PlacarAventuras", Vector3.new(25, 14, 1),
+		centroPlacar + Vector3.new(0, 9, 0), Color3.fromRGB(105, 68, 38))
+	for _, lado in ipairs({ -1, 1 }) do
+		parte("PlacarPoste", Vector3.new(1.2, 17, 1.2),
+			centroPlacar + Vector3.new(lado * 10, 8.5, 0), Color3.fromRGB(85, 55, 32))
+	end
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Front
+	gui.Parent = placa
+	local function rotuloPlacar(posY, altura)
+		local rotulo = Instance.new("TextLabel")
+		rotulo.Size = UDim2.fromScale(0.94, altura)
+		rotulo.Position = UDim2.fromScale(0.03, posY)
+		rotulo.BackgroundTransparency = 1
+		rotulo.Font = Enum.Font.FredokaOne
+		rotulo.TextScaled = true
+		rotulo.TextWrapped = true
+		rotulo.TextColor3 = Color3.fromRGB(255, 248, 220)
+		rotulo.TextStrokeTransparency = 0.55
+		rotulo.Parent = gui
+		return rotulo
+	end
+	local tituloPlacar = rotuloPlacar(0.03, 0.2)
+	local linhasPlacar = {}
+	for i, chave in ipairs({ "museu", "chaleira", "nuvem" }) do
+		linhasPlacar[chave] = rotuloPlacar(0.25 + (i - 1) * 0.24, 0.22)
+	end
+
+	-- Trofeu dourado na praca central (comeca escondido)
+	local trofeuPecas = {}
+	local ouro = Color3.fromRGB(255, 200, 40)
+	local ouroEscuro = Color3.fromRGB(215, 155, 25)
+	local function pecaTrofeu(nome, tamanho, posicao, cor, forma)
+		local p = parte(nome, tamanho, PRACA + posicao, cor, forma)
+		p.Material = Enum.Material.Metal
+		p.CanCollide = false
+		p.Transparency = 1
+		table.insert(trofeuPecas, p)
+		return p
+	end
+	-- Pedestal de pedra + base, haste e taca do trofeu
+	local pedestal = parte("TrofeuPedestal", Vector3.new(1.6, 7, 7),
+		PRACA + Vector3.new(0, 0.8, 0), Color3.fromRGB(170, 160, 145), Enum.PartType.Cylinder)
+	pedestal.CFrame = CFrame.new(pedestal.Position) * CFrame.Angles(0, 0, math.rad(90))
+	pedestal.CanCollide = false
+	pedestal.Transparency = 1
+	table.insert(trofeuPecas, pedestal)
+	pecaTrofeu("TrofeuBase", Vector3.new(4.6, 1, 4.6), Vector3.new(0, 2.1, 0), ouroEscuro)
+	pecaTrofeu("TrofeuHaste", Vector3.new(1.3, 2.4, 1.3), Vector3.new(0, 3.8, 0), ouro, Enum.PartType.Cylinder)
+	local taca = pecaTrofeu("TrofeuTaca", Vector3.new(6.4, 5.2, 6.4), Vector3.new(0, 7.4, 0), ouro, Enum.PartType.Ball)
+	for _, lado in ipairs({ -1, 1 }) do
+		-- Alcas: arcos de bolinhas douradas dos lados da taca
+		for i = 0, 4 do
+			local angulo = math.rad(-70 + i * 35)
+			pecaTrofeu("TrofeuAlca", Vector3.new(1.1, 1.1, 1.1),
+				Vector3.new(lado * (3.1 + math.cos(angulo) * 1.5), 7.4 + math.sin(angulo) * 2.1, 0),
+				ouroEscuro, Enum.PartType.Ball)
+		end
+	end
+	local brilhoTrofeu = Instance.new("ParticleEmitter")
+	brilhoTrofeu.Rate = 18
+	brilhoTrofeu.Lifetime = NumberRange.new(0.8, 1.6)
+	brilhoTrofeu.Speed = NumberRange.new(1, 2.5)
+	brilhoTrofeu.Size = NumberSequence.new(0.4)
+	brilhoTrofeu.Color = ColorSequence.new(ouro)
+	brilhoTrofeu.Enabled = false
+	brilhoTrofeu.Parent = taca
+	local bbTrofeu = Instance.new("BillboardGui")
+	bbTrofeu.Size = UDim2.new(0, 90, 0, 90)
+	bbTrofeu.StudsOffset = Vector3.new(0, 4.6, 0)
+	bbTrofeu.AlwaysOnTop = true
+	bbTrofeu.MaxDistance = 90
+	bbTrofeu.Enabled = false
+	bbTrofeu.Parent = taca
+	local rotuloTrofeu = Instance.new("TextLabel")
+	rotuloTrofeu.Size = UDim2.fromScale(1, 1)
+	rotuloTrofeu.BackgroundTransparency = 1
+	rotuloTrofeu.Font = Enum.Font.FredokaOne
+	rotuloTrofeu.TextScaled = true
+	rotuloTrofeu.Text = "🏆"
+	rotuloTrofeu.Parent = bbTrofeu
+
+	local function todasConcluidas(jogador)
+		local feitas = jogador and aventurasConcluidas[jogador]
+		if not feitas then
+			return false
+		end
+		for _, chave in ipairs(AVENTURAS_CONCLUIVEIS) do
+			if not feitas[chave] then
+				return false
+			end
+		end
+		return true
+	end
+
+	atualizarPlacarAventuras = function()
+		tituloPlacar.Text = TEXTOS[idiomaMundo].placarTitulo
+		local feitas = jogadorDoPlacar and aventurasConcluidas[jogadorDoPlacar]
+		for chave, rotulo in pairs(linhasPlacar) do
+			if feitas and feitas[chave] then
+				rotulo.Text = "✓ " .. TEXTOS[idiomaMundo][chave]
+				rotulo.TextColor3 = Color3.fromRGB(120, 255, 140)
+			else
+				rotulo.Text = "○ " .. TEXTOS[idiomaMundo][chave]
+				rotulo.TextColor3 = Color3.fromRGB(255, 248, 220)
+			end
+		end
+		local mostrar = todasConcluidas(jogadorDoPlacar)
+		for _, p in ipairs(trofeuPecas) do
+			p.Transparency = mostrar and 0 or 1
+		end
+		brilhoTrofeu.Enabled = mostrar
+		bbTrofeu.Enabled = mostrar
+	end
+
+	local function confetesNoTrofeu()
+		for _ = 1, 80 do
+			local confete = parte("ConfeteTrofeu", Vector3.new(0.4, 0.4, 0.4),
+				PRACA + Vector3.new(math.random(-9, 9), math.random(11, 19), math.random(-9, 9)),
+				Color3.fromHSV(math.random(), 0.8, 1))
+			confete.Anchored = false
+			confete.CanCollide = false
+			Debris:AddItem(confete, 4)
+		end
+	end
+
+	marcarAventuraConcluida = function(jogador, chave)
+		if not aventurasConcluidas[jogador] then
+			aventurasConcluidas[jogador] = {}
+		end
+		local jaEstava = aventurasConcluidas[jogador][chave]
+		aventurasConcluidas[jogador][chave] = true
+		jogadorDoPlacar = jogador
+		atualizarPlacarAventuras()
+		if not jaEstava and todasConcluidas(jogador) and not trofeuCelebrado[jogador] then
+			trofeuCelebrado[jogador] = true
+			confetesNoTrofeu()
+			-- HUD um pouquinho depois, para nao apagar a mensagem de
+			-- vitoria da area que o jogador acabou de concluir
+			task.delay(3, function()
+				if garantirProgresso and jogador.Parent then
+					garantirProgresso(jogador).rotulo.Text = T(jogador, "trofeuHud")
+				end
+			end)
+		end
+	end
+
+	Players.PlayerAdded:Connect(function(jogador)
+		if not jogadorDoPlacar then
+			jogadorDoPlacar = jogador
+			atualizarPlacarAventuras()
+		end
+	end)
+	for _, jogador in ipairs(Players:GetPlayers()) do
+		if not jogadorDoPlacar then
+			jogadorDoPlacar = jogador
+		end
+	end
+	atualizarPlacarAventuras()
+end
+
 -- Os tres portais das aventuras, todos fora do eixo central para nao
 -- obstruir a vista da casinha e da placa de quem spawna.
 criarPortal(Vector3.new(-66, 0, -6), Color3.fromRGB(140, 200, 255), "nuvem",
@@ -492,6 +683,7 @@ do
 		ultimoIdioma[jogador] = agora
 		idiomaJogador[jogador] = idioma
 		idiomaMundo = idioma
+		jogadorDoPlacar = jogador -- placar passa a mostrar este jogador
 		atualizarTextosDinamicos()
 		if garantirProgresso then
 			local dados = garantirProgresso(jogador)
@@ -835,6 +1027,14 @@ end
 Players.PlayerRemoving:Connect(function(jogador)
 	progresso[jogador] = nil
 	idiomaJogador[jogador] = nil
+	aventurasConcluidas[jogador] = nil
+	trofeuCelebrado[jogador] = nil
+	if jogadorDoPlacar == jogador then
+		jogadorDoPlacar = nil
+		if atualizarPlacarAventuras then
+			atualizarPlacarAventuras()
+		end
+	end
 end)
 
 -- Comemoracao simples: pecinhas coloridas caindo sobre o jogador
@@ -1298,6 +1498,7 @@ vitoriaBoss = function()
 		if jogador.Character then
 			comemorar(jogador.Character)
 		end
+		marcarAventuraConcluida(jogador, "museu")
 	end
 	task.delay(9, function()
 		if boss.amigo then
@@ -2318,6 +2519,7 @@ do
 			if jogador.Character then
 				comemorar(jogador.Character)
 			end
+			marcarAventuraConcluida(jogador, "chaleira")
 		end
 		task.delay(11, function()
 			if geracao == aventura.geracao and aventura.fase == 4 then
@@ -2547,4 +2749,4 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-print("[Mundo da Nina e do Teo] v27 pronto: bilingue PT/EN, hub com 3 portais, area da Chaleira jogavel, " .. #girando .. " estacoes no museu + boss dragao!")
+print("[Mundo da Nina e do Teo] v28 pronto: placa alta, placar de aventuras e trofeu,  bilingue PT/EN, hub com 3 portais, area da Chaleira jogavel, " .. #girando .. " estacoes no museu + boss dragao!")
