@@ -1,6 +1,7 @@
--- Nina e Téo e o Museu das Pegadas - prototipo jogavel (v1)
--- Como usar: no Roblox Studio, crie um Script em ServerScriptService,
--- apague o conteudo dele, cole este arquivo inteiro e aperte Play.
+-- Mundo da Nina e do Teo (v10): hub central com portais para as
+-- aventuras de cada livro. Tudo num lugar so: hub na origem, Museu das
+-- Pegadas em x=400, Nuvem em x=-400, Chaleira em z=400.
+-- Como usar: Rojo sincroniza este script; aperte Play no Studio.
 -- Nao precisa montar nada no mapa: o cenario nasce deste script.
 
 local Players = game:GetService("Players")
@@ -28,11 +29,21 @@ local mundo = Instance.new("Folder")
 mundo.Name = "MuseuDasPegadas"
 mundo.Parent = workspace
 
+-- Areas do mundo: cada aventura vive longe das outras no mesmo mapa.
+-- deslocamentoAtual e somado em parte() durante a construcao de cada
+-- area (em tempo de jogo volta a zero, entao confetes/fogo usam
+-- posicoes reais do jogador).
+local OFFSET_MUSEU = Vector3.new(400, 0, 0)
+local OFFSET_NUVEM = Vector3.new(-400, 0, 0)
+local OFFSET_CHALEIRA = Vector3.new(0, 0, 400)
+local deslocamentoAtual = Vector3.zero
+local garantirProgresso -- definido na secao do HUD, usado pelos portais
+
 local function parte(nome, tamanho, posicao, cor, pai)
 	local p = Instance.new("Part")
 	p.Name = nome
 	p.Size = tamanho
-	p.Position = posicao
+	p.Position = posicao + deslocamentoAtual
 	p.Anchored = true
 	p.Color = cor
 	p.Material = Enum.Material.SmoothPlastic
@@ -41,6 +52,186 @@ local function parte(nome, tamanho, posicao, cor, pai)
 	p.Parent = pai or mundo
 	return p
 end
+
+
+-- Placas e portais -------------------------------------------------------
+
+local function placaComTexto(posicao, tamanho, texto, corFundo, corTexto)
+	local placa = parte("Placa", tamanho, posicao, corFundo)
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Front
+	gui.Parent = placa
+	local rotulo = Instance.new("TextLabel")
+	rotulo.Size = UDim2.fromScale(1, 1)
+	rotulo.BackgroundTransparency = 1
+	rotulo.Text = texto
+	rotulo.Font = Enum.Font.FredokaOne
+	rotulo.TextScaled = true
+	rotulo.TextColor3 = corTexto
+	rotulo.Parent = gui
+	return placa
+end
+
+local ultimoTeleporte = {} -- [jogador] = instante (debounce anti-ricochete)
+
+-- Portal: arco colorido com painel neon brilhante; tocar teleporta.
+-- posicao/destino em coordenadas do mundo (deslocamento deve ser zero).
+local function criarPortal(posicao, cor, textoPlaca, destino, olharPara, textoRotulo)
+	local grupo = {}
+	for _, lado in ipairs({ -1, 1 }) do
+		local pilar = parte("PortalPilar", Vector3.new(1.2, 9, 1.2), posicao + Vector3.new(lado * 3.4, 4.5, 0), cor)
+		table.insert(grupo, pilar)
+		local bola = parte("PortalBola", Vector3.new(1.8, 1.8, 1.8), posicao + Vector3.new(lado * 3.4, 9.4, 0), cor)
+		bola.Shape = Enum.PartType.Ball
+		bola.CanCollide = false
+	end
+	parte("PortalViga", Vector3.new(8.6, 1.2, 1.2), posicao + Vector3.new(0, 8.8, 0), cor)
+	local painel = parte("PortalPainel", Vector3.new(5.8, 8.2, 0.4), posicao + Vector3.new(0, 4.1, 0), cor)
+	painel.Material = Enum.Material.Neon
+	painel.Transparency = 0.45
+	painel.CanCollide = false
+	local brilho = Instance.new("ParticleEmitter")
+	brilho.Rate = 14
+	brilho.Lifetime = NumberRange.new(0.8, 1.6)
+	brilho.Speed = NumberRange.new(1, 2.5)
+	brilho.Size = NumberSequence.new(0.35)
+	brilho.Color = ColorSequence.new(cor)
+	brilho.Parent = painel
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.new(0, 380, 0, 60)
+	bb.StudsOffset = Vector3.new(0, 6.4, 0)
+	bb.AlwaysOnTop = true
+	bb.Parent = painel
+	local nomePortal = Instance.new("TextLabel")
+	nomePortal.Size = UDim2.fromScale(1, 1)
+	nomePortal.BackgroundTransparency = 1
+	nomePortal.Font = Enum.Font.FredokaOne
+	nomePortal.TextScaled = true
+	nomePortal.TextColor3 = Color3.new(1, 1, 1)
+	nomePortal.TextStrokeTransparency = 0.3
+	nomePortal.Text = textoPlaca
+	nomePortal.Parent = bb
+
+	painel.Touched:Connect(function(toque)
+		local personagem = toque.Parent
+		local jogador = personagem and Players:GetPlayerFromCharacter(personagem)
+		local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
+		if not jogador or not raiz then
+			return
+		end
+		local agora = os.clock()
+		if ultimoTeleporte[jogador] and agora - ultimoTeleporte[jogador] < 2 then
+			return
+		end
+		ultimoTeleporte[jogador] = agora
+		raiz.CFrame = CFrame.lookAt(destino, destino + olharPara)
+		raiz.AssemblyLinearVelocity = Vector3.zero
+		if textoRotulo and garantirProgresso then
+			local dados = garantirProgresso(jogador)
+			if textoRotulo == "CONTADOR" then
+				dados.rotulo.Text = "Pegadas encontradas: " .. dados.total .. "/" .. TOTAL
+			else
+				dados.rotulo.Text = textoRotulo
+			end
+		end
+	end)
+	return grupo
+end
+
+local TEXTO_HUB = "Bem-vindo ao Mundo da Nina e do Téo! Escolha um portal ✨"
+
+-- HUB: quintal central com casinha e os tres portais ---------------------
+
+parte("ChaoHub", Vector3.new(130, 1, 130), Vector3.new(0, -0.45, 0), Color3.fromRGB(125, 205, 115))
+
+-- Casinha fofa ao fundo
+do
+	local parede = Color3.fromRGB(255, 240, 210)
+	local telha = Color3.fromRGB(215, 95, 80)
+	parte("CasaParede", Vector3.new(26, 13, 18), Vector3.new(0, 6.5, 36), parede)
+	-- Telhado: duas aguas inclinadas
+	for _, lado in ipairs({ -1, 1 }) do
+		local agua = parte("CasaTelhado", Vector3.new(17, 0.8, 21), Vector3.new(lado * 6.8, 15.6, 36), telha)
+		agua.CFrame = CFrame.new(lado * 6.8, 15.6, 36) * CFrame.Angles(0, 0, math.rad(lado * -32))
+	end
+	parte("CasaChamine", Vector3.new(2.4, 5, 2.4), Vector3.new(8, 17.5, 38), Color3.fromRGB(170, 110, 90))
+	parte("CasaPorta", Vector3.new(4.6, 8, 0.5), Vector3.new(0, 4, 26.8), Color3.fromRGB(140, 95, 55))
+	local macaneta = parte("CasaMacaneta", Vector3.new(0.6, 0.6, 0.6), Vector3.new(1.6, 4, 26.4), Color3.fromRGB(255, 215, 60))
+	macaneta.Shape = Enum.PartType.Ball
+	for _, lado in ipairs({ -1, 1 }) do
+		local janela = parte("CasaJanela", Vector3.new(4.4, 4.4, 0.4), Vector3.new(lado * 8, 7.5, 26.9), Color3.fromRGB(170, 225, 255))
+		janela.Material = Enum.Material.Glass
+		janela.Transparency = 0.2
+		parte("CasaJanelaCruzV", Vector3.new(0.35, 4.4, 0.45), Vector3.new(lado * 8, 7.5, 26.85), Color3.fromRGB(140, 95, 55))
+		parte("CasaJanelaCruzH", Vector3.new(4.4, 0.35, 0.45), Vector3.new(lado * 8, 7.5, 26.85), Color3.fromRGB(140, 95, 55))
+	end
+end
+
+-- Placa principal do hub
+placaComTexto(Vector3.new(0, 8, 21), Vector3.new(30, 5, 1),
+	"MUNDO DA NINA E DO TÉO — Escolha uma aventura!",
+	Color3.fromRGB(150, 105, 65), Color3.fromRGB(255, 248, 220))
+parte("PlacaHubPosteEsq", Vector3.new(1, 7, 1), Vector3.new(-12, 3.5, 21), Color3.fromRGB(110, 75, 45))
+parte("PlacaHubPosteDir", Vector3.new(1, 7, 1), Vector3.new(12, 3.5, 21), Color3.fromRGB(110, 75, 45))
+
+-- Nascimento do jogador (no hub)
+local spawn = Instance.new("SpawnLocation")
+spawn.Name = "EntradaHub"
+spawn.Size = Vector3.new(8, 1, 8)
+spawn.Position = Vector3.new(0, 0.5, -30)
+spawn.Anchored = true
+spawn.Neutral = true
+spawn.Color = Color3.fromRGB(240, 225, 180)
+spawn.Material = Enum.Material.SmoothPlastic
+spawn.Parent = mundo
+
+-- Cerca simples do hub (com abertura atras do spawn)
+do
+	local corCerca = Color3.fromRGB(140, 95, 55)
+	local corPoste = Color3.fromRGB(110, 75, 45)
+	local function cercaHub(x1, z1, x2, z2)
+		local dx, dz = x2 - x1, z2 - z1
+		local comprimento = math.sqrt(dx * dx + dz * dz)
+		local meio = Vector3.new((x1 + x2) / 2, 0, (z1 + z2) / 2)
+		local yaw = math.atan2(dx, dz)
+		for _, altura in ipairs({ 1.2, 2.4 }) do
+			local travessa = parte("CercaHub", Vector3.new(0.35, 0.5, comprimento), meio + Vector3.new(0, altura, 0), corCerca)
+			travessa.CFrame = CFrame.new(meio + Vector3.new(0, altura, 0)) * CFrame.Angles(0, yaw, 0)
+		end
+		local postes = math.max(2, math.floor(comprimento / 7) + 1)
+		for i = 0, postes - 1 do
+			local t = i / (postes - 1)
+			parte("CercaHubPoste", Vector3.new(0.6, 3.2, 0.6), Vector3.new(x1 + dx * t, 1.6, z1 + dz * t), corPoste)
+		end
+	end
+	cercaHub(-52, -44, -8, -44)
+	cercaHub(8, -44, 52, -44)
+	cercaHub(-52, -44, -52, 48)
+	cercaHub(52, -44, 52, 48)
+	cercaHub(-52, 48, 52, 48)
+end
+
+-- Caminho de pedrinhas do spawn ate os portais
+for i = 0, 12 do
+	local pedra = parte("PedrinhaHub", Vector3.new(0.35, 3, 3),
+		Vector3.new(math.sin(i * 0.7) * 2.6, 0.2, -25 + i * 2.8), Color3.fromRGB(205, 195, 175))
+	pedra.Shape = Enum.PartType.Cylinder
+	pedra.CFrame = CFrame.new(pedra.Position) * CFrame.Angles(0, 0, math.rad(90))
+	pedra.CanCollide = false
+end
+
+-- Os tres portais das aventuras
+criarPortal(Vector3.new(-30, 0, 6), Color3.fromRGB(140, 200, 255), "☁️ A Nuvem que Espirrava",
+	OFFSET_NUVEM + Vector3.new(0, 3, -30), Vector3.new(0, 0, 1),
+	"☁️ A Nuvem que Espirrava — em breve! Volte pelo portal ✨")
+criarPortal(Vector3.new(0, 0, 10), Color3.fromRGB(255, 180, 90), "🐾 O Museu das Pegadas",
+	OFFSET_MUSEU + Vector3.new(0, 3, -40), Vector3.new(0, 0, 1), "CONTADOR")
+criarPortal(Vector3.new(30, 0, 6), Color3.fromRGB(255, 130, 110), "🐉 O Dragão da Chaleira",
+	OFFSET_CHALEIRA + Vector3.new(0, 3, -30), Vector3.new(0, 0, 1),
+	"🐉 O Dragão da Chaleira — em breve! Volte pelo portal ✨")
+
+-- A partir daqui, construcao da area do Museu (deslocada)
+deslocamentoAtual = OFFSET_MUSEU
 
 -- Chao do quintal-museu
 parte("Chao", Vector3.new(140, 1, 140), Vector3.new(0, -0.45, 0), Color3.fromRGB(120, 200, 110))
@@ -62,16 +253,17 @@ textoPlaca.TextScaled = true
 textoPlaca.TextColor3 = Color3.fromRGB(255, 248, 220)
 textoPlaca.Parent = guiPlaca
 
--- Nascimento do jogador
-local spawn = Instance.new("SpawnLocation")
-spawn.Name = "Entrada"
-spawn.Size = Vector3.new(8, 1, 8)
-spawn.Position = Vector3.new(0, 0.5, -42)
-spawn.Anchored = true
-spawn.Neutral = true
-spawn.Color = Color3.fromRGB(240, 225, 180)
-spawn.Material = Enum.Material.SmoothPlastic
-spawn.Parent = mundo
+-- Tapete de chegada do museu (o nascimento e no hub)
+local tapeteChegada = parte("ChegadaMuseu", Vector3.new(0.35, 9, 9), Vector3.new(0, 0.2, -40), Color3.fromRGB(240, 225, 180))
+tapeteChegada.Shape = Enum.PartType.Cylinder
+tapeteChegada.CFrame = CFrame.new(tapeteChegada.Position) * CFrame.Angles(0, 0, math.rad(90))
+tapeteChegada.CanCollide = false
+
+-- Portal de retorno ao hub (coordenadas do mundo: deslocamento zero)
+deslocamentoAtual = Vector3.zero
+criarPortal(OFFSET_MUSEU + Vector3.new(16, 0, -42), Color3.fromRGB(150, 220, 150), "🏠 Voltar ao quintal",
+	Vector3.new(0, 3, -18), Vector3.new(0, 0, 1), TEXTO_HUB)
+deslocamentoAtual = OFFSET_MUSEU
 
 -- Cenario do quintal: cerca, arvores, flores, caminho e lagoa ---------
 
@@ -86,7 +278,7 @@ local function trechoCerca(x1, z1, x2, z2)
 	local yaw = math.atan2(dx, dz)
 	for _, altura in ipairs({ 1.2, 2.4 }) do
 		local travessa = parte("CercaTravessa", Vector3.new(0.35, 0.5, comprimento), meio + Vector3.new(0, altura, 0), corMadeira)
-		travessa.CFrame = CFrame.new(meio + Vector3.new(0, altura, 0)) * CFrame.Angles(0, yaw, 0)
+		travessa.CFrame = CFrame.new(meio + Vector3.new(0, altura, 0) + deslocamentoAtual) * CFrame.Angles(0, yaw, 0)
 	end
 	local postes = math.max(2, math.floor(comprimento / 6) + 1)
 	for i = 0, postes - 1 do
@@ -105,7 +297,7 @@ trechoCerca(-58, 52, 58, 52) -- fundo
 local function arvore(x, z, escala)
 	local tronco = parte("ArvoreTronco", Vector3.new(7 * escala, 1.6 * escala, 1.6 * escala), Vector3.new(x, 3.5 * escala, z), corMadeiraEscura)
 	tronco.Shape = Enum.PartType.Cylinder
-	tronco.CFrame = CFrame.new(x, 3.5 * escala, z) * CFrame.Angles(0, 0, math.rad(90))
+	tronco.CFrame = CFrame.new(Vector3.new(x, 3.5 * escala, z) + deslocamentoAtual) * CFrame.Angles(0, 0, math.rad(90))
 	local copa = parte("ArvoreCopa", Vector3.new(9 * escala, 9 * escala, 9 * escala), Vector3.new(x, 10 * escala, z), Color3.fromRGB(70, 160, 80))
 	copa.Shape = Enum.PartType.Ball
 	copa.CanCollide = false
@@ -125,7 +317,7 @@ arvore(-16, 44, 0.9)
 -- Lagoa da Pati num canto
 local lagoa = parte("Lagoa", Vector3.new(0.4, 19, 19), Vector3.new(45, 0.25, -40), Color3.fromRGB(90, 180, 240))
 lagoa.Shape = Enum.PartType.Cylinder
-lagoa.CFrame = CFrame.new(45, 0.25, -40) * CFrame.Angles(0, 0, math.rad(90))
+lagoa.CFrame = CFrame.new(Vector3.new(45, 0.25, -40) + deslocamentoAtual) * CFrame.Angles(0, 0, math.rad(90))
 lagoa.CanCollide = false
 lagoa.Material = Enum.Material.Glass
 lagoa.Transparency = 0.25
@@ -165,7 +357,8 @@ for i, pos in ipairs(posicoesFlores) do
 end
 
 
--- Nina e Teo na entrada (NPCs de pecas, acenando) ------------------------
+-- Nina e Teo no HUB, recebendo quem chega (NPCs de pecas, acenando) -----
+deslocamentoAtual = Vector3.zero
 
 local acenando = {} -- { parte, pivo, deslocamento, fase }
 
@@ -197,7 +390,7 @@ end
 
 -- Nina, a capivara (a esquerda de quem entra, olhando para o spawn)
 do
-	local base = Vector3.new(-7.5, 0, -36)
+	local base = Vector3.new(-7.5, 0, -21)
 	local marrom = Color3.fromRGB(150, 105, 70)
 	local marromClaro = Color3.fromRGB(190, 145, 100)
 	local corpo = pecaNpc("NinaCorpo", Vector3.new(3.4, 2.6, 4.2), base + Vector3.new(0, 1.7, 0), marrom, Enum.PartType.Ball)
@@ -219,7 +412,7 @@ end
 
 -- Teo, o sapo (a direita de quem entra)
 do
-	local base = Vector3.new(7.5, 0, -36)
+	local base = Vector3.new(7.5, 0, -21)
 	local verde = Color3.fromRGB(85, 190, 95)
 	local verdeClaro = Color3.fromRGB(215, 245, 190)
 	local corpo = pecaNpc("TeoCorpo", Vector3.new(3, 2.7, 2.8), base + Vector3.new(0, 1.6, 0), verde, Enum.PartType.Ball)
@@ -255,7 +448,7 @@ local function criarHud(jogador)
 	rotulo.Font = Enum.Font.FredokaOne
 	rotulo.TextScaled = true
 	rotulo.TextColor3 = Color3.new(1, 1, 1)
-	rotulo.Text = "Pegadas encontradas: 0/" .. TOTAL
+	rotulo.Text = TEXTO_HUB
 	rotulo.Parent = gui
 
 	local canto = Instance.new("UICorner")
@@ -269,7 +462,7 @@ end
 local progresso = {} -- [jogador] = { encontradas = {[indice]=true}, total = n, rotulo = TextLabel }
 local iniciarBoss -- definido mais abaixo, chamado ao completar as 6 pegadas
 
-local function garantirProgresso(jogador)
+garantirProgresso = function(jogador)
 	if progresso[jogador] then
 		return progresso[jogador]
 	end
@@ -319,6 +512,7 @@ local function comemorar(personagem)
 end
 
 -- Estacoes de pegadas ---------------------------------------------------
+deslocamentoAtual = OFFSET_MUSEU
 
 local girando = {}
 
@@ -360,7 +554,7 @@ for indice, estacao in ipairs(ESTACOES) do
 		if forma then
 			p.Shape = forma
 		end
-		p.CFrame = CFrame.new(pontoPegada(dx, dz)) * CFrame.Angles(0, yawEstacao + (giroExtra or 0), 0)
+		p.CFrame = CFrame.new(pontoPegada(dx, dz) + deslocamentoAtual) * CFrame.Angles(0, yawEstacao + (giroExtra or 0), 0)
 		p.CanCollide = false
 		return p
 	end
@@ -468,7 +662,7 @@ for indice, estacao in ipairs(ESTACOES) do
 			centroTapete + Vector3.new(0, 0.22, 0),
 			coresTapetes[posicao]
 		)
-		tapete.CFrame = CFrame.new(centroTapete + Vector3.new(0, 0.22, 0)) * CFrame.Angles(0, yawTapete, 0)
+		tapete.CFrame = CFrame.new(centroTapete + Vector3.new(0, 0.22, 0) + deslocamentoAtual) * CFrame.Angles(0, yawTapete, 0)
 		tapete.CanCollide = false
 
 		local guiTapete = Instance.new("SurfaceGui")
@@ -659,7 +853,7 @@ local function posicaoSegmento(s, t)
 	local a = boss.angulo - s * 0.17
 	local raio = 38
 	local y = boss.altura + math.sin(t * 2.2 - s * 0.7) * 1.6
-	return Vector3.new(math.cos(a) * raio, y, math.sin(a) * raio * 0.78), a
+	return OFFSET_MUSEU + Vector3.new(math.cos(a) * raio, y, math.sin(a) * raio * 0.78), a
 end
 
 -- Pegada brilhante: pisar nela acalma o dragao
@@ -671,7 +865,7 @@ local function novaPegadaBrilhante()
 	if not boss.ativo or boss.amigo then
 		return
 	end
-	local ponto = PONTOS_PEGADA[math.random(1, #PONTOS_PEGADA)]
+	local ponto = OFFSET_MUSEU + PONTOS_PEGADA[math.random(1, #PONTOS_PEGADA)]
 	local pegada = parte("PegadaBrilhante", Vector3.new(0.5, 5.5, 5.5), ponto + Vector3.new(0, 0.35, 0), Color3.fromRGB(255, 215, 60))
 	pegada.Shape = Enum.PartType.Cylinder
 	pegada.CFrame = CFrame.new(ponto + Vector3.new(0, 0.35, 0)) * CFrame.Angles(0, 0, math.rad(90))
@@ -796,7 +990,7 @@ local function circuloDeFogo(geracao)
 	end
 	local centro = alvos[math.random(1, #alvos)]
 	centro = Vector3.new(
-		math.clamp(centro.X + math.random(-7, 7), -50, 50),
+		math.clamp(centro.X + math.random(-7, 7), OFFSET_MUSEU.X - 50, OFFSET_MUSEU.X + 50),
 		0,
 		math.clamp(centro.Z + math.random(-7, 7), -46, 44)
 	)
@@ -928,4 +1122,107 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-print("[Museu das Pegadas] v9 pronto: Nina e Teo na entrada, " .. #girando .. " estacoes organicas com pegadas desenhadas + boss dragao!")
+
+-- Areas "em breve": Nuvem e Chaleira -------------------------------------
+-- Cenarios tematicos simples para os portais ja funcionarem; as
+-- aventuras jogaveis vem nas proximas etapas.
+
+local flutuando = {} -- { parte, base, fase }
+
+local function areaEmBreve(offset, corChao, textoPlaca)
+	deslocamentoAtual = offset
+	parte("ChaoArea", Vector3.new(100, 1, 100), Vector3.new(0, -0.45, 0), corChao)
+	placaComTexto(Vector3.new(0, 7, 20), Vector3.new(26, 5, 1), textoPlaca,
+		Color3.fromRGB(150, 105, 65), Color3.fromRGB(255, 248, 220))
+	parte("PlacaAreaPosteEsq", Vector3.new(1, 6, 1), Vector3.new(-10, 3, 20), Color3.fromRGB(110, 75, 45))
+	parte("PlacaAreaPosteDir", Vector3.new(1, 6, 1), Vector3.new(10, 3, 20), Color3.fromRGB(110, 75, 45))
+	deslocamentoAtual = Vector3.zero
+	criarPortal(offset + Vector3.new(16, 0, -30), Color3.fromRGB(150, 220, 150), "🏠 Voltar ao quintal",
+		Vector3.new(0, 3, -18), Vector3.new(0, 0, 1), TEXTO_HUB)
+	deslocamentoAtual = offset
+end
+
+-- Nuvem que Espirrava: nuvenzinha fofa flutuando sobre o quintal
+do
+	areaEmBreve(OFFSET_NUVEM, Color3.fromRGB(150, 220, 170), "☁️ A Nuvem que Espirrava — Em breve!")
+	local branco = Color3.new(1, 1, 1)
+	local corpo = parte("NuvemCorpo", Vector3.new(15, 7, 10), Vector3.new(0, 13, 4), branco)
+	corpo.Shape = Enum.PartType.Ball
+	corpo.CanCollide = false
+	table.insert(flutuando, { parte = corpo, base = corpo.Position, fase = 0 })
+	for _, desloc in ipairs({ Vector3.new(-6, -1, 0), Vector3.new(6, -1, 0), Vector3.new(0, 2.5, -1) }) do
+		local bolota = parte("NuvemBolota", Vector3.new(8, 6, 8), Vector3.new(0, 13, 4) + desloc, branco)
+		bolota.Shape = Enum.PartType.Ball
+		bolota.CanCollide = false
+		table.insert(flutuando, { parte = bolota, base = bolota.Position, fase = 0 })
+	end
+	for _, lado in ipairs({ -1, 1 }) do
+		local olho = parte("NuvemOlho", Vector3.new(0.9, 1.3, 0.9), Vector3.new(lado * 2.6, 13.6, -0.7), Color3.fromRGB(40, 40, 60))
+		olho.Shape = Enum.PartType.Ball
+		olho.CanCollide = false
+		table.insert(flutuando, { parte = olho, base = olho.Position, fase = 0 })
+		local bochecha = parte("NuvemBochecha", Vector3.new(1.7, 1, 0.7), Vector3.new(lado * 4.6, 12.3, -0.2), Color3.fromRGB(255, 180, 195))
+		bochecha.Shape = Enum.PartType.Ball
+		bochecha.CanCollide = false
+		table.insert(flutuando, { parte = bochecha, base = bochecha.Position, fase = 0 })
+	end
+	local boquinha = parte("NuvemBoquinha", Vector3.new(1.4, 1.4, 0.7), Vector3.new(0, 12.2, -0.9), Color3.fromRGB(90, 60, 70))
+	boquinha.Shape = Enum.PartType.Ball
+	boquinha.CanCollide = false
+	table.insert(flutuando, { parte = boquinha, base = boquinha.Position, fase = 0 })
+end
+
+-- Dragao da Chaleira: chaleira gigante com o Brasa espiando
+do
+	areaEmBreve(OFFSET_CHALEIRA, Color3.fromRGB(245, 215, 160), "🐉 O Dragão da Chaleira — Em breve!")
+	local metal = Color3.fromRGB(200, 90, 80)
+	local corpo = parte("ChaleiraCorpo", Vector3.new(16, 13, 16), Vector3.new(0, 6.5, 6), metal)
+	corpo.Shape = Enum.PartType.Ball
+	local tampa = parte("ChaleiraTampa", Vector3.new(7, 2.4, 7), Vector3.new(3.5, 13.6, 6), Color3.fromRGB(170, 70, 60))
+	tampa.Shape = Enum.PartType.Ball
+	tampa.CFrame = CFrame.new(tampa.Position) * CFrame.Angles(0, 0, math.rad(24))
+	-- Bico curvo (cilindro inclinado) e alca (tres pedacos)
+	local bico = parte("ChaleiraBico", Vector3.new(9, 2.6, 2.6), Vector3.new(-9.5, 8.5, 6), metal)
+	bico.Shape = Enum.PartType.Cylinder
+	bico.CFrame = CFrame.new(bico.Position) * CFrame.Angles(0, 0, math.rad(55))
+	parte("ChaleiraAlcaTopo", Vector3.new(1.4, 1.4, 9), Vector3.new(10.5, 12.5, 6), Color3.fromRGB(110, 75, 45))
+	for _, lado in ipairs({ -1, 1 }) do
+		parte("ChaleiraAlcaLado", Vector3.new(1.4, 6, 1.4), Vector3.new(10.5, 9.5, 6 + lado * 4), Color3.fromRGB(110, 75, 45))
+	end
+	for i, dx in ipairs({ -4.5, 0, 4.5 }) do
+		local bolinha = parte("ChaleiraBolinha", Vector3.new(2.2, 2.2, 1), Vector3.new(dx, 5.5, -1.6), Color3.fromRGB(255, 235, 190))
+		bolinha.Shape = Enum.PartType.Ball
+		bolinha.CanCollide = false
+	end
+	-- Brasa espiando de dentro (cabecinha verde com chifres e asinhas)
+	local verde = Color3.fromRGB(95, 200, 130)
+	local cabeca = parte("BrasaCabeca", Vector3.new(5.2, 4.6, 4.8), Vector3.new(-1.5, 14.2, 6), verde)
+	cabeca.Shape = Enum.PartType.Ball
+	cabeca.CanCollide = false
+	table.insert(flutuando, { parte = cabeca, base = cabeca.Position, fase = 1.2 })
+	parte("BrasaFocinho", Vector3.new(3, 2.2, 2.4), Vector3.new(-1.5, 13.4, 3.4), Color3.fromRGB(190, 240, 200)).Shape = Enum.PartType.Ball
+	for _, lado in ipairs({ -1, 1 }) do
+		local olho = parte("BrasaOlho", Vector3.new(0.85, 0.85, 0.85), Vector3.new(-1.5 + lado * 1.5, 15.1, 3.9), Color3.fromRGB(35, 35, 45))
+		olho.Shape = Enum.PartType.Ball
+		olho.CanCollide = false
+		local chifre = parte("BrasaChifre", Vector3.new(2.6, 0.7, 0.7), Vector3.new(-1.5 + lado * 1.7, 17.2, 6.6), Color3.fromRGB(240, 225, 190))
+		chifre.Shape = Enum.PartType.Cylinder
+		chifre.CFrame = CFrame.new(chifre.Position) * CFrame.Angles(0, 0, math.rad(90 + lado * 18))
+		chifre.CanCollide = false
+		local asa = parte("BrasaAsa", Vector3.new(4.6, 3.2, 0.5), Vector3.new(-1.5 + lado * 4.6, 14.6, 7.6), Color3.fromRGB(255, 190, 120))
+		asa.CFrame = CFrame.new(asa.Position) * CFrame.Angles(0, math.rad(lado * -28), math.rad(lado * 22))
+		asa.CanCollide = false
+	end
+end
+
+deslocamentoAtual = Vector3.zero
+
+-- Nuvem e Brasa flutuando de leve
+RunService.Heartbeat:Connect(function()
+	local t = os.clock()
+	for _, item in ipairs(flutuando) do
+		item.parte.Position = item.base + Vector3.new(0, math.sin(t * 1.4 + item.fase) * 0.7, 0)
+	end
+end)
+
+print("[Mundo da Nina e do Teo] v10 pronto: hub com 3 portais (Nuvem, Museu, Chaleira), " .. #girando .. " estacoes no museu + boss dragao!")
