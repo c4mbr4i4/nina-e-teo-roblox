@@ -237,7 +237,7 @@ local function criarPortal(posicao, cor, chavePlaca, destino, olharPara, chaveRo
 	brilho.Color = ColorSequence.new(cor)
 	brilho.Parent = painel
 	local bb = Instance.new("BillboardGui")
-	bb.Size = UDim2.new(0, 300, 0, 50)
+	bb.Size = UDim2.new(0, 210, 0, 36)
 	-- Bem acima do arco (topo ~10.3): painel em y=4.1 + 8.4 = 12.5
 	bb.StudsOffset = Vector3.new(0, 8.4, 0)
 	bb.AlwaysOnTop = true
@@ -1498,7 +1498,7 @@ do
 	trechoCerca(-58, 52, 58, 52)
 	arvore(-48, 38, 1.1)
 	arvore(48, 40, 1)
-	arvore(-50, -36, 0.95)
+	arvore(-52, -12, 0.95) -- longe do portal de voltar (-50,-40)
 	arvore(50, 6, 1.05)
 
 	-- Portaozinho onde a Sol aparece
@@ -1572,30 +1572,71 @@ do
 		table.insert(brasaGrupo, { parte = p, desloc = desloc })
 		return p
 	end
-	local verdeBrasa = Color3.fromRGB(95, 200, 130)
-	local brasaCabeca = pecaBrasa("BrasaCabeca", Vector3.new(3.4, 3, 3.2), Vector3.new(0, 2.6, 0), verdeBrasa, Enum.PartType.Ball)
-	pecaBrasa("BrasaCorpo", Vector3.new(3, 3.2, 3), Vector3.new(0, 0, 0.3), verdeBrasa, Enum.PartType.Ball)
-	pecaBrasa("BrasaBarriga", Vector3.new(2, 2.4, 1.2), Vector3.new(0, -0.2, -1.3), Color3.fromRGB(255, 240, 200), Enum.PartType.Ball)
-	pecaBrasa("BrasaFocinho", Vector3.new(2, 1.4, 1.6), Vector3.new(0, 2.1, -1.7), Color3.fromRGB(190, 240, 200), Enum.PartType.Ball)
+	local verdeBrasa = Color3.fromRGB(80, 190, 120)
+	local verdeEscuro = Color3.fromRGB(45, 145, 90)
+	local cremeBrasa = Color3.fromRGB(255, 240, 200)
+	local laranjaBrasa = Color3.fromRGB(255, 160, 80)
+	-- Corpo oval + cabeca separada por pescoco (nao vira uma bola so)
+	pecaBrasa("BrasaCorpo", Vector3.new(3.2, 3.6, 3.4), Vector3.new(0, -0.2, 0.4), verdeBrasa, Enum.PartType.Ball)
+	pecaBrasa("BrasaPescoco", Vector3.new(1.9, 1.8, 1.9), Vector3.new(0, 1.7, -0.2), verdeBrasa, Enum.PartType.Ball)
+	local brasaCabeca = pecaBrasa("BrasaCabeca", Vector3.new(3.6, 3.1, 3.3), Vector3.new(0, 3.1, -0.3), verdeBrasa, Enum.PartType.Ball)
+	-- Barriga clara segmentada
+	for i = 0, 2 do
+		pecaBrasa("BrasaBarriga", Vector3.new(2.1 - i * 0.25, 0.95, 1.1),
+			Vector3.new(0, -1.25 + i * 1.05, -1.35 + i * 0.12), cremeBrasa, Enum.PartType.Ball)
+	end
+	-- Focinho claro saliente, narinas e sorrisinho
+	pecaBrasa("BrasaFocinho", Vector3.new(2.3, 1.5, 1.9), Vector3.new(0, 2.55, -1.95), Color3.fromRGB(185, 240, 195), Enum.PartType.Ball)
+	pecaBrasa("BrasaQueixo", Vector3.new(1.7, 0.8, 1.4), Vector3.new(0, 1.95, -1.8), cremeBrasa, Enum.PartType.Ball)
 	for _, lado in ipairs({ -1, 1 }) do
-		pecaBrasa("BrasaOlho", Vector3.new(0.6, 0.6, 0.6), Vector3.new(lado * 1, 3.1, -1.5), Color3.fromRGB(35, 35, 45), Enum.PartType.Ball)
-		pecaBrasa("BrasaBochecha", Vector3.new(0.8, 0.55, 0.4), Vector3.new(lado * 1.55, 2.3, -1.3), Color3.fromRGB(255, 170, 150), Enum.PartType.Ball)
-		local chifre = pecaBrasa("BrasaChifre", Vector3.new(1.9, 0.55, 0.55), Vector3.new(lado * 1.1, 4.4, 0.5), Color3.fromRGB(240, 225, 190), Enum.PartType.Cylinder)
-		chifre.CFrame = CFrame.new(chifre.Position) * CFrame.Angles(0, 0, math.rad(90 + lado * 20))
-		local asa = pecaBrasa("BrasaAsa", Vector3.new(3.4, 2.4, 0.4), Vector3.new(lado * 2.7, 1.4, 1.2), Color3.fromRGB(255, 190, 120))
-		asa.CFrame = CFrame.new(asa.Position) * CFrame.Angles(0, math.rad(lado * -28), math.rad(lado * 24))
-		pecaBrasa("BrasaPata", Vector3.new(0.9, 0.9, 1.3), Vector3.new(lado * 1.1, -1.8, -0.7), verdeBrasa, Enum.PartType.Ball)
+		pecaBrasa("BrasaNarina", Vector3.new(0.34, 0.34, 0.3), Vector3.new(lado * 0.55, 2.95, -2.75), verdeEscuro, Enum.PartType.Ball)
+		-- Olhoes brancos com pupila e brilho
+		pecaBrasa("BrasaOlhoBranco", Vector3.new(1.05, 1.25, 0.7), Vector3.new(lado * 1.05, 3.75, -1.65), Color3.new(1, 1, 1), Enum.PartType.Ball)
+		pecaBrasa("BrasaOlho", Vector3.new(0.55, 0.7, 0.4), Vector3.new(lado * 1.05, 3.7, -2.0), Color3.fromRGB(35, 35, 45), Enum.PartType.Ball)
+		pecaBrasa("BrasaOlhoBrilho", Vector3.new(0.22, 0.22, 0.2), Vector3.new(lado * 0.88, 3.95, -2.18), Color3.new(1, 1, 1), Enum.PartType.Ball)
+		pecaBrasa("BrasaBochecha", Vector3.new(0.95, 0.6, 0.4), Vector3.new(lado * 1.7, 2.85, -1.45), Color3.fromRGB(255, 160, 145), Enum.PartType.Ball)
+		-- Chifre redondo curvado (dois segmentos bege)
+		local chifre = pecaBrasa("BrasaChifre", Vector3.new(1.7, 0.62, 0.62), Vector3.new(lado * 1.25, 4.95, 0.35), Color3.fromRGB(245, 230, 195), Enum.PartType.Cylinder)
+		chifre.CFrame = CFrame.new(chifre.Position) * CFrame.Angles(math.rad(-18), 0, math.rad(90 + lado * 28))
+		pecaBrasa("BrasaChifrePonta", Vector3.new(0.62, 0.62, 0.62), Vector3.new(lado * 1.85, 5.55, 0.65), Color3.fromRGB(245, 230, 195), Enum.PartType.Ball)
+		-- Orelhinha de dragao
+		local orelha = pecaBrasa("BrasaOrelha", Vector3.new(1.5, 1.1, 0.3), Vector3.new(lado * 2.0, 3.9, 0.2), laranjaBrasa, Enum.PartType.Ball)
+		orelha.CFrame = CFrame.new(orelha.Position) * CFrame.Angles(0, math.rad(lado * -35), math.rad(lado * 30))
+		-- Asa grande levantada nas costas: membrana + bracinho
+		local asa = pecaBrasa("BrasaAsa", Vector3.new(4.2, 3.0, 0.35), Vector3.new(lado * 3.1, 2.2, 1.5), laranjaBrasa, Enum.PartType.Ball)
+		asa.CFrame = CFrame.new(asa.Position) * CFrame.Angles(math.rad(-12), math.rad(lado * -30), math.rad(lado * 38))
+		local asaBraco = pecaBrasa("BrasaAsaBraco", Vector3.new(3.6, 0.55, 0.55), Vector3.new(lado * 2.5, 3.1, 1.3), verdeEscuro, Enum.PartType.Cylinder)
+		asaBraco.CFrame = CFrame.new(asaBraco.Position) * CFrame.Angles(0, math.rad(lado * -25), math.rad(90 + lado * 42))
+		-- Bracinho com maozinha e pezinho com dedinhos
+		local braco = pecaBrasa("BrasaBraco", Vector3.new(1.9, 0.65, 0.65), Vector3.new(lado * 1.95, 0.35, -0.9), verdeBrasa, Enum.PartType.Cylinder)
+		braco.CFrame = CFrame.new(braco.Position) * CFrame.Angles(math.rad(20), 0, math.rad(90 + lado * 55))
+		pecaBrasa("BrasaMao", Vector3.new(0.85, 0.85, 0.85), Vector3.new(lado * 2.55, -0.35, -1.25), verdeBrasa, Enum.PartType.Ball)
+		pecaBrasa("BrasaPe", Vector3.new(1.15, 0.8, 1.7), Vector3.new(lado * 1.25, -2.05, -1.0), verdeEscuro, Enum.PartType.Ball)
+		for d = -1, 1 do
+			pecaBrasa("BrasaDedoPe", Vector3.new(0.38, 0.38, 0.55),
+				Vector3.new(lado * 1.25 + d * 0.42, -2.2, -1.95), cremeBrasa, Enum.PartType.Ball)
+		end
 	end
-	-- Cauda enrolada nas patas (anel de esferas)
-	for i = 0, 7 do
-		local a = i / 8 * math.pi * 2
-		pecaBrasa("BrasaCauda", Vector3.new(0.85, 0.85, 0.85),
-			Vector3.new(math.cos(a) * 1.9, -2 + math.sin(i * 1.3) * 0.15, math.sin(a) * 1.9 - 0.3),
-			Color3.fromRGB(75, 180, 115), Enum.PartType.Ball)
+	-- Espinhos laranja no dorso (cabeca ate a cauda)
+	for i = 0, 4 do
+		local espinho = pecaBrasa("BrasaEspinho", Vector3.new(0.75, 1.15 - i * 0.12, 0.4),
+			Vector3.new(0, 4.75 - i * 1.35, 0.55 + i * 0.42), laranjaBrasa, Enum.PartType.Ball)
+		espinho.CFrame = CFrame.new(espinho.Position) * CFrame.Angles(math.rad(18 + i * 8), 0, 0)
 	end
+	-- Cauda grossa enrolada ao lado, visivel de frente, ponta em leque
+	for i = 0, 9 do
+		local a = i / 9 * math.pi * 1.55
+		local raio = 2.5 - i * 0.1
+		pecaBrasa("BrasaCauda", Vector3.new(1.05 - i * 0.05, 1.05 - i * 0.05, 1.05 - i * 0.05),
+			Vector3.new(1.4 + math.cos(a) * raio, -2.15 + math.sin(i * 0.9) * 0.18, 0.9 + math.sin(a) * raio * 0.8),
+			verdeEscuro, Enum.PartType.Ball)
+	end
+	local pontaCaudaBrasa = pecaBrasa("BrasaCaudaPonta", Vector3.new(1.7, 1.5, 0.4),
+		Vector3.new(3.6, -1.55, -1.15), laranjaBrasa, Enum.PartType.Ball)
+	pontaCaudaBrasa.CFrame = CFrame.new(pontaCaudaBrasa.Position) * CFrame.Angles(0, math.rad(-30), math.rad(-25))
 	-- Balao do Brasa (texto muda por ato, sempre no idioma selecionado)
 	local bbBrasa = Instance.new("BillboardGui")
-	bbBrasa.Size = UDim2.new(0, 360, 0, 64)
+	bbBrasa.Size = UDim2.new(0, 230, 0, 46)
 	bbBrasa.StudsOffset = Vector3.new(0, 4.2, 0)
 	bbBrasa.AlwaysOnTop = false
 	bbBrasa.MaxDistance = 90
@@ -1706,8 +1747,8 @@ do
 	luzSoprar.Range = 16
 	luzSoprar.Parent = tapeteSoprar
 	local bbSoprar = Instance.new("BillboardGui")
-	bbSoprar.Size = UDim2.new(0, 280, 0, 72)
-	bbSoprar.StudsOffset = Vector3.new(0, 3.4, 0)
+	bbSoprar.Size = UDim2.new(0, 140, 0, 38)
+	bbSoprar.StudsOffset = Vector3.new(0, 2.6, 0)
 	bbSoprar.AlwaysOnTop = true
 	bbSoprar.MaxDistance = 100
 	bbSoprar.Parent = tapeteSoprar
@@ -1749,7 +1790,7 @@ do
 	pecaSol("SolGeleia1", Vector3.new(0.9, 1.1, 0.9), solBase + Vector3.new(2.1, 2.7, -0.8), Color3.fromRGB(200, 60, 90), Enum.PartType.Cylinder)
 	pecaSol("SolGeleia2", Vector3.new(0.9, 1.1, 0.9), solBase + Vector3.new(3.2, 2.7, -0.8), Color3.fromRGB(240, 160, 60), Enum.PartType.Cylinder)
 	local bbSol = Instance.new("BillboardGui")
-	bbSol.Size = UDim2.new(0, 260, 0, 56)
+	bbSol.Size = UDim2.new(0, 165, 0, 38)
 	bbSol.StudsOffset = Vector3.new(0, 4.6, 0)
 	bbSol.MaxDistance = 90
 	bbSol.Enabled = false
@@ -1793,7 +1834,7 @@ do
 		ancora.CanCollide = false
 		ancora.Transparency = 1
 		local bbItem = Instance.new("BillboardGui")
-		bbItem.Size = UDim2.new(0, 240, 0, 58)
+		bbItem.Size = UDim2.new(0, 125, 0, 32)
 		bbItem.AlwaysOnTop = true
 		bbItem.MaxDistance = 120
 		bbItem.Enabled = false
@@ -2375,4 +2416,4 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-print("[Mundo da Nina e do Teo] v20 pronto: bilingue PT/EN, hub com 3 portais, area da Chaleira jogavel, " .. #girando .. " estacoes no museu + boss dragao!")
+print("[Mundo da Nina e do Teo] v21 pronto: bilingue PT/EN, hub com 3 portais, area da Chaleira jogavel, " .. #girando .. " estacoes no museu + boss dragao!")
