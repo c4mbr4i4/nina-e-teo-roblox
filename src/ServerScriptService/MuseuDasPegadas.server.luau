@@ -1516,17 +1516,39 @@ do
 		table.insert(chaleiraGrupo, { parte = p, base = posicao })
 		return p
 	end
-	local metal = Color3.fromRGB(200, 90, 80)
-	pecaChaleira("ChaleiraCorpo", Vector3.new(15, 12, 15), Vector3.new(0, 6, 8), metal, Enum.PartType.Ball)
-	local tampa = pecaChaleira("ChaleiraTampa", Vector3.new(6.5, 2.2, 6.5), Vector3.new(0, 12.4, 8), Color3.fromRGB(170, 70, 60), Enum.PartType.Ball)
-	local bico = pecaChaleira("ChaleiraBico", Vector3.new(8.5, 2.4, 2.4), Vector3.new(-9, 8, 8), metal, Enum.PartType.Cylinder)
-	bico.CFrame = CFrame.new(bico.Position) * CFrame.Angles(0, 0, math.rad(55))
-	pecaChaleira("ChaleiraAlcaTopo", Vector3.new(1.3, 1.3, 8.5), Vector3.new(9.8, 11.5, 8), corMadeiraEscura)
-	for _, lado in ipairs({ -1, 1 }) do
-		pecaChaleira("ChaleiraAlcaLado", Vector3.new(1.3, 5.5, 1.3), Vector3.new(9.8, 8.8, 8 + lado * 3.8), corMadeiraEscura)
+	local metal = Color3.fromRGB(205, 85, 70)
+	local metalEscuro = Color3.fromRGB(165, 60, 52)
+	-- Base plana + corpo bojudo achatado + gargalo
+	local baseChaleira = pecaChaleira("ChaleiraBase", Vector3.new(1.6, 12.5, 12.5), Vector3.new(0, 0.8, 8), metalEscuro, Enum.PartType.Cylinder)
+	baseChaleira.CFrame = CFrame.new(baseChaleira.Position) * CFrame.Angles(0, 0, math.rad(90))
+	pecaChaleira("ChaleiraCorpo", Vector3.new(16, 10.5, 16), Vector3.new(0, 5.6, 8), metal, Enum.PartType.Ball)
+	pecaChaleira("ChaleiraBarriga", Vector3.new(13, 7, 13), Vector3.new(0, 3.6, 8), metal, Enum.PartType.Ball)
+	local gargalo = pecaChaleira("ChaleiraGargalo", Vector3.new(2.2, 8.6, 8.6), Vector3.new(0, 10.6, 8), metalEscuro, Enum.PartType.Cylinder)
+	gargalo.CFrame = CFrame.new(gargalo.Position) * CFrame.Angles(0, 0, math.rad(90))
+	-- Tampa em cupula com pegador redondo (grupo que pula no Ato 1)
+	local tampaPecas = {}
+	local tampa = pecaChaleira("ChaleiraTampa", Vector3.new(8.2, 2.6, 8.2), Vector3.new(0, 12.2, 8), metalEscuro, Enum.PartType.Ball)
+	table.insert(tampaPecas, { parte = tampa, desloc = Vector3.zero })
+	local pegador = pecaChaleira("ChaleiraPegador", Vector3.new(2.2, 2.2, 2.2), Vector3.new(0, 14.1, 8), corMadeiraEscura, Enum.PartType.Ball)
+	table.insert(tampaPecas, { parte = pegador, desloc = Vector3.new(0, 1.9, 0) })
+	-- Bico curvo para cima (3 cilindros em angulo crescente, lado esquerdo)
+	local bico1 = pecaChaleira("ChaleiraBicoBase", Vector3.new(6, 3.4, 3.4), Vector3.new(-8.2, 5.2, 8), metal, Enum.PartType.Cylinder)
+	bico1.CFrame = CFrame.new(bico1.Position) * CFrame.Angles(0, 0, math.rad(115))
+	local bico2 = pecaChaleira("ChaleiraBicoMeio", Vector3.new(5.4, 2.7, 2.7), Vector3.new(-11.2, 7.6, 8), metal, Enum.PartType.Cylinder)
+	bico2.CFrame = CFrame.new(bico2.Position) * CFrame.Angles(0, 0, math.rad(135))
+	local bico3 = pecaChaleira("ChaleiraBicoPonta", Vector3.new(3.6, 2.1, 2.1), Vector3.new(-12.6, 10.2, 8), metalEscuro, Enum.PartType.Cylinder)
+	bico3.CFrame = CFrame.new(bico3.Position) * CFrame.Angles(0, 0, math.rad(158))
+	-- Alca larga em arco por cima (segmentos seguindo um semicirculo)
+	for i = 0, 8 do
+		local a = math.pi * (i / 8)
+		local hx = math.cos(a) * 8.6
+		local hy = 9.5 + math.sin(a) * 6.4
+		local seg = pecaChaleira("ChaleiraAlca", Vector3.new(3.4, 1.25, 1.25), Vector3.new(hx, hy, 8), corMadeiraEscura, Enum.PartType.Cylinder)
+		seg.CFrame = CFrame.new(seg.Position) * CFrame.Angles(0, 0, a + math.pi / 2)
 	end
-	for _, dx in ipairs({ -4.2, 0, 4.2 }) do
-		local bolinha = pecaChaleira("ChaleiraBolinha", Vector3.new(2, 2, 1), Vector3.new(dx, 5, 1.2), Color3.fromRGB(255, 235, 190), Enum.PartType.Ball)
+	-- Tres bolinhas grandes na lateral (como no livro)
+	for _, dx in ipairs({ -4.4, 0, 4.4 }) do
+		local bolinha = pecaChaleira("ChaleiraBolinha", Vector3.new(2.3, 2.3, 1.1), Vector3.new(dx, 5.4, 0.6), Color3.fromRGB(255, 235, 190), Enum.PartType.Ball)
 		bolinha.CanCollide = false
 	end
 
@@ -1794,7 +1816,7 @@ do
 	rotuloEstrela.Parent = bbEstrela
 
 	deslocamentoAtual = Vector3.zero
-	criarPortal(OFFSET_CHALEIRA + Vector3.new(16, 0, -38), Color3.fromRGB(150, 220, 150), "voltar",
+	criarPortal(OFFSET_CHALEIRA + Vector3.new(26, 0, -16), Color3.fromRGB(150, 220, 150), "voltar",
 		Vector3.new(0, 3, -104), Vector3.new(0, 0, 1), "boasVindas")
 
 	-- Estado da aventura (compartilhado no servidor, como o boss)
@@ -1862,8 +1884,10 @@ do
 			item.parte.Transparency = 1
 		end
 		-- Tampa de volta no lugar
-		tampa.Position = OFFSET_CHALEIRA + Vector3.new(0, 12.4, 8)
-		tampa.CFrame = CFrame.new(tampa.Position)
+		for _, tp in ipairs(tampaPecas) do
+			tp.parte.Position = OFFSET_CHALEIRA + Vector3.new(0, 12.2, 8) + tp.desloc
+			tp.parte.CFrame = CFrame.new(tp.parte.Position)
+		end
 		itemTextoBrasa.chave = "brasaOi"
 		atualizarTextosDinamicos()
 	end
@@ -1955,8 +1979,11 @@ do
 				local para = OFFSET_CHALEIRA + Vector3.new(11, 1.2, 2)
 				for i = 1, 24 do
 					local t = i / 24
-					tampa.CFrame = CFrame.new(de:Lerp(para, t) + Vector3.new(0, math.sin(t * math.pi) * 8, 0))
-						* CFrame.Angles(0, 0, t * math.pi * 1.5)
+					local centroTampa = de:Lerp(para, t) + Vector3.new(0, math.sin(t * math.pi) * 8, 0)
+					for _, tp in ipairs(tampaPecas) do
+						tp.parte.CFrame = CFrame.new(centroTampa + tp.desloc)
+							* CFrame.Angles(0, 0, t * math.pi * 1.5)
+					end
 					task.wait(0.04)
 				end
 			end)
@@ -1977,8 +2004,8 @@ do
 	end
 
 	-- Zona de chegada/perto da chaleira dispara a aventura
-	local zonaIntro = parte("ZonaIntroChaleira", Vector3.new(26, 8, 30),
-		OFFSET_CHALEIRA + Vector3.new(0, 4, -24), Color3.fromRGB(255, 205, 120))
+	local zonaIntro = parte("ZonaIntroChaleira", Vector3.new(48, 12, 52),
+		OFFSET_CHALEIRA + Vector3.new(0, 5, -6), Color3.fromRGB(255, 205, 120))
 	zonaIntro.Transparency = 1
 	zonaIntro.CanCollide = false
 	zonaIntro.CanQuery = false
@@ -2106,6 +2133,16 @@ do
 			local destino = brasaCentro + item.desloc + Vector3.new(0, bob, 0)
 			item.parte.CFrame = CFrame.new(destino) * (atual - atual.Position)
 		end
+		-- Gatilho robusto do Ato 1: proximidade da chaleira, sem depender de Touched
+		if aventura.fase == 0 then
+			for _, jogador in ipairs(Players:GetPlayers()) do
+				local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
+				if raiz and (raiz.Position - (OFFSET_CHALEIRA + Vector3.new(0, 3, 8))).Magnitude < 30 then
+					iniciarIntro(jogador)
+					break
+				end
+			end
+		end
 		if tremendo then
 			local sacode = math.sin(t * 42) * 0.35
 			for _, item in ipairs(chaleiraGrupo) do
@@ -2125,4 +2162,4 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-print("[Mundo da Nina e do Teo] v17 pronto: bilingue PT/EN, hub com 3 portais, area da Chaleira jogavel, " .. #girando .. " estacoes no museu + boss dragao!")
+print("[Mundo da Nina e do Teo] v18 pronto: bilingue PT/EN, hub com 3 portais, area da Chaleira jogavel, " .. #girando .. " estacoes no museu + boss dragao!")
