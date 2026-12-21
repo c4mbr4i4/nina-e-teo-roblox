@@ -1,4 +1,4 @@
--- Mundo da Nina e do Teo (v66 bilingue PT/EN): hub central com 6 portais
+-- Mundo da Nina e do Teo (v67 bilingue PT/EN): hub central com 6 portais
 -- para as aventuras de cada livro. Tudo num lugar so: hub na origem,
 -- Museu x=1200, Nuvem x=-1200, Chaleira z=1200, Semente z=-1200,
 -- Biblioteca (1200,1200), Baile (-1200,1200) (bem longe
@@ -1681,8 +1681,8 @@ for indice, estacao in ipairs(ESTACOES) do
 	-- PEGADA ENORME e simples sobre o painel inclinado claro (v65):
 	-- forma classica almofada + dedos, distinta e obvia por animal.
 	-- Discos/blocos planos grossos (nada de Ball achatada).
-	local function pegadaDisco(d, dx, dz, cor)
-		local pos = posPainel(dx, dz)
+	local function pegadaDisco(d, dx, dz, cor, elevacao)
+		local pos = posPainel(dx, dz, elevacao)
 		local p = parte("PegadaGigante" .. indice, Vector3.new(0.55, d, d), pos, cor, Enum.PartType.Cylinder)
 		p.CFrame = CFrame.new(pos + deslocamentoAtual)
 			* CFrame.Angles(0, yawEstacao, 0) * CFrame.Angles(INCLINACAO, 0, 0)
@@ -1691,8 +1691,8 @@ for indice, estacao in ipairs(ESTACOES) do
 		p.CanTouch = false
 		return p
 	end
-	local function pegadaBloco(larg, comp, dx, dz, cor, giro)
-		local pos = posPainel(dx, dz)
+	local function pegadaBloco(larg, comp, dx, dz, cor, giro, elevacao)
+		local pos = posPainel(dx, dz, elevacao)
 		local p = parte("PegadaGigante" .. indice, Vector3.new(larg, 0.55, comp), pos, cor)
 		p.CFrame = CFrame.new(pos + deslocamentoAtual)
 			* CFrame.Angles(0, yawEstacao, 0) * CFrame.Angles(INCLINACAO, 0, 0)
@@ -1702,47 +1702,62 @@ for indice, estacao in ipairs(ESTACOES) do
 		return p
 	end
 	-- Almofada oval: fileira de discos com diametro afinando nas pontas
-	local function pegadaOval(larg, comp, dx, dz, cor, giro)
+	local function pegadaOval(larg, comp, dx, dz, cor, giro, elevacao)
 		giro = giro or 0
 		local passos = 6
 		for i = 0, passos do
 			local t = i / passos
 			local d = larg * (0.45 + 0.55 * math.sin(t * math.pi))
 			local avanco = (t - 0.5) * (comp - larg * 0.6)
-			pegadaDisco(d, dx + math.sin(giro) * avanco, dz + math.cos(giro) * avanco, cor)
+			pegadaDisco(d, dx + math.sin(giro) * avanco, dz + math.cos(giro) * avanco, cor, elevacao)
 		end
 	end
 	if indice == 1 then
-		-- Pati: pe de pato = leque de membrana bem aberto + 3 dedos longos
-		local laranja = Color3.fromRGB(225, 105, 15)
-		for i = 0, 6 do -- leque, estreito no calcanhar e largo na frente
-			local t = i / 6
-			pegadaDisco(2.8 + t * 6.2, 0, -4.8 + t * 6.6, laranja)
+		-- Pati (v67): membrana CLARA e menor atras + 3 dedos LONGOS,
+		-- escuros e bem separados por cima (antes virava mancha unica)
+		local membrana = Color3.fromRGB(255, 185, 80)
+		local laranja = Color3.fromRGB(195, 80, 5)
+		for i = 0, 5 do -- leque da membrana, so ate o meio do painel
+			local t = i / 5
+			pegadaDisco(2.6 + t * 5.0, 0, -5.0 + t * 5.2, membrana, 0.45)
 		end
-		for _, giro in ipairs({ -0.58, 0, 0.58 }) do
-			pegadaBloco(1.8, 4.8, math.sin(giro) * 3.6, 2.9 + math.cos(giro) * 1.0, laranja, giro)
-			pegadaDisco(2.3, math.sin(giro) * 5.2, 4.1 + math.cos(giro) * 1.4, laranja)
+		pegadaDisco(3.0, 0, -5.2, laranja, 0.9) -- calcanhar
+		for _, giro in ipairs({ -0.66, 0, 0.66 }) do
+			-- dedo longo afunilando: fileira de discos do calcanhar a ponta
+			for i = 0, 6 do
+				local t = i / 6
+				local dist = 1.2 + t * 8.6
+				pegadaDisco(2.15 - t * 0.85, math.sin(giro) * dist,
+					-4.6 + math.cos(giro) * dist, laranja, 0.95)
+			end
+			-- unha/ponta do dedo
+			pegadaDisco(1.5, math.sin(giro) * 10.2, -4.6 + math.cos(giro) * 10.2, laranja, 0.95)
 		end
 	elseif indice == 2 then
 		-- Bento: dois pes compridos ovais enormes + dedos
 		local marrom = Color3.fromRGB(105, 70, 45)
 		for _, lado in ipairs({ -1, 1 }) do
-			pegadaOval(3.7, 9.6, lado * 2.8, -0.4, marrom)
+			pegadaOval(3.3, 9.6, lado * 2.9, -0.4, marrom)
 			for _, ddx in ipairs({ -1.25, 0, 1.25 }) do
-				pegadaDisco(1.65, lado * 2.8 + ddx, 5.15, marrom) -- dedos
+				pegadaDisco(1.65, lado * 2.9 + ddx, 5.15, marrom, 0.9) -- dedos
 			end
 		end
 	elseif indice == 3 then
-		-- Mimi: ESPIRAL enorme da concha + rastro curto embaixo
+		-- Mimi (v67): ESPIRAL bem definida da concha -- linha fina com
+		-- respiro entre as voltas (antes os discos grossos viravam
+		-- mancha rosa) + rastro ondulado embaixo
 		local rosa = Color3.fromRGB(195, 55, 115)
-		for i = 0, 30 do
-			local t = i / 30
-			local ang = t * math.pi * 4.4
-			local raio = 0.4 + t * 4.1
-			pegadaDisco(1.5 + t * 1.15, math.cos(ang) * raio, 0.9 + math.sin(ang) * raio, rosa)
+		pegadaDisco(1.7, 0, 1.6, rosa, 0.9) -- centro da concha
+		for i = 0, 52 do
+			local t = i / 52
+			local ang = t * math.pi * 5.2 -- 2,6 voltas
+			local raio = 0.55 + t * 4.75
+			pegadaDisco(1.15 + t * 0.55, math.cos(ang) * raio,
+				1.6 + math.sin(ang) * raio * 0.82, rosa, 0.9)
 		end
-		for i = 0, 3 do -- rastro brilhante
-			pegadaDisco(2.3, math.sin(i * 1.3) * 1.7, -5.4 + i * 0.8, Color3.fromRGB(70, 160, 170))
+		for i = 0, 7 do -- rastro brilhante ondulado
+			pegadaDisco(1.25, -4.6 + i * 1.3, -5.3 + math.sin(i * 1.1) * 0.55,
+				Color3.fromRGB(70, 160, 170), 0.7)
 		end
 	elseif indice == 4 then
 		-- Lili: fileira de bolas grandes em diagonal + cabeca com antenas
@@ -1756,22 +1771,26 @@ for indice, estacao in ipairs(ESTACOES) do
 			pegadaDisco(1.15, 5.9 + lado * 1.65, 6.45, verde)
 		end
 	elseif indice == 5 then
-		-- Formiga: 6 pontinhos enormes em zigue-zague (3 de cada lado)
+		-- Formiga (v67): pontinhos bem MENORES (ela e pequenininha!) --
+		-- trilha de pegadinhas miudas em zigue-zague atravessando o
+		-- painel, em grupos de 6 (as 6 patinhas), sem corpo gigante
 		local marrom = Color3.fromRGB(85, 45, 25)
-		for i = 0, 2 do
-			for _, lado in ipairs({ -1, 1 }) do
-				local dx = lado * (i == 1 and 4.3 or 3.1)
-				pegadaDisco(2.9, dx, -4.3 + i * 4.3, marrom)
+		for grupo = 0, 2 do
+			local dzBase = -4.6 + grupo * 4.4
+			local dxBase = (grupo % 2 == 0) and -2.4 or 2.4
+			for i = 0, 2 do
+				for _, lado in ipairs({ -1, 1 }) do
+					pegadaDisco(0.95, dxBase + lado * (i == 1 and 1.75 or 1.25),
+						dzBase + (i - 1) * 1.25 + lado * 0.3, marrom, 0.85)
+				end
 			end
 		end
-		pegadaOval(2.7, 6.4, 0, -0.6, marrom) -- corpinho no meio
-		pegadaDisco(3.1, 0, 4.9, marrom) -- cabeca
 	else
 		-- Nina + Teo: almofada redonda com 4 dedos / pe de sapo 3 dedos longos
 		local marrom = Color3.fromRGB(105, 70, 45)
 		pegadaOval(5.5, 6.9, -3.7, -1.1, marrom)
 		for _, ddx in ipairs({ -2.15, -0.72, 0.72, 2.15 }) do
-			pegadaDisco(1.95, -3.7 + ddx, 3.55, marrom)
+			pegadaDisco(1.95, -3.7 + ddx, 3.55, marrom, 0.9)
 		end
 		local verde = Color3.fromRGB(35, 140, 55)
 		pegadaDisco(3.3, 4.1, -3.9, verde)
@@ -2176,7 +2195,7 @@ for indice, estacao in ipairs(ESTACOES) do
 	end
 end
 atualizarGuiaMuseu()
-print("[Museu] area pronta v66: area maior, cortina no meio, pegada a esquerda, opcoes baixas na frente")
+print("[Museu] area pronta v67: area maior, cortina no meio, pegada a esquerda, opcoes baixas na frente")
 
 -- Fase do boss: o Dragao do Museu --------------------------------------
 -- Dragao oriental generico (inspirado, sem copiar personagem protegido).
@@ -10455,4 +10474,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v66 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
+print("[Mundo da Nina e do Teo] v67 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
