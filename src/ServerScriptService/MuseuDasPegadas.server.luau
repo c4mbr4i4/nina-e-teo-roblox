@@ -1,4 +1,4 @@
--- Mundo da Nina e do Teo (v13): hub central com portais para as
+-- Mundo da Nina e do Teo (v14 bilingue PT/EN): hub central com portais para as
 -- aventuras de cada livro. Tudo num lugar so: hub na origem, Museu das
 -- Pegadas em x=400, Nuvem em x=-400, Chaleira em z=400.
 -- Como usar: Rojo sincroniza este script; aperte Play no Studio.
@@ -17,6 +17,91 @@ local ESTACOES = {
 	{ nome = "A formiga", cor = Color3.fromRGB(255, 120, 90) },
 	{ nome = "Nina e Téo", cor = Color3.fromRGB(190, 160, 255) },
 }
+
+-- Textos bilingues -------------------------------------------------------
+-- Idioma por jogador (padrao PT), escolhido na placa com bandeiras no hub.
+-- HUD/feedback: idioma do jogador. Placas/portais/baloes: PT + EN juntos.
+-- Tapetes e "? De quem...": seguem a ultima selecao feita no servidor.
+local TEXTOS = {
+	pt = {
+		boasVindas = "Bem-vindo ao Mundo da Nina e do Téo! Escolha um portal ✨",
+		placaHub = "MUNDO DA NINA E DO TÉO — Escolha uma aventura!",
+		nuvem = "☁️ A Nuvem que Espirrava",
+		museu = "🐾 O Museu das Pegadas",
+		chaleira = "🐉 O Dragão da Chaleira",
+		voltar = "voltar",
+		nuvemEmBreve = "☁️ A Nuvem que Espirrava — Em breve!",
+		chaleiraEmBreve = "🐉 O Dragão da Chaleira — Em breve!",
+		nuvemEmBreveHud = "☁️ A Nuvem que Espirrava — em breve! Volte pelo portal ✨",
+		chaleiraEmBreveHud = "🐉 O Dragão da Chaleira — em breve! Volte pelo portal ✨",
+		museuPlaca = "MUSEU DAS PEGADAS",
+		ninaOi = "Oi! Eu sou a Nina 🦫",
+		teoOi = "Eu sou o Téo 🐸",
+		contador = "Pegadas encontradas: %d/" .. TOTAL,
+		ops = "Ops! Tenta de novo 🐾",
+		issoEra = "Isso! Era %s 🎉 (%d/" .. TOTAL .. ")",
+		completou = "Você completou o Museu das Pegadas! 🐉 Algo acordou...",
+		deQuem = "? De quem é essa pegada?",
+		acalme = "🐉 Acalme o dragão! ",
+		coragem = "  Coragem: ",
+		vitoria = "🎉 O dragão virou amigo do Museu! Você venceu!",
+		coragemVoltou = "💛 A coragem voltou! Tente de novo!",
+		idiomaSelecionado = "Idioma: Português 🇧🇷",
+		animais = { "Pati, a pata", "Bento, o coelho", "Mimi, a caracol", "Lili, a lagarta", "A formiga", "Nina e Téo" },
+	},
+	en = {
+		boasVindas = "Welcome to Nina and Téo's World! Choose a portal ✨",
+		placaHub = "NINA AND TÉO'S WORLD — Choose an adventure!",
+		nuvem = "☁️ The Sneezing Cloud",
+		museu = "🐾 The Footprint Museum",
+		chaleira = "🐉 The Teapot Dragon",
+		voltar = "🏠 Back to the yard",
+		nuvemEmBreve = "☁️ The Sneezing Cloud — Coming soon!",
+		chaleiraEmBreve = "🐉 The Teapot Dragon — Coming soon!",
+		nuvemEmBreveHud = "☁️ The Sneezing Cloud — coming soon! Go back through the portal ✨",
+		chaleiraEmBreveHud = "🐉 The Teapot Dragon — coming soon! Go back through the portal ✨",
+		museuPlaca = "THE FOOTPRINT MUSEUM",
+		ninaOi = "Hi! I'm Nina 🦫",
+		teoOi = "I'm Téo 🐸",
+		contador = "Footprints found: %d/" .. TOTAL,
+		ops = "Oops! Try again 🐾",
+		issoEra = "That's it! It was %s 🎉 (%d/" .. TOTAL .. ")",
+		completou = "You completed the Footprint Museum! 🐉 Something woke up...",
+		deQuem = "? Whose footprint is this?",
+		acalme = "🐉 Calm the dragon! ",
+		coragem = "  Courage: ",
+		vitoria = "🎉 The dragon became the Museum's friend! You won!",
+		coragemVoltou = "💛 Your courage is back! Try again!",
+		idiomaSelecionado = "Language: English 🇺🇸",
+		animais = { "Pati the duck", "Bento the rabbit", "Mimi the snail", "Lili the caterpillar", "The ant", "Nina and Téo" },
+	},
+}
+
+local idiomaJogador = {} -- [jogador] = "pt" | "en"
+local idiomaMundo = "pt" -- ultima selecao (textos compartilhados dinamicos)
+local textosDinamicos = {} -- { rotulo, chave } ou { rotulo, animal = indice }
+
+local function idiomaDe(jogador)
+	return idiomaJogador[jogador] or "pt"
+end
+
+local function T(jogador, chave)
+	return TEXTOS[idiomaDe(jogador)][chave]
+end
+
+local function textoBilingue(chave)
+	return TEXTOS.pt[chave] .. "\n" .. TEXTOS.en[chave]
+end
+
+local function atualizarTextosDinamicos()
+	for _, item in ipairs(textosDinamicos) do
+		if item.animal then
+			item.rotulo.Text = TEXTOS[idiomaMundo].animais[item.animal]
+		else
+			item.rotulo.Text = TEXTOS[idiomaMundo][item.chave]
+		end
+	end
+end
 
 -- Cenario ---------------------------------------------------------------
 
@@ -47,6 +132,7 @@ local OFFSET_NUVEM = Vector3.new(-400, 0, 0)
 local OFFSET_CHALEIRA = Vector3.new(0, 0, 400)
 local deslocamentoAtual = Vector3.zero
 local garantirProgresso -- definido na secao do HUD, usado pelos portais
+local progresso -- idem (usado pela placa de idiomas)
 
 local function parte(nome, tamanho, posicao, cor, pai)
 	local p = Instance.new("Part")
@@ -65,7 +151,7 @@ end
 
 -- Placas e portais -------------------------------------------------------
 
-local function placaComTexto(posicao, tamanho, texto, corFundo, corTexto)
+local function placaComTexto(posicao, tamanho, chave, corFundo, corTexto)
 	local placa = parte("Placa", tamanho, posicao, corFundo)
 	local gui = Instance.new("SurfaceGui")
 	gui.Face = Enum.NormalId.Front
@@ -73,7 +159,7 @@ local function placaComTexto(posicao, tamanho, texto, corFundo, corTexto)
 	local rotulo = Instance.new("TextLabel")
 	rotulo.Size = UDim2.fromScale(1, 1)
 	rotulo.BackgroundTransparency = 1
-	rotulo.Text = texto
+	rotulo.Text = textoBilingue(chave)
 	rotulo.Font = Enum.Font.FredokaOne
 	rotulo.TextScaled = true
 	rotulo.TextColor3 = corTexto
@@ -85,7 +171,7 @@ local ultimoTeleporte = {} -- [jogador] = instante (debounce anti-ricochete)
 
 -- Portal: arco colorido com painel neon brilhante; tocar teleporta.
 -- posicao/destino em coordenadas do mundo (deslocamento deve ser zero).
-local function criarPortal(posicao, cor, textoPlaca, destino, olharPara, textoRotulo)
+local function criarPortal(posicao, cor, chavePlaca, destino, olharPara, chaveRotulo)
 	local grupo = {}
 	for _, lado in ipairs({ -1, 1 }) do
 		local pilar = parte("PortalPilar", Vector3.new(1.2, 9, 1.2), posicao + Vector3.new(lado * 3.4, 4.5, 0), cor)
@@ -107,7 +193,7 @@ local function criarPortal(posicao, cor, textoPlaca, destino, olharPara, textoRo
 	brilho.Color = ColorSequence.new(cor)
 	brilho.Parent = painel
 	local bb = Instance.new("BillboardGui")
-	bb.Size = UDim2.new(0, 250, 0, 42)
+	bb.Size = UDim2.new(0, 270, 0, 68)
 	bb.StudsOffset = Vector3.new(0, 6.2, 0)
 	bb.AlwaysOnTop = false
 	bb.MaxDistance = 110
@@ -119,7 +205,7 @@ local function criarPortal(posicao, cor, textoPlaca, destino, olharPara, textoRo
 	nomePortal.TextScaled = true
 	nomePortal.TextColor3 = Color3.new(1, 1, 1)
 	nomePortal.TextStrokeTransparency = 0.3
-	nomePortal.Text = textoPlaca
+	nomePortal.Text = textoBilingue(chavePlaca)
 	nomePortal.Parent = bb
 
 	painel.Touched:Connect(function(toque)
@@ -136,19 +222,18 @@ local function criarPortal(posicao, cor, textoPlaca, destino, olharPara, textoRo
 		ultimoTeleporte[jogador] = agora
 		raiz.CFrame = CFrame.lookAt(destino, destino + olharPara)
 		raiz.AssemblyLinearVelocity = Vector3.zero
-		if textoRotulo and garantirProgresso then
+		if chaveRotulo and garantirProgresso then
 			local dados = garantirProgresso(jogador)
-			if textoRotulo == "CONTADOR" then
-				dados.rotulo.Text = "Pegadas encontradas: " .. dados.total .. "/" .. TOTAL
+			if chaveRotulo == "CONTADOR" then
+				dados.rotulo.Text = string.format(T(jogador, "contador"), dados.total)
 			else
-				dados.rotulo.Text = textoRotulo
+				dados.rotulo.Text = T(jogador, chaveRotulo)
 			end
 		end
 	end)
 	return grupo
 end
 
-local TEXTO_HUB = "Bem-vindo ao Mundo da Nina e do Téo! Escolha um portal ✨"
 
 -- HUB: quintal central com casinha e os tres portais ---------------------
 
@@ -178,8 +263,8 @@ do
 end
 
 -- Placa principal do hub
-placaComTexto(Vector3.new(0, 9, 70), Vector3.new(34, 5, 1),
-	"MUNDO DA NINA E DO TÉO — Escolha uma aventura!",
+placaComTexto(Vector3.new(0, 9, 70), Vector3.new(34, 6, 1),
+	"placaHub",
 	Color3.fromRGB(150, 105, 65), Color3.fromRGB(255, 248, 220))
 parte("PlacaHubPosteEsq", Vector3.new(1, 7, 1), Vector3.new(-14, 3.5, 70), Color3.fromRGB(110, 75, 45))
 parte("PlacaHubPosteDir", Vector3.new(1, 7, 1), Vector3.new(14, 3.5, 70), Color3.fromRGB(110, 75, 45))
@@ -297,14 +382,105 @@ do
 end
 
 -- Os tres portais das aventuras
-criarPortal(Vector3.new(-52, 0, 8), Color3.fromRGB(140, 200, 255), "☁️ A Nuvem que Espirrava",
-	OFFSET_NUVEM + Vector3.new(0, 3, -30), Vector3.new(0, 0, 1),
-	"☁️ A Nuvem que Espirrava — em breve! Volte pelo portal ✨")
-criarPortal(Vector3.new(0, 0, 20), Color3.fromRGB(255, 180, 90), "🐾 O Museu das Pegadas",
+criarPortal(Vector3.new(-52, 0, 8), Color3.fromRGB(140, 200, 255), "nuvem",
+	OFFSET_NUVEM + Vector3.new(0, 3, -30), Vector3.new(0, 0, 1), "nuvemEmBreveHud")
+criarPortal(Vector3.new(0, 0, 20), Color3.fromRGB(255, 180, 90), "museu",
 	OFFSET_MUSEU + Vector3.new(0, 3, -40), Vector3.new(0, 0, 1), "CONTADOR")
-criarPortal(Vector3.new(52, 0, 8), Color3.fromRGB(255, 130, 110), "🐉 O Dragão da Chaleira",
-	OFFSET_CHALEIRA + Vector3.new(0, 3, -30), Vector3.new(0, 0, 1),
-	"🐉 O Dragão da Chaleira — em breve! Volte pelo portal ✨")
+criarPortal(Vector3.new(52, 0, 8), Color3.fromRGB(255, 130, 110), "chaleira",
+	OFFSET_CHALEIRA + Vector3.new(0, 3, -30), Vector3.new(0, 0, 1), "chaleiraEmBreveHud")
+
+-- Placa de selecao de idioma (bandeiras desenhadas em pecas) -------------
+-- Logo apos o spawn, dos dois lados do caminho, antes da Nina e do Teo.
+-- Tocar no painel ou pisar no tapete em frente seleciona o idioma.
+do
+	local ultimoIdioma = {} -- [jogador] = instante (debounce)
+
+	local function selecionarIdioma(jogador, idioma)
+		local agora = os.clock()
+		if ultimoIdioma[jogador] and agora - ultimoIdioma[jogador] < 1 then
+			return
+		end
+		ultimoIdioma[jogador] = agora
+		idiomaJogador[jogador] = idioma
+		idiomaMundo = idioma
+		atualizarTextosDinamicos()
+		if garantirProgresso then
+			local dados = garantirProgresso(jogador)
+			dados.feedback = (dados.feedback or 0) + 1
+			local meuFeedback = dados.feedback
+			dados.rotulo.Text = T(jogador, "idiomaSelecionado")
+			task.delay(2.5, function()
+				if progresso[jogador] == dados and dados.feedback == meuFeedback then
+					dados.rotulo.Text = T(jogador, "boasVindas")
+				end
+			end)
+		end
+	end
+
+	local function painelIdioma(centroX, idioma, texto, corBase, desenharBandeira)
+		-- Poste + painel da bandeira (frente voltada para o spawn, -Z)
+		parte("IdiomaPoste", Vector3.new(0.9, 4.4, 0.9), Vector3.new(centroX, 2.2, -99), Color3.fromRGB(110, 75, 45))
+		local painel = parte("IdiomaPainel_" .. idioma, Vector3.new(11, 6.6, 0.6), Vector3.new(centroX, 7.4, -99), corBase)
+		desenharBandeira(centroX)
+		-- Nome do idioma abaixo da bandeira
+		local placaNome = parte("IdiomaNome_" .. idioma, Vector3.new(11, 2.2, 0.6), Vector3.new(centroX, 2.9, -99), Color3.fromRGB(150, 105, 65))
+		local gui = Instance.new("SurfaceGui")
+		gui.Face = Enum.NormalId.Front
+		gui.Parent = placaNome
+		local rotulo = Instance.new("TextLabel")
+		rotulo.Size = UDim2.fromScale(1, 1)
+		rotulo.BackgroundTransparency = 1
+		rotulo.Font = Enum.Font.FredokaOne
+		rotulo.TextScaled = true
+		rotulo.TextColor3 = Color3.fromRGB(255, 248, 220)
+		rotulo.Text = texto
+		rotulo.Parent = gui
+		-- Tapete pisavel em frente ao painel
+		local tapete = parte("IdiomaTapete_" .. idioma, Vector3.new(9, 0.3, 5), Vector3.new(centroX, 0.22, -103.5), corBase)
+		tapete.CanCollide = false
+		local function aoTocar(toque)
+			local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
+			if jogador then
+				selecionarIdioma(jogador, idioma)
+			end
+		end
+		painel.Touched:Connect(aoTocar)
+		placaNome.Touched:Connect(aoTocar)
+		tapete.Touched:Connect(aoTocar)
+	end
+
+	-- Brasil: verde, losango amarelo, circulo azul
+	painelIdioma(-15, "pt", "🇧🇷 Português", Color3.fromRGB(0, 155, 60), function(cx)
+		local losango = parte("BandeiraBRLosango", Vector3.new(5.6, 5.6, 0.3), Vector3.new(cx, 7.4, -99.45), Color3.fromRGB(255, 220, 0))
+		losango.CFrame = CFrame.new(cx, 7.4, -99.45) * CFrame.Angles(0, 0, math.rad(45))
+		losango.CanCollide = false
+		local circulo = parte("BandeiraBRCirculo", Vector3.new(0.3, 3.4, 3.4), Vector3.new(cx, 7.4, -99.65), Color3.fromRGB(0, 40, 160))
+		circulo.Shape = Enum.PartType.Cylinder
+		circulo.CFrame = CFrame.new(cx, 7.4, -99.65) * CFrame.Angles(0, math.rad(90), 0)
+		circulo.CanCollide = false
+	end)
+
+	-- EUA: listras vermelhas/brancas + canto azul
+	painelIdioma(15, "en", "🇺🇸 English", Color3.new(1, 1, 1), function(cx)
+		for i = 0, 6 do
+			if i % 2 == 0 then
+				local listra = parte("BandeiraUSListra", Vector3.new(11, 0.95, 0.3),
+					Vector3.new(cx, 10.25 - i * 0.95, -99.45), Color3.fromRGB(200, 30, 50))
+				listra.CanCollide = false
+			end
+		end
+		local canto = parte("BandeiraUSCanto", Vector3.new(4.8, 3.6, 0.35), Vector3.new(cx - 3.1, 8.9, -99.55), Color3.fromRGB(30, 40, 130))
+		canto.CanCollide = false
+		for _, dx in ipairs({ -1.5, 0, 1.5 }) do
+			for _, dy in ipairs({ -0.9, 0.2, 1.2 }) do
+				local estrela = parte("BandeiraUSEstrela", Vector3.new(0.45, 0.45, 0.2),
+					Vector3.new(cx - 3.1 + dx, 8.9 + dy, -99.8), Color3.new(1, 1, 1))
+				estrela.Shape = Enum.PartType.Ball
+				estrela.CanCollide = false
+			end
+		end
+	end)
+end
 
 -- A partir daqui, construcao da area do Museu (deslocada)
 deslocamentoAtual = OFFSET_MUSEU
@@ -313,7 +489,7 @@ deslocamentoAtual = OFFSET_MUSEU
 parte("Chao", Vector3.new(140, 1, 140), Vector3.new(0, -0.45, 0), Color3.fromRGB(120, 200, 110))
 
 -- Placa de entrada
-local placa = parte("Placa", Vector3.new(22, 6, 1), Vector3.new(0, 7, -50), Color3.fromRGB(150, 105, 65))
+local placa = parte("Placa", Vector3.new(22, 7, 1), Vector3.new(0, 7, -50), Color3.fromRGB(150, 105, 65))
 parte("PosteEsq", Vector3.new(1, 8, 1), Vector3.new(-9, 4, -50), Color3.fromRGB(110, 75, 45))
 parte("PosteDir", Vector3.new(1, 8, 1), Vector3.new(9, 4, -50), Color3.fromRGB(110, 75, 45))
 
@@ -323,7 +499,7 @@ guiPlaca.Parent = placa
 local textoPlaca = Instance.new("TextLabel")
 textoPlaca.Size = UDim2.fromScale(1, 1)
 textoPlaca.BackgroundTransparency = 1
-textoPlaca.Text = "MUSEU DAS PEGADAS"
+textoPlaca.Text = textoBilingue("museuPlaca")
 textoPlaca.Font = Enum.Font.FredokaOne
 textoPlaca.TextScaled = true
 textoPlaca.TextColor3 = Color3.fromRGB(255, 248, 220)
@@ -337,8 +513,8 @@ tapeteChegada.CanCollide = false
 
 -- Portal de retorno ao hub (coordenadas do mundo: deslocamento zero)
 deslocamentoAtual = Vector3.zero
-criarPortal(OFFSET_MUSEU + Vector3.new(16, 0, -42), Color3.fromRGB(150, 220, 150), "🏠 Voltar ao quintal",
-	Vector3.new(0, 3, -104), Vector3.new(0, 0, 1), TEXTO_HUB)
+criarPortal(OFFSET_MUSEU + Vector3.new(16, 0, -42), Color3.fromRGB(150, 220, 150), "voltar",
+	Vector3.new(0, 3, -104), Vector3.new(0, 0, 1), "boasVindas")
 deslocamentoAtual = OFFSET_MUSEU
 
 -- Cenario do quintal: cerca, arvores, flores, caminho e lagoa ---------
@@ -438,9 +614,9 @@ deslocamentoAtual = Vector3.zero
 
 local acenando = {} -- { parte, pivo, deslocamento, fase }
 
-local function billboardBoasVindas(alvo, texto, altura)
+local function billboardBoasVindas(alvo, chave, altura)
 	local bb = Instance.new("BillboardGui")
-	bb.Size = UDim2.new(0, 190, 0, 36)
+	bb.Size = UDim2.new(0, 200, 0, 58)
 	bb.StudsOffset = Vector3.new(0, altura, 0)
 	bb.AlwaysOnTop = false
 	bb.MaxDistance = 70
@@ -452,7 +628,7 @@ local function billboardBoasVindas(alvo, texto, altura)
 	rotulo.TextScaled = true
 	rotulo.TextColor3 = Color3.new(1, 1, 1)
 	rotulo.TextStrokeTransparency = 0.35
-	rotulo.Text = texto
+	rotulo.Text = textoBilingue(chave)
 	rotulo.Parent = bb
 end
 
@@ -484,7 +660,7 @@ do
 	local pivo = base + Vector3.new(-1.8, 2.6, -0.8)
 	local patinha = pecaNpc("NinaPatinhaAcenando", Vector3.new(0.65, 1.7, 0.65), pivo + Vector3.new(-0.5, 0.8, 0), marromClaro)
 	table.insert(acenando, { parte = patinha, pivo = pivo, deslocamento = Vector3.new(-0.5, 0.8, 0), fase = 0 })
-	billboardBoasVindas(corpo, "Oi! Eu sou a Nina 🦫", 4.6)
+	billboardBoasVindas(corpo, "ninaOi", 4.6)
 end
 
 -- Teo, o sapo (a direita de quem entra)
@@ -505,7 +681,7 @@ do
 	local pivo = base + Vector3.new(1.6, 2.3, -0.5)
 	local bracinho = pecaNpc("TeoBracinhoAcenando", Vector3.new(0.55, 1.6, 0.55), pivo + Vector3.new(0.5, 0.75, 0), verde)
 	table.insert(acenando, { parte = bracinho, pivo = pivo, deslocamento = Vector3.new(0.5, 0.75, 0), fase = 1.6 })
-	billboardBoasVindas(corpo, "Eu sou o Téo 🐸", 3.9)
+	billboardBoasVindas(corpo, "teoOi", 3.9)
 end
 
 -- HUD + placar ----------------------------------------------------------
@@ -525,7 +701,7 @@ local function criarHud(jogador)
 	rotulo.Font = Enum.Font.FredokaOne
 	rotulo.TextScaled = true
 	rotulo.TextColor3 = Color3.new(1, 1, 1)
-	rotulo.Text = TEXTO_HUB
+	rotulo.Text = T(jogador, "boasVindas")
 	rotulo.Parent = gui
 
 	local canto = Instance.new("UICorner")
@@ -536,7 +712,7 @@ local function criarHud(jogador)
 	return rotulo
 end
 
-local progresso = {} -- [jogador] = { encontradas = {[indice]=true}, total = n, rotulo = TextLabel }
+progresso = {} -- [jogador] = { encontradas = {[indice]=true}, total = n, rotulo = TextLabel }
 local iniciarBoss -- definido mais abaixo, chamado ao completar as 6 pegadas
 
 garantirProgresso = function(jogador)
@@ -567,6 +743,7 @@ end
 
 Players.PlayerRemoving:Connect(function(jogador)
 	progresso[jogador] = nil
+	idiomaJogador[jogador] = nil
 end)
 
 -- Comemoracao simples: pecinhas coloridas caindo sobre o jogador
@@ -698,7 +875,8 @@ for indice, estacao in ipairs(ESTACOES) do
 	nome.TextScaled = true
 	nome.TextColor3 = Color3.new(1, 1, 1)
 	nome.TextStrokeTransparency = 0.4
-	nome.Text = "? De quem é essa pegada?"
+	nome.Text = TEXTOS[idiomaMundo].deQuem
+	table.insert(textosDinamicos, { rotulo = nome, chave = "deQuem" })
 	nome.Parent = billboard
 
 	-- Tapetes de resposta em frente ao banquinho (lado da entrada):
@@ -751,7 +929,8 @@ for indice, estacao in ipairs(ESTACOES) do
 		textoTapete.Font = Enum.Font.FredokaOne
 		textoTapete.TextScaled = true
 		textoTapete.TextColor3 = Color3.fromRGB(70, 45, 25)
-		textoTapete.Text = ESTACOES[opcao].nome
+		textoTapete.Text = TEXTOS[idiomaMundo].animais[opcao]
+		table.insert(textosDinamicos, { rotulo = textoTapete, animal = opcao })
 		textoTapete.Parent = guiTapete
 
 		local ehCerta = (opcao == indice)
@@ -773,12 +952,12 @@ for indice, estacao in ipairs(ESTACOES) do
 			end
 
 			if not ehCerta then
-				dados.rotulo.Text = "Ops! Tenta de novo 🐾"
+				dados.rotulo.Text = T(jogador, "ops")
 				dados.feedback = (dados.feedback or 0) + 1
 				local meuFeedback = dados.feedback
 				task.delay(1.6, function()
 					if progresso[jogador] == dados and dados.feedback == meuFeedback then
-						dados.rotulo.Text = "Pegadas encontradas: " .. dados.total .. "/" .. TOTAL
+						dados.rotulo.Text = string.format(T(jogador, "contador"), dados.total)
 					end
 				end)
 				return
@@ -790,7 +969,7 @@ for indice, estacao in ipairs(ESTACOES) do
 			dados.feedback = (dados.feedback or 0) + 1
 
 			if dados.total >= TOTAL then
-				dados.rotulo.Text = "Você completou o Museu das Pegadas! 🐉 Algo acordou..."
+				dados.rotulo.Text = T(jogador, "completou")
 				comemorar(personagem)
 				-- Fase do boss dragao; o reset completo vem apos a vitoria
 				task.delay(2.5, function()
@@ -799,7 +978,7 @@ for indice, estacao in ipairs(ESTACOES) do
 					end
 				end)
 			else
-				dados.rotulo.Text = "Isso! Era " .. estacao.nome .. " 🎉 (" .. dados.total .. "/" .. TOTAL .. ")"
+				dados.rotulo.Text = string.format(T(jogador, "issoEra"), TEXTOS[idiomaDe(jogador)].animais[indice], dados.total)
 			end
 		end)
 	end
@@ -840,9 +1019,9 @@ local function rotuloBoss(jogador)
 		return
 	end
 	local coragem = dados.coragem or 3
-	dados.rotulo.Text = "🐉 Acalme o dragão! "
+	dados.rotulo.Text = T(jogador, "acalme")
 		.. string.rep("❤️", math.max(boss.coracoes, 0))
-		.. "  Coragem: " .. string.rep("💛", math.max(coragem, 0))
+		.. T(jogador, "coragem") .. string.rep("💛", math.max(coragem, 0))
 end
 
 local function atualizarRotulosBoss()
@@ -1005,7 +1184,7 @@ local function encerrarBossEResetar()
 			dados.total = 0
 			dados.coragem = 3
 			dados.stats.Value = 0
-			dados.rotulo.Text = "Pegadas encontradas: 0/" .. TOTAL
+			dados.rotulo.Text = string.format(T(jogador, "contador"), 0)
 		end
 	end
 	boss.participantes = {}
@@ -1021,7 +1200,7 @@ vitoriaBoss = function()
 	for jogador in pairs(boss.participantes) do
 		local dados = progresso[jogador]
 		if dados then
-			dados.rotulo.Text = "🎉 O dragão virou amigo do Museu! Você venceu!"
+			dados.rotulo.Text = T(jogador, "vitoria")
 		end
 		if jogador.Character then
 			comemorar(jogador.Character)
@@ -1042,7 +1221,7 @@ local function reiniciarFaseBoss()
 		local dados = progresso[jogador]
 		if dados then
 			dados.coragem = 3
-			dados.rotulo.Text = "💛 A coragem voltou! Tente de novo!"
+			dados.rotulo.Text = T(jogador, "coragemVoltou")
 		end
 	end
 	task.delay(1.8, function()
@@ -1206,22 +1385,22 @@ end)
 
 local flutuando = {} -- { parte, base, fase }
 
-local function areaEmBreve(offset, corChao, textoPlaca)
+local function areaEmBreve(offset, corChao, chavePlaca)
 	deslocamentoAtual = offset
 	parte("ChaoArea", Vector3.new(100, 1, 100), Vector3.new(0, -0.45, 0), corChao)
-	placaComTexto(Vector3.new(0, 7, 20), Vector3.new(26, 5, 1), textoPlaca,
+	placaComTexto(Vector3.new(0, 7, 20), Vector3.new(26, 6, 1), chavePlaca,
 		Color3.fromRGB(150, 105, 65), Color3.fromRGB(255, 248, 220))
 	parte("PlacaAreaPosteEsq", Vector3.new(1, 6, 1), Vector3.new(-10, 3, 20), Color3.fromRGB(110, 75, 45))
 	parte("PlacaAreaPosteDir", Vector3.new(1, 6, 1), Vector3.new(10, 3, 20), Color3.fromRGB(110, 75, 45))
 	deslocamentoAtual = Vector3.zero
-	criarPortal(offset + Vector3.new(16, 0, -30), Color3.fromRGB(150, 220, 150), "🏠 Voltar ao quintal",
-		Vector3.new(0, 3, -104), Vector3.new(0, 0, 1), TEXTO_HUB)
+	criarPortal(offset + Vector3.new(16, 0, -30), Color3.fromRGB(150, 220, 150), "voltar",
+		Vector3.new(0, 3, -104), Vector3.new(0, 0, 1), "boasVindas")
 	deslocamentoAtual = offset
 end
 
 -- Nuvem que Espirrava: nuvenzinha fofa flutuando sobre o quintal
 do
-	areaEmBreve(OFFSET_NUVEM, Color3.fromRGB(150, 220, 170), "☁️ A Nuvem que Espirrava — Em breve!")
+	areaEmBreve(OFFSET_NUVEM, Color3.fromRGB(150, 220, 170), "nuvemEmBreve")
 	local branco = Color3.new(1, 1, 1)
 	local corpo = parte("NuvemCorpo", Vector3.new(15, 7, 10), Vector3.new(0, 13, 4), branco)
 	corpo.Shape = Enum.PartType.Ball
@@ -1251,7 +1430,7 @@ end
 
 -- Dragao da Chaleira: chaleira gigante com o Brasa espiando
 do
-	areaEmBreve(OFFSET_CHALEIRA, Color3.fromRGB(245, 215, 160), "🐉 O Dragão da Chaleira — Em breve!")
+	areaEmBreve(OFFSET_CHALEIRA, Color3.fromRGB(245, 215, 160), "chaleiraEmBreve")
 	local metal = Color3.fromRGB(200, 90, 80)
 	local corpo = parte("ChaleiraCorpo", Vector3.new(16, 13, 16), Vector3.new(0, 6.5, 6), metal)
 	corpo.Shape = Enum.PartType.Ball
@@ -1302,4 +1481,4 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-print("[Mundo da Nina e do Teo] v13 pronto: hub com 3 portais (Nuvem, Museu, Chaleira), " .. #girando .. " estacoes no museu + boss dragao!")
+print("[Mundo da Nina e do Teo] v14 pronto: bilingue PT/EN com placa de idiomas, hub com 3 portais, " .. #girando .. " estacoes no museu + boss dragao!")
