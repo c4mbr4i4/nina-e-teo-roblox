@@ -1,4 +1,4 @@
--- Mundo da Nina e do Teo (v33 bilingue PT/EN): hub central com 6 portais
+-- Mundo da Nina e do Teo (v34 bilingue PT/EN): hub central com 6 portais
 -- para as aventuras de cada livro. Tudo num lugar so: hub na origem,
 -- Museu x=1200, Nuvem x=-1200, Chaleira z=1200, Semente z=-1200,
 -- Biblioteca (1200,1200), Baile (-1200,1200) (bem longe
@@ -4081,7 +4081,7 @@ do
 	end
 	local solPecas = {}
 	do
-		local sol = parte("SolColina", Vector3.new(11, 11, 2.4), Vector3.new(0, 27, 56),
+		local sol = parte("SolColina", Vector3.new(11, 11, 2.4), Vector3.new(-44, 32, 56),
 			Color3.fromRGB(255, 215, 70), Enum.PartType.Ball)
 		sol.CanCollide = false
 		sol.Material = Enum.Material.Neon
@@ -4089,7 +4089,7 @@ do
 		for i = 0, 7 do
 			local a = i / 8 * math.pi * 2
 			local raio = parte("SolRaio", Vector3.new(1.1, 3.6, 1.1),
-				Vector3.new(math.cos(a) * 7.6, 27 + math.sin(a) * 7.6, 56),
+				Vector3.new(-44 + math.cos(a) * 7.6, 32 + math.sin(a) * 7.6, 56),
 				Color3.fromRGB(255, 190, 60))
 			raio.CFrame = CFrame.new(raio.Position) * CFrame.Angles(0, 0, a - math.pi / 2)
 			raio.CanCollide = false
@@ -4099,7 +4099,7 @@ do
 		for _, lado in ipairs({ -1, 1 }) do
 			for _, desloc in ipairs({ { 0, 0, 0 }, { 3.4, -0.8, 0 }, { -3.4, -0.8, 0 } }) do
 				local nuvem = parte("NuvemColina", Vector3.new(7.5, 4.2, 3.4),
-					Vector3.new(lado * 17 + desloc[1], 28 + desloc[2], 56),
+					Vector3.new(-44 + lado * 17 + desloc[1], 33 + desloc[2], 56),
 					Color3.new(1, 1, 1), Enum.PartType.Ball)
 				nuvem.CanCollide = false
 			end
@@ -4188,12 +4188,20 @@ do
 		table.insert(sementeGrupo, { parte = p, desloc = desloc })
 		return p
 	end
-	local sementeCorpo = pecaSemente("SementeCorpo", Vector3.new(2.3, 2.7, 2.3), Vector3.zero,
-		Color3.fromRGB(150, 95, 55), Enum.PartType.Ball)
-	pecaSemente("SementeFaixa", Vector3.new(2.45, 0.8, 2.45), Vector3.new(0, 0.25, 0),
-		Color3.fromRGB(190, 135, 85), Enum.PartType.Ball)
-	pecaSemente("SementePontinha", Vector3.new(0.8, 1.1, 0.8), Vector3.new(0, 1.55, 0),
-		Color3.fromRGB(110, 70, 40), Enum.PartType.Ball)
+	local sementeCorpo = pecaSemente("SementeCorpo", Vector3.new(2.5, 3.4, 1.7), Vector3.zero,
+		Color3.fromRGB(105, 68, 42), Enum.PartType.Ball)
+	-- Listras claras de semente de girassol, na frente e no verso
+	for _, frente in ipairs({ -1, 1 }) do
+		for _, dx in ipairs({ -0.72, 0, 0.72 }) do
+			pecaSemente("SementeListra", Vector3.new(0.42, 2.85, 0.32),
+				Vector3.new(dx, -0.05, frente * 0.82),
+				Color3.fromRGB(242, 225, 190), Enum.PartType.Ball)
+		end
+	end
+	pecaSemente("SementePontinha", Vector3.new(0.85, 1.25, 0.85), Vector3.new(0, 1.85, 0),
+		Color3.fromRGB(80, 50, 32), Enum.PartType.Ball)
+	pecaSemente("SementeBase", Vector3.new(1.15, 0.8, 1), Vector3.new(0, -1.65, 0),
+		Color3.fromRGB(80, 50, 32), Enum.PartType.Ball)
 	local luzSemente = Instance.new("PointLight")
 	luzSemente.Color = Color3.fromRGB(255, 220, 130)
 	luzSemente.Brightness = 0.9
@@ -4264,22 +4272,24 @@ do
 	end
 	local guiaComecar = criarGuia("ComecarViagem", Vector3.new(0, 0, -22),
 		Color3.fromRGB(110, 215, 110), "comecarViagem")
-	local guiaPonte = criarGuia("EsticarPata", Vector3.new(22, 0, -8),
+	local guiaPonte = criarGuia("EsticarPata", Vector3.new(14.5, 0, -9),
 		Color3.fromRGB(255, 180, 90), "esticarPata", 9)
-	local guiaMargem = criarGuia("PuxarFolha", Vector3.new(30, 0, -5),
+	local guiaMargem = criarGuia("PuxarFolha", Vector3.new(35, 0, -6),
 		Color3.fromRGB(120, 210, 255), "puxarFolha", 9)
-	local guiaColina = criarGuia("Colina", Vector3.new(0, 0, 23),
-		Color3.fromRGB(255, 205, 80), "cavar", 11)
-	local itemTextoColina = nil
+	local guiaCavar = criarGuia("Cavar", Vector3.new(-11, 0, 23),
+		Color3.fromRGB(255, 205, 80), "cavar", 10)
+	local guiaRegar = criarGuia("Regar", Vector3.new(11, 0, 23),
+		Color3.fromRGB(120, 210, 255), "regar", 10)
+	local itemTextoCavar = nil
 	for _, item in ipairs(textosDinamicos) do
-		if item.rotulo == guiaColina.texto then
-			itemTextoColina = item
+		if item.rotulo == guiaCavar.texto then
+			itemTextoCavar = item
 		end
 	end
 	local function trocarTextoColina(chave)
-		guiaColina.chave = chave
-		if itemTextoColina then
-			itemTextoColina.chave = chave
+		guiaCavar.chave = chave
+		if itemTextoCavar then
+			itemTextoCavar.chave = chave
 		end
 		atualizarTextosDinamicos()
 	end
@@ -4355,35 +4365,76 @@ do
 		item.luz.Enabled = mostrar
 		item.particulas.Enabled = mostrar
 	end
-	-- Graveto bem comprido, na diagonal, com galhinhos e folhas
+	-- Graveto bem comprido: galho curvo em segmentos, apoiado em pedras
 	local itemGraveto = criarItemSemente("itemGraveto", "nomeGraveto", Vector3.new(40, 0, -18), function(peca)
-		local tronco = peca("ItemGravetoTronco", Vector3.new(0.85, 13, 0.85), Vector3.new(0, 3.4, 0),
-			Color3.fromRGB(125, 85, 50), Enum.PartType.Cylinder)
-		tronco.CFrame = CFrame.new(tronco.Position) * CFrame.Angles(0, 0, math.rad(52))
-		local galho = peca("ItemGravetoGalho", Vector3.new(0.5, 4.4, 0.5), Vector3.new(2.6, 5.6, 0),
-			Color3.fromRGB(110, 75, 45), Enum.PartType.Cylinder)
-		galho.CFrame = CFrame.new(galho.Position) * CFrame.Angles(0, 0, math.rad(-38))
-		for _, desloc in ipairs({ Vector3.new(4.4, 7.3, 0), Vector3.new(3.2, 6.6, 0.8), Vector3.new(-4.9, 6.9, 0) }) do
-			peca("ItemGravetoFolha", Vector3.new(2.3, 1.1, 1.7), desloc,
+		local origem = Vector3.new(40, 0, -18) + OFFSET_SEMENTE
+		local function segmento(nome, a, b, grossura, cor)
+			local meio = (a + b) / 2
+			local seg = peca(nome, Vector3.new((b - a).Magnitude + 0.35, grossura, grossura), meio, cor,
+				Enum.PartType.Cylinder)
+			seg.CFrame = CFrame.lookAt(origem + meio, origem + b)
+				* CFrame.Angles(0, math.rad(90), 0)
+			return seg
+		end
+		local marrom = Color3.fromRGB(122, 82, 48)
+		local marromEscuro = Color3.fromRGB(98, 64, 38)
+		local pontos = {
+			Vector3.new(-7.5, 1.1, 2.2), Vector3.new(-3.8, 1.7, 0.9),
+			Vector3.new(0, 2.1, 0), Vector3.new(3.8, 2.7, -0.9),
+			Vector3.new(7.5, 3.9, -1.8),
+		}
+		for i = 1, #pontos - 1 do
+			segmento("ItemGravetoGalho", pontos[i], pontos[i + 1],
+				1.05 - i * 0.13, i % 2 == 0 and marromEscuro or marrom)
+		end
+		-- Galhinhos saindo do galho principal
+		segmento("ItemGravetoGalhozinho", pontos[3], Vector3.new(1.6, 4.6, 0.9), 0.42, marromEscuro)
+		segmento("ItemGravetoGalhozinho", pontos[4], Vector3.new(5.6, 5.1, -2.3), 0.36, marrom)
+		segmento("ItemGravetoGalhozinho", pontos[2], Vector3.new(-5.4, 3.6, 1.9), 0.4, marrom)
+		-- Folhinhas nas pontas dos galhinhos e do galho
+		for _, desloc in ipairs({
+			Vector3.new(1.9, 5, 1), Vector3.new(5.9, 5.5, -2.4),
+			Vector3.new(-5.7, 4, 2), Vector3.new(7.9, 4.3, -1.9),
+			Vector3.new(-7.8, 1.5, 2.4),
+		}) do
+			peca("ItemGravetoFolha", Vector3.new(2.2, 1, 1.6), desloc,
 				Color3.fromRGB(85, 195, 100), Enum.PartType.Ball)
 		end
-	end)
-	-- Concha grande com agua do riacho dentro
-	local itemConcha = criarItemSemente("itemConcha", "nomeConcha", Vector3.new(-36, 0, -10), function(peca)
-		local concha = peca("ItemConchaCasca", Vector3.new(6.4, 2.6, 5.2), Vector3.new(0, 2.2, 0),
-			Color3.fromRGB(255, 205, 195), Enum.PartType.Ball)
-		concha.CFrame = CFrame.new(concha.Position) * CFrame.Angles(math.rad(-12), 0, 0)
-		local aguaConcha = peca("ItemConchaAgua", Vector3.new(5, 1.1, 3.9), Vector3.new(0, 3.15, -0.2),
-			Color3.fromRGB(95, 190, 245), Enum.PartType.Ball, 0.15)
-		aguaConcha.Material = Enum.Material.Glass
-		for i = 0, 4 do
-			local a = -0.9 + i * 0.45
-			local gomo = peca("ItemConchaGomo", Vector3.new(0.55, 2.4, 4.4),
-				Vector3.new(math.sin(a) * 2.7, 2.5, math.cos(a) * 0.4 - 0.4),
-				Color3.fromRGB(245, 170, 165))
-			gomo.CFrame = CFrame.new(gomo.Position) * CFrame.Angles(math.rad(-16), a, 0)
+		-- Pedras apoiando o galho (visivel, sem flutuar solto)
+		for _, desloc in ipairs({ Vector3.new(-4.2, 0.55, 1), Vector3.new(3.6, 0.8, -0.9) }) do
+			peca("ItemGravetoPedra", Vector3.new(2.6, 1.5, 2.2), desloc,
+				Color3.fromRGB(175, 175, 180), Enum.PartType.Ball)
 		end
-		peca("ItemConchaPerola", Vector3.new(1.5, 1.5, 1.5), Vector3.new(2.9, 3.6, -1.6),
+	end)
+	-- Concha leque aberta: gomos radiais, interior claro, agua dentro
+	local itemConcha = criarItemSemente("itemConcha", "nomeConcha", Vector3.new(-36, 0, -10), function(peca)
+		local dobradica = Vector3.new(0, 1.1, 0.4)
+		-- Casca de tras (leque achatado)
+		local casca = peca("ItemConchaCasca", Vector3.new(7.6, 6.4, 1.5), Vector3.new(0, 3.6, 0.75),
+			Color3.fromRGB(248, 180, 168), Enum.PartType.Ball)
+		casca.CFrame = CFrame.new(casca.Position) * CFrame.Angles(math.rad(-8), 0, 0)
+		-- Interior claro do leque, na frente da casca
+		local interior = peca("ItemConchaInterior", Vector3.new(6.6, 5.5, 1), Vector3.new(0, 3.6, 0.05),
+			Color3.fromRGB(255, 240, 228), Enum.PartType.Ball)
+		interior.CFrame = CFrame.new(interior.Position) * CFrame.Angles(math.rad(-8), 0, 0)
+		-- Gomos radiais saindo da dobradica
+		for i = -3, 3 do
+			local a = math.rad(i * 21)
+			local dir = Vector3.new(math.sin(a), math.cos(a), 0)
+			local gomo = peca("ItemConchaGomo", Vector3.new(0.95, 5.6, 0.75),
+				dobradica + dir * 2.75 + Vector3.new(0, 0, -0.55),
+				i % 2 == 0 and Color3.fromRGB(250, 195, 180) or Color3.fromRGB(255, 225, 205),
+				Enum.PartType.Ball)
+			gomo.CFrame = CFrame.new(gomo.Position) * CFrame.Angles(0, 0, -a)
+		end
+		-- Agua azul guardada na parte de baixo do leque
+		local aguaConcha = peca("ItemConchaAgua", Vector3.new(5.2, 1.5, 2.1), Vector3.new(0, 2.15, -0.85),
+			Color3.fromRGB(95, 190, 245), Enum.PartType.Ball, 0.12)
+		aguaConcha.Material = Enum.Material.Glass
+		-- Dobradica e perola
+		peca("ItemConchaDobradica", Vector3.new(2.4, 1.3, 1.6), dobradica + Vector3.new(0, -0.15, -0.3),
+			Color3.fromRGB(238, 160, 148), Enum.PartType.Ball)
+		peca("ItemConchaPerola", Vector3.new(1.45, 1.45, 1.45), Vector3.new(2.35, 2.5, -1.35),
 			Color3.fromRGB(255, 248, 240), Enum.PartType.Ball)
 	end)
 
@@ -4552,8 +4603,9 @@ do
 		acenderGuia(guiaComecar, f == 0)
 		acenderGuia(guiaPonte, f == 2)
 		acenderGuia(guiaMargem, f == 4)
-		acenderGuia(guiaColina, f == 5 or f == 6 or f == 8)
-		for _, guia in ipairs({ guiaComecar, guiaPonte, guiaMargem, guiaColina }) do
+		acenderGuia(guiaCavar, f == 5 or f == 6)
+		acenderGuia(guiaRegar, f == 8)
+		for _, guia in ipairs({ guiaComecar, guiaPonte, guiaMargem, guiaCavar, guiaRegar }) do
 			if guia.luz.Enabled then
 				guia.luz.Brightness = 1.4 + math.sin(t * 3.4) * 0.55
 			end
@@ -4786,14 +4838,18 @@ do
 		end)
 	end)
 
-	-- Ato 3: colina (cavar -> plantar -> regar, mesmo tapete guia)
-	guiaColina.disco.Touched:Connect(function(toque)
+	-- Ato 3: colina (cavar/plantar de um lado, regar do outro)
+	local function tocarColina(toque, ehRegar)
 		local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
 		if not jogador or aventuraSemente.ocupado then
 			return
 		end
 		local f = aventuraSemente.fase
 		if f ~= 5 and f ~= 6 and f ~= 8 then
+			return
+		end
+		-- Cada botao so responde na sua etapa (cavar/plantar x regar)
+		if (f == 8) ~= ehRegar then
 			return
 		end
 		aventuraSemente.participantes[jogador] = true
@@ -4832,7 +4888,9 @@ do
 				finalizarSemente(geracao)
 			end)
 		end
-	end)
+	end
+	guiaCavar.disco.Touched:Connect(function(toque) tocarColina(toque, false) end)
+	guiaRegar.disco.Touched:Connect(function(toque) tocarColina(toque, true) end)
 	-- Pegar a concha com agua
 	for _, peca in ipairs(itemConcha.pecas) do
 		peca.Touched:Connect(function(toque)
@@ -4844,7 +4902,6 @@ do
 			aventuraSemente.participantes[jogador] = true
 			mostrarItemSemente(itemConcha, false)
 			aventuraSemente.fase = 8
-			trocarTextoColina("regar")
 			hudTodosSemente("sementeRegar")
 		end)
 	end
@@ -4890,4 +4947,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v33 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (4 aventuras), Museu + boss, Chaleira, Nuvem e Semente jogaveis; Biblioteca e Baile em breve!")
+print("[Mundo da Nina e do Teo] v34 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (4 aventuras), Museu + boss, Chaleira, Nuvem e Semente jogaveis; Biblioteca e Baile em breve!")
