@@ -4652,32 +4652,36 @@ do
 				Color3.fromRGB(90, 200, 105), Enum.PartType.Ball)
 			folha2.CFrame = CFrame.new(folha2.Position) * CFrame.Angles(0, 0, math.rad(lado * 26))
 		end
-		-- Cabeca virada para quem chega (-Z): sepalas verdes atras,
-		-- duas fileiras de petalas amarelas alongadas e miolo marrom
-		-- grande na frente, com sementinhas.
+		-- Cabeca virada para quem chega (-Z): miolo marrom na frente,
+		-- duas fileiras de petalas amarelas LONGAS e largas ao redor
+		-- (placas radiais, comprimento maior que o raio do miolo) e
+		-- sepalas verdes pequenas escondidas atras das petalas.
+		-- (Antes o disco verde das sepalas era maior que o miolo e
+		-- cobria as petalas, que so apareciam como pontinhos.)
 		local centro = Vector3.new(0, altura + 2.6 * escala, 0)
-		local sepala = peca("GirassolSepala", Vector3.new(1.3 * escala, 10.4 * escala, 10.4 * escala),
-			centro + Vector3.new(0, 0, 0.75 * escala), Color3.fromRGB(70, 165, 80), Enum.PartType.Cylinder)
+		local sepala = peca("GirassolSepala", Vector3.new(1.0 * escala, 6.8 * escala, 6.8 * escala),
+			centro + Vector3.new(0, 0, 1.1 * escala), Color3.fromRGB(70, 165, 80), Enum.PartType.Cylinder)
 		sepala.CFrame = CFrame.new(sepala.Position) * CFrame.Angles(0, math.rad(90), 0)
-		-- Fileira de tras: 16 petalas compridas, pontas levemente para tras
+		-- Fileira de tras: 16 petalas longas (centro a 5,9 do miolo,
+		-- comprimento 8,6: vao de 1,6 ate 10,2 de raio, bem alem do
+		-- miolo de raio 3,3 e das sepalas de raio 3,4)
 		for i = 0, 15 do
 			local a = i / 16 * math.pi * 2
-			local petala = peca("GirassolPetala", Vector3.new(4.3 * escala, 9.8 * escala, 0.65 * escala),
-				centro + Vector3.new(math.cos(a) * 5.5 * escala, math.sin(a) * 5.5 * escala, 0.3 * escala),
-				i % 2 == 0 and Color3.fromRGB(255, 200, 45) or Color3.fromRGB(255, 215, 75),
-				Enum.PartType.Ball)
+			local petala = peca("GirassolPetala", Vector3.new(2.7 * escala, 8.6 * escala, 0.5 * escala),
+				centro + Vector3.new(math.cos(a) * 5.9 * escala, math.sin(a) * 5.9 * escala, 0.25 * escala),
+				i % 2 == 0 and Color3.fromRGB(255, 195, 30) or Color3.fromRGB(255, 210, 55))
 			petala.CFrame = CFrame.new(petala.Position)
-				* CFrame.Angles(0, 0, a - math.pi / 2) * CFrame.Angles(math.rad(14), 0, 0)
+				* CFrame.Angles(0, 0, a - math.pi / 2)
 		end
-		-- Fileira da frente: 12 petalas intercaladas, um pouco menores
-		for i = 0, 11 do
-			local a = (i + 0.5) / 12 * math.pi * 2
-			local petala = peca("GirassolPetala", Vector3.new(3.8 * escala, 8.4 * escala, 0.65 * escala),
-				centro + Vector3.new(math.cos(a) * 5.0 * escala, math.sin(a) * 5.0 * escala, -0.15 * escala),
-				i % 2 == 0 and Color3.fromRGB(255, 220, 85) or Color3.fromRGB(255, 205, 55),
-				Enum.PartType.Ball)
+		-- Fileira da frente: 14 petalas intercaladas, quase tao longas,
+		-- na frente da fileira de tras e do disco verde
+		for i = 0, 13 do
+			local a = (i + 0.5) / 14 * math.pi * 2
+			local petala = peca("GirassolPetala", Vector3.new(2.5 * escala, 7.8 * escala, 0.5 * escala),
+				centro + Vector3.new(math.cos(a) * 5.5 * escala, math.sin(a) * 5.5 * escala, -0.25 * escala),
+				i % 2 == 0 and Color3.fromRGB(255, 220, 70) or Color3.fromRGB(255, 200, 40))
 			petala.CFrame = CFrame.new(petala.Position)
-				* CFrame.Angles(0, 0, a - math.pi / 2) * CFrame.Angles(math.rad(7), 0, 0)
+				* CFrame.Angles(0, 0, a - math.pi / 2)
 		end
 		-- Miolo: disco marrom grande (cilindro com eixo em Z)
 		local miolo = peca("GirassolMiolo", Vector3.new(1.9 * escala, 6.6 * escala, 6.6 * escala),
@@ -5224,4 +5228,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v41 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (4 aventuras), Museu + boss, Chaleira, Nuvem e Semente jogaveis; Biblioteca e Baile em breve!")
+print("[Mundo da Nina e do Teo] v42 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (4 aventuras), Museu + boss, Chaleira, Nuvem e Semente jogaveis; Biblioteca e Baile em breve!")
