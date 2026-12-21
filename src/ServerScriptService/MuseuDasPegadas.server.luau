@@ -2117,31 +2117,50 @@ do
 		peca("ItemOculosPonte", Vector3.new(1.6, 0.5, 0.5), Vector3.new(0, 3.3, 0),
 			Color3.fromRGB(240, 90, 110))
 	end)
-	-- Guarda-chuva: cupula vermelha com bolinhas, cabo e gancho
+	-- Guarda-chuva ABERTO: cupula em meia-esfera achatada feita de gomos
+	-- inclinados (2 fileiras), bolinhas, haste fina e cabo curvo em J
 	criarItemNuvem("itemGuardaChuva", "nomeGuardaChuva", Vector3.new(-44, 0, 36), function(peca)
-		peca("ItemGuardaChuvaCupula", Vector3.new(8.5, 3.6, 8.5), Vector3.new(0, 5.4, 0),
-			Color3.fromRGB(235, 70, 80), Enum.PartType.Ball)
+		local vermelho = Color3.fromRGB(235, 70, 80)
+		local vermelhoClaro = Color3.fromRGB(250, 130, 135)
 		for i = 0, 7 do
 			local a = i / 8 * math.pi * 2
-			peca("ItemGuardaChuvaBolinha", Vector3.new(1.15, 0.8, 1.15),
-				Vector3.new(math.cos(a) * 3.1, 6.1, math.sin(a) * 3.1),
+			local cor = i % 2 == 0 and vermelho or vermelhoClaro
+			-- Gomo interno (perto do topo, quase plano)
+			local interno = peca("ItemGuardaChuvaGomo", Vector3.new(3, 0.28, 2.3),
+				Vector3.new(math.cos(a) * 1.35, 6.45, math.sin(a) * 1.35), cor)
+			interno.CFrame = CFrame.new(interno.Position)
+				* CFrame.Angles(0, -a, 0) * CFrame.Angles(0, 0, math.rad(-14))
+			-- Gomo externo (borda da cupula, bem inclinado para baixo)
+			local externo = peca("ItemGuardaChuvaGomo", Vector3.new(3.4, 0.28, 3.7),
+				Vector3.new(math.cos(a) * 3.55, 5.35, math.sin(a) * 3.55), cor)
+			externo.CFrame = CFrame.new(externo.Position)
+				* CFrame.Angles(0, -a, 0) * CFrame.Angles(0, 0, math.rad(-40))
+			-- Bolinha branca sobre cada gomo externo
+			peca("ItemGuardaChuvaBolinha", Vector3.new(1.1, 0.55, 1.1),
+				Vector3.new(math.cos(a) * 3.7, 5.85, math.sin(a) * 3.7),
 				Color3.new(1, 1, 1), Enum.PartType.Ball)
+			-- Pontinha da vareta na borda
+			peca("ItemGuardaChuvaVareta", Vector3.new(0.4, 0.4, 0.4),
+				Vector3.new(math.cos(a) * 4.85, 4.3, math.sin(a) * 4.85),
+				Color3.fromRGB(255, 215, 60), Enum.PartType.Ball)
 		end
-		-- Borda ondulada da cupula (recortes de guarda-chuva)
-		for i = 0, 11 do
-			local a = i / 12 * math.pi * 2
-			peca("ItemGuardaChuvaBorda", Vector3.new(1.5, 1.1, 1.5),
-				Vector3.new(math.cos(a) * 4.05, 4.35, math.sin(a) * 4.05),
-				Color3.fromRGB(235, 70, 80), Enum.PartType.Ball)
-		end
-		peca("ItemGuardaChuvaPonta", Vector3.new(0.55, 1.8, 0.55), Vector3.new(0, 7.9, 0),
+		-- Topinho e ponta
+		peca("ItemGuardaChuvaTopo", Vector3.new(1.7, 0.8, 1.7), Vector3.new(0, 6.85, 0),
+			vermelho, Enum.PartType.Ball)
+		peca("ItemGuardaChuvaPonta", Vector3.new(0.4, 1.5, 0.4), Vector3.new(0, 7.7, 0),
 			Color3.fromRGB(255, 215, 60))
-		peca("ItemGuardaChuvaCabo", Vector3.new(0.5, 6.4, 0.5), Vector3.new(0, 2.8, 0),
+		-- Haste central fina, visivel sob a cupula aberta
+		peca("ItemGuardaChuvaHaste", Vector3.new(0.42, 5.6, 0.42), Vector3.new(0, 3.9, 0),
 			corMadeiraEscura)
-		peca("ItemGuardaChuvaGancho", Vector3.new(1.7, 0.55, 0.55), Vector3.new(0.75, 0.35, 0),
-			corMadeiraEscura, Enum.PartType.Ball)
-		peca("ItemGuardaChuvaGanchoPonta", Vector3.new(0.55, 1.2, 0.55), Vector3.new(1.5, 0.85, 0),
-			corMadeiraEscura, Enum.PartType.Ball)
+		-- Cabo curvo em J (curva de segmentinhos)
+		for i = 0, 6 do
+			local a = math.pi + i / 6 * math.pi
+			peca("ItemGuardaChuvaCaboJ", Vector3.new(0.58, 0.58, 0.58),
+				Vector3.new(0.85 + math.cos(a) * 0.85, 1.15 + math.sin(a) * 0.85, 0),
+				corMadeiraEscura, Enum.PartType.Ball)
+		end
+		peca("ItemGuardaChuvaCaboPonta", Vector3.new(0.5, 1.1, 0.5),
+			Vector3.new(1.7, 1.55, 0), corMadeiraEscura)
 	end)
 	-- Pote de mel: vidro ambar, tampa, rotulo e colher de mel
 	criarItemNuvem("itemMel", "nomeMel", Vector3.new(44, 0, 36), function(peca, cilindroEmPe)
