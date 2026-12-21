@@ -1,4 +1,4 @@
--- Mundo da Nina e do Teo (v67 bilingue PT/EN): hub central com 6 portais
+-- Mundo da Nina e do Teo (v68 bilingue PT/EN): hub central com 6 portais
 -- para as aventuras de cada livro. Tudo num lugar so: hub na origem,
 -- Museu x=1200, Nuvem x=-1200, Chaleira z=1200, Semente z=-1200,
 -- Biblioteca (1200,1200), Baile (-1200,1200) (bem longe
@@ -861,8 +861,9 @@ do
 		{ -70, 80 }, { 70, 80 }, { -40, 100 }, { 40, 100 }, { -84, 70 }, { 84, 70 },
 	}
 	for _, pos in ipairs(posicoesArvores) do
-		local tronco = parte("ArvoreHubTronco", Vector3.new(1.6, 7, 1.6), Vector3.new(pos[1], 3.5, pos[2]), Color3.fromRGB(120, 85, 50))
+		local tronco = parte("ArvoreHubTronco", Vector3.new(7, 1.6, 1.6), Vector3.new(pos[1], 3.5, pos[2]), Color3.fromRGB(120, 85, 50))
 		tronco.Shape = Enum.PartType.Cylinder
+		tronco.CFrame = CFrame.new(tronco.Position) * CFrame.Angles(0, 0, math.rad(90))
 		local copa = parte("ArvoreHubCopa", Vector3.new(9, 9, 9), Vector3.new(pos[1], 10, pos[2]), Color3.fromRGB(80, 175, 85))
 		copa.Shape = Enum.PartType.Ball
 		local copa2 = parte("ArvoreHubCopa", Vector3.new(6.5, 6.5, 6.5), Vector3.new(pos[1] + 3, 13, pos[2]), Color3.fromRGB(100, 195, 100))
@@ -6898,7 +6899,7 @@ do
 
 	-- Salgueiro (oeste) e velha figueira (leste) da clareira ---------
 	local function salgueiro(x, z)
-		local tronco = parte("SalgueiroTronco", Vector3.new(3.2, 15, 3.2), Vector3.new(x, 7.5, z),
+		local tronco = parte("SalgueiroTronco", Vector3.new(15, 3.2, 3.2), Vector3.new(x, 7.5, z),
 			Color3.fromRGB(120, 88, 58), Enum.PartType.Cylinder)
 		tronco.CFrame = CFrame.new(tronco.Position) * CFrame.Angles(0, 0, math.rad(90))
 		for i = 0, 5 do
@@ -6933,7 +6934,7 @@ do
 	end
 	local function figueira(x, z)
 		-- Tronco bem grosso com raizes grandes e copa larga
-		local tronco = parte("FigueiraTronco", Vector3.new(5.4, 13, 5.4), Vector3.new(x, 6.5, z),
+		local tronco = parte("FigueiraTronco", Vector3.new(13, 5.4, 5.4), Vector3.new(x, 6.5, z),
 			Color3.fromRGB(128, 94, 62), Enum.PartType.Cylinder)
 		tronco.CFrame = CFrame.new(tronco.Position) * CFrame.Angles(0, 0, math.rad(90))
 		for i = 0, 6 do
@@ -10474,4 +10475,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v67 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
+print("[Mundo da Nina e do Teo] v68 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
