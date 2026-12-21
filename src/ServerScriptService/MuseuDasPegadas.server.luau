@@ -5231,9 +5231,9 @@ do
 	estrelaBib.CanCollide = false
 	estrelaBib.Transparency = 1
 	local bbEstrelaBib = Instance.new("BillboardGui")
-	bbEstrelaBib.Size = UDim2.new(0, 120, 0, 120)
+	bbEstrelaBib.Size = UDim2.new(0, 130, 0, 130)
 	bbEstrelaBib.AlwaysOnTop = true
-	bbEstrelaBib.MaxDistance = 70
+	bbEstrelaBib.MaxDistance = 80
 	bbEstrelaBib.Enabled = false
 	bbEstrelaBib.Parent = estrelaBib
 	local rotuloEstrelaBib = Instance.new("TextLabel")
@@ -6991,14 +6991,53 @@ do
 	end
 
 	-- Estrela da aventura sobre a pedra no final ----------------------
-	local estrelaBaile = parte("EstrelaBaile", Vector3.new(1, 1, 1), Vector3.new(0, 24.5, 70),
+	-- Destaque maior de fim de brincadeira (v59): estrela dourada
+	-- fisica grande acima da pedra lisa + brilho + billboard bem
+	-- maior que o padrao das outras areas, para nao passar batido.
+	local ESTRELA_BAILE_POS = Vector3.new(0, 27.5, 71)
+	local estrelaBaile = parte("EstrelaBaile", Vector3.new(1, 1, 1), ESTRELA_BAILE_POS,
 		Color3.fromRGB(255, 215, 60))
 	estrelaBaile.CanCollide = false
 	estrelaBaile.Transparency = 1
+	local luzEstrelaBaile = Instance.new("PointLight")
+	luzEstrelaBaile.Color = Color3.fromRGB(255, 215, 110)
+	luzEstrelaBaile.Brightness = 2.2
+	luzEstrelaBaile.Range = 42
+	luzEstrelaBaile.Enabled = false
+	luzEstrelaBaile.Parent = estrelaBaile
+	-- Estrela fisica: centro em disco + 5 pontas alongadas no plano XY
+	local pecasEstrelaBaile = {}
+	local centroEstrela = parte("EstrelaBaileCentro", Vector3.new(1.2, 5.2, 5.2),
+		ESTRELA_BAILE_POS, Color3.fromRGB(255, 205, 45), Enum.PartType.Cylinder)
+	centroEstrela.CFrame = CFrame.new(centroEstrela.Position)
+		* CFrame.Angles(0, 0, math.rad(90))
+	centroEstrela.CanCollide = false
+	centroEstrela.Material = Enum.Material.Neon
+	centroEstrela.Transparency = 1
+	table.insert(pecasEstrelaBaile, centroEstrela)
+	for i = 0, 4 do
+		local angulo = math.rad(90 + i * 72)
+		local ponta = parte("EstrelaBailePonta", Vector3.new(2.6, 7.5, 1.1),
+			ESTRELA_BAILE_POS + Vector3.new(math.cos(angulo) * 4.6, math.sin(angulo) * 4.6, 0),
+			Color3.fromRGB(255, 205, 45))
+		ponta.CFrame = CFrame.new(ponta.Position)
+			* CFrame.Angles(0, 0, angulo - math.rad(90))
+		ponta.CanCollide = false
+		ponta.Material = Enum.Material.Neon
+		ponta.Transparency = 1
+		table.insert(pecasEstrelaBaile, ponta)
+	end
+	local function mostrarEstrelaBaile(mostrar)
+		estrelaBaile.Transparency = mostrar and 0 or 1
+		luzEstrelaBaile.Enabled = mostrar
+		for _, peca in ipairs(pecasEstrelaBaile) do
+			peca.Transparency = mostrar and 0 or 1
+		end
+	end
 	local bbEstrelaBaile = Instance.new("BillboardGui")
-	bbEstrelaBaile.Size = UDim2.new(0, 120, 0, 120)
+	bbEstrelaBaile.Size = UDim2.new(0, 230, 0, 230)
 	bbEstrelaBaile.AlwaysOnTop = true
-	bbEstrelaBaile.MaxDistance = 70
+	bbEstrelaBaile.MaxDistance = 150
 	bbEstrelaBaile.Enabled = false
 	bbEstrelaBaile.Parent = estrelaBaile
 	local rotuloEstrelaBaile = Instance.new("TextLabel")
@@ -7868,7 +7907,7 @@ do
 		mostrarFeixe(false)
 		mostrarPegadasPatinhos(0)
 		bbEstrelaBaile.Enabled = false
-		estrelaBaile.Transparency = 1
+		mostrarEstrelaBaile(false)
 		for _, vagalume in ipairs(vagalumes) do
 			vagalume.parte.Transparency = 0.45
 		end
@@ -8471,8 +8510,9 @@ do
 			aventuraBaile.fase = 16
 			hudTodosBaile("baileVitoria")
 			bbEstrelaBaile.Enabled = true
-			estrelaBaile.Transparency = 0
+			mostrarEstrelaBaile(true)
 			confetesBaile(Vector3.new(0, 2, 60), 80)
+			confetesBaile(ESTRELA_BAILE_POS, 70)
 			for _, vagalume in ipairs(vagalumes) do
 				vagalume.parte.Transparency = 0
 			end
@@ -9899,4 +9939,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v58 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
+print("[Mundo da Nina e do Teo] v59 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
