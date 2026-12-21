@@ -47,7 +47,7 @@ local TEXTOS = {
 		vitoria = "🎉 O dragão virou amigo do Museu! Você venceu!",
 		coragemVoltou = "💛 A coragem voltou! Tente de novo!",
 		idiomaSelecionado = "Idioma: Português 🇧🇷",
-		chaleiraMissao = "🐉 Ajude o Brasa a fazer o pão! Chegue perto da chaleira ✨",
+		chaleiraMissao = "🐉 Pise no botão para acordar o Brasa! ✨",
 		brasaOi = "Sou Brasa! É meu primeiro dia de dragão padeiro! 🐉",
 		soproMissao = "🔥 Sopre de mansinho! Pise em SOPRAR na zona verde (%d/3)",
 		soproCerto = "Isso! Chama pequena e redonda! 🔥 (%d/3)",
@@ -60,6 +60,7 @@ local TEXTOS = {
 		chaleiraVitoria = "🎉 Pão em forma de dragão! Você conseguiu! ⭐",
 		brasaFinal = "Amanhã a gente faz pão em forma de sapo? 🐸🍞",
 		soprar = "SOPRAR 💨",
+		acordar = "ACORDAR O BRASA 🐉",
 		itemFarinha = "a farinha", itemGeleia = "a geleia", itemPratos = "os pratos", itemTravesseiro = "o travesseiro",
 		nomeFarinha = "🌾 Farinha", nomeGeleia = "🍓 Geleia", nomePratos = "🍽️ Pratos", nomeTravesseiro = "🛏️ Travesseiro",
 		animais = { "Pati, a pata", "Bento, o coelho", "Mimi, a caracol", "Lili, a lagarta", "A formiga", "Nina e Téo" },
@@ -88,7 +89,7 @@ local TEXTOS = {
 		vitoria = "🎉 The dragon became the Museum's friend! You won!",
 		coragemVoltou = "💛 Your courage is back! Try again!",
 		idiomaSelecionado = "Language: English 🇺🇸",
-		chaleiraMissao = "🐉 Help Ember bake the bread! Walk up to the teapot ✨",
+		chaleiraMissao = "🐉 Step on the button to wake Ember! ✨",
 		brasaOi = "I'm Ember! It's my first day as a baker dragon! 🐉",
 		soproMissao = "🔥 Blow gently! Step on BLOW in the green zone (%d/3)",
 		soproCerto = "That's it! A small, round flame! 🔥 (%d/3)",
@@ -101,6 +102,7 @@ local TEXTOS = {
 		chaleiraVitoria = "🎉 Dragon-shaped bread! You did it! ⭐",
 		brasaFinal = "Tomorrow, can we make frog-shaped bread? 🐸🍞",
 		soprar = "BLOW 💨",
+		acordar = "WAKE EMBER 🐉",
 		itemFarinha = "the flour", itemGeleia = "the jam", itemPratos = "the plates", itemTravesseiro = "the pillow",
 		nomeFarinha = "🌾 Flour", nomeGeleia = "🍓 Jam", nomePratos = "🍽️ Plates", nomeTravesseiro = "🛏️ Pillow",
 		animais = { "Pati the duck", "Bento the rabbit", "Mimi the snail", "Lili the caterpillar", "The ant", "Nina and Téo" },
@@ -215,17 +217,26 @@ local ultimoTeleporte = {} -- [jogador] = instante (debounce anti-ricochete)
 
 -- Portal: arco colorido com painel neon brilhante; tocar teleporta.
 -- posicao/destino em coordenadas do mundo (deslocamento deve ser zero).
-local function criarPortal(posicao, cor, chavePlaca, destino, olharPara, chaveRotulo)
+local function criarPortal(posicao, cor, chavePlaca, destino, olharPara, chaveRotulo, rotacaoGraus)
+	-- rotacaoGraus (opcional): gira o arco em Y; 90 deixa o portal de
+	-- frente para quem olha ao longo do eixo X (ex.: junto a cerca lateral)
+	local rot = math.rad(rotacaoGraus or 0)
+	local cosR, sinR = math.cos(rot), math.sin(rot)
+	local function girar(v)
+		return Vector3.new(v.X * cosR + v.Z * sinR, v.Y, -v.X * sinR + v.Z * cosR)
+	end
 	local grupo = {}
 	for _, lado in ipairs({ -1, 1 }) do
-		local pilar = parte("PortalPilar", Vector3.new(1.2, 9, 1.2), posicao + Vector3.new(lado * 3.4, 4.5, 0), cor)
+		local pilar = parte("PortalPilar", Vector3.new(1.2, 9, 1.2), posicao + girar(Vector3.new(lado * 3.4, 4.5, 0)), cor)
 		table.insert(grupo, pilar)
-		local bola = parte("PortalBola", Vector3.new(1.8, 1.8, 1.8), posicao + Vector3.new(lado * 3.4, 9.4, 0), cor)
+		local bola = parte("PortalBola", Vector3.new(1.8, 1.8, 1.8), posicao + girar(Vector3.new(lado * 3.4, 9.4, 0)), cor)
 		bola.Shape = Enum.PartType.Ball
 		bola.CanCollide = false
 	end
-	parte("PortalViga", Vector3.new(8.6, 1.2, 1.2), posicao + Vector3.new(0, 8.8, 0), cor)
+	local viga = parte("PortalViga", Vector3.new(8.6, 1.2, 1.2), posicao + Vector3.new(0, 8.8, 0), cor)
+	viga.CFrame = CFrame.new(viga.Position) * CFrame.Angles(0, rot, 0)
 	local painel = parte("PortalPainel", Vector3.new(5.8, 8.2, 0.4), posicao + Vector3.new(0, 4.1, 0), cor)
+	painel.CFrame = CFrame.new(painel.Position) * CFrame.Angles(0, rot, 0)
 	painel.Material = Enum.Material.Neon
 	painel.Transparency = 0.45
 	painel.CanCollide = false
@@ -1798,6 +1809,41 @@ do
 	registrarTexto(textoSoprar, "soprar")
 	textoSoprar.Parent = bbSoprar
 
+	-- Botao ACORDAR O BRASA: disco redondo vibrante em frente a
+	-- chaleira; o Ato 1 so comeca ao pisar nele (nada de gatilho
+	-- automatico por proximidade ao chegar na area)
+	local anelAcordar = parte("AnelAcordar", Vector3.new(0.5, 12.5, 12.5), Vector3.new(0, 0.25, -7),
+		Color3.fromRGB(255, 215, 60), Enum.PartType.Cylinder)
+	anelAcordar.CFrame = CFrame.new(anelAcordar.Position) * CFrame.Angles(0, 0, math.rad(90))
+	anelAcordar.Material = Enum.Material.Neon
+	anelAcordar.CanCollide = false
+	local botaoAcordar = parte("BotaoAcordarBrasa", Vector3.new(1, 10, 10), Vector3.new(0, 0.55, -7),
+		Color3.fromRGB(170, 80, 255), Enum.PartType.Cylinder)
+	botaoAcordar.CFrame = CFrame.new(botaoAcordar.Position) * CFrame.Angles(0, 0, math.rad(90))
+	botaoAcordar.Material = Enum.Material.Neon
+	botaoAcordar.CanCollide = false
+	local luzAcordar = Instance.new("PointLight")
+	luzAcordar.Color = Color3.fromRGB(190, 110, 255)
+	luzAcordar.Brightness = 1.2
+	luzAcordar.Range = 16
+	luzAcordar.Parent = botaoAcordar
+	local bbAcordar = Instance.new("BillboardGui")
+	bbAcordar.Size = UDim2.new(0, 150, 0, 34)
+	bbAcordar.StudsOffset = Vector3.new(0, 2.6, 0)
+	bbAcordar.AlwaysOnTop = true
+	bbAcordar.MaxDistance = 100
+	bbAcordar.Parent = botaoAcordar
+	local textoAcordar = Instance.new("TextLabel")
+	textoAcordar.Size = UDim2.fromScale(1, 1)
+	textoAcordar.BackgroundColor3 = Color3.fromRGB(85, 40, 140)
+	textoAcordar.BackgroundTransparency = 0.15
+	textoAcordar.Font = Enum.Font.FredokaOne
+	textoAcordar.TextScaled = true
+	textoAcordar.TextColor3 = Color3.new(1, 1, 1)
+	textoAcordar.TextStrokeTransparency = 0
+	registrarTexto(textoAcordar, "acordar")
+	textoAcordar.Parent = bbAcordar
+
 	-- Sol, a coelha com cestinha (escondida ate o Ato 3)
 	local solGrupo = {}
 	local function pecaSol(nome, tamanho, posicao, cor, forma)
@@ -2086,10 +2132,10 @@ do
 	rotuloEstrela.Parent = bbEstrela
 
 	deslocamentoAtual = Vector3.zero
-	-- Portal de voltar junto a cerca do canto da frente (fora do meio
-	-- da area, sem bloquear a circulacao nem a chegada)
+	-- Portal de voltar junto a cerca do canto da frente, virado de
+	-- lado (90 graus) para ficar de frente para quem esta na area
 	criarPortal(OFFSET_CHALEIRA + Vector3.new(-50, 0, -40), Color3.fromRGB(150, 220, 150), "voltar",
-		Vector3.new(0, 3, -104), Vector3.new(0, 0, 1), "boasVindas")
+		Vector3.new(0, 3, -104), Vector3.new(0, 0, 1), "boasVindas", 90)
 
 	-- Estado da aventura (compartilhado no servidor, como o boss)
 	local aventura = {
@@ -2276,13 +2322,8 @@ do
 		end)
 	end
 
-	-- Zona de chegada/perto da chaleira dispara a aventura
-	local zonaIntro = parte("ZonaIntroChaleira", Vector3.new(48, 12, 52),
-		OFFSET_CHALEIRA + Vector3.new(0, 5, -6), Color3.fromRGB(255, 205, 120))
-	zonaIntro.Transparency = 1
-	zonaIntro.CanCollide = false
-	zonaIntro.CanQuery = false
-	zonaIntro.Touched:Connect(function(toque)
+	-- Ato 1 so comeca ao pisar no botao ACORDAR O BRASA
+	botaoAcordar.Touched:Connect(function(toque)
 		local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
 		if jogador then
 			iniciarIntro(jogador)
@@ -2402,6 +2443,10 @@ do
 		local pulso = 11 + math.sin(t * 3.2) * 0.7
 		tapeteSoprar.Size = Vector3.new(1, pulso, pulso)
 		luzSoprar.Brightness = 1.2 + math.sin(t * 3.2) * 0.45
+		-- Botao ACORDAR pulsando enquanto o Brasa dorme (fase 0)
+		local pulsoAcordar = 10 + math.sin(t * 3.2 + 1.5) * 0.6
+		botaoAcordar.Size = Vector3.new(1, pulsoAcordar, pulsoAcordar)
+		luzAcordar.Brightness = aventura.fase == 0 and (1.2 + math.sin(t * 3.2 + 1.5) * 0.45) or 0.35
 		-- Itens do Ato 3 flutuando de leve ate serem coletados
 		if aventura.fase == 3 then
 			for _, item in ipairs(itens) do
@@ -2421,16 +2466,6 @@ do
 			local destino = brasaCentro + item.desloc + Vector3.new(0, bob, 0)
 			item.parte.CFrame = CFrame.new(destino) * (atual - atual.Position)
 		end
-		-- Gatilho robusto do Ato 1: proximidade da chaleira, sem depender de Touched
-		if aventura.fase == 0 then
-			for _, jogador in ipairs(Players:GetPlayers()) do
-				local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
-				if raiz and (raiz.Position - (OFFSET_CHALEIRA + Vector3.new(0, 3, 8))).Magnitude < 30 then
-					iniciarIntro(jogador)
-					break
-				end
-			end
-		end
 		if tremendo then
 			local sacode = math.sin(t * 42) * 0.35
 			for _, item in ipairs(chaleiraGrupo) do
@@ -2440,7 +2475,7 @@ do
 	end)
 end
 
-print("[Chaleira] area pronta: forno, portal de voltar e gatilho do Ato 1 registrados")
+print("[Chaleira] area pronta: forno, portal de voltar virado e botao ACORDAR O BRASA registrados")
 deslocamentoAtual = Vector3.zero
 
 -- Nuvem e Brasa flutuando de leve
@@ -2451,4 +2486,4 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-print("[Mundo da Nina e do Teo] v23 pronto: bilingue PT/EN, hub com 3 portais, area da Chaleira jogavel, " .. #girando .. " estacoes no museu + boss dragao!")
+print("[Mundo da Nina e do Teo] v24 pronto: bilingue PT/EN, hub com 3 portais, area da Chaleira jogavel, " .. #girando .. " estacoes no museu + boss dragao!")
