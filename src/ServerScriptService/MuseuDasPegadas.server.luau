@@ -175,7 +175,14 @@ local function parte(nome, tamanho, posicao, cor, pai)
 	p.Material = Enum.Material.SmoothPlastic
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
-	p.Parent = pai or mundo
+	-- 5o argumento pode ser a forma (Enum.PartType) ou o pai (Instance);
+	-- confundir os dois quebrava o script com erro de Parent (v18)
+	if typeof(pai) == "EnumItem" then
+		p.Shape = pai
+		p.Parent = mundo
+	else
+		p.Parent = pai or mundo
+	end
 	return p
 end
 
@@ -1957,6 +1964,7 @@ do
 			return
 		end
 		aventura.fase = 1
+		print("[Chaleira] Ato 1 disparado para " .. jogador.Name)
 		aventura.geracao += 1
 		local geracao = aventura.geracao
 		hudTodos(function(j)
@@ -2152,6 +2160,7 @@ do
 	end)
 end
 
+print("[Chaleira] area pronta: forno, portal de voltar e gatilho do Ato 1 registrados")
 deslocamentoAtual = Vector3.zero
 
 -- Nuvem e Brasa flutuando de leve
@@ -2162,4 +2171,4 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-print("[Mundo da Nina e do Teo] v18 pronto: bilingue PT/EN, hub com 3 portais, area da Chaleira jogavel, " .. #girando .. " estacoes no museu + boss dragao!")
+print("[Mundo da Nina e do Teo] v19 pronto: bilingue PT/EN, hub com 3 portais, area da Chaleira jogavel, " .. #girando .. " estacoes no museu + boss dragao!")
