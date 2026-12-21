@@ -1485,10 +1485,10 @@ end
 do
 	deslocamentoAtual = OFFSET_CHALEIRA
 	parte("ChaoChaleira", Vector3.new(130, 1, 130), Vector3.new(0, -0.45, 0), Color3.fromRGB(150, 215, 130))
-	placaComTexto(Vector3.new(0, 9, 44), Vector3.new(34, 7, 1), "chaleira",
+	placaComTexto(Vector3.new(0, 19, 44), Vector3.new(34, 7, 1), "chaleira",
 		Color3.fromRGB(150, 105, 65), Color3.fromRGB(255, 248, 220))
-	parte("PlacaChaleiraPosteEsq", Vector3.new(1.2, 8, 1.2), Vector3.new(-14, 4, 44), corMadeiraEscura)
-	parte("PlacaChaleiraPosteDir", Vector3.new(1.2, 8, 1.2), Vector3.new(14, 4, 44), corMadeiraEscura)
+	parte("PlacaChaleiraPosteEsq", Vector3.new(1.2, 24, 1.2), Vector3.new(-14, 12, 44), corMadeiraEscura)
+	parte("PlacaChaleiraPosteDir", Vector3.new(1.2, 24, 1.2), Vector3.new(14, 12, 44), corMadeiraEscura)
 
 	-- Cerca do quintal (abertura no portao, canto direito da frente)
 	trechoCerca(-58, -48, 26, -48)
@@ -1572,8 +1572,8 @@ do
 		table.insert(brasaGrupo, { parte = p, desloc = desloc })
 		return p
 	end
-	local verdeBrasa = Color3.fromRGB(80, 190, 120)
-	local verdeEscuro = Color3.fromRGB(45, 145, 90)
+	local verdeBrasa = Color3.fromRGB(235, 95, 55) -- vermelho-alaranjado do livro/video
+	local verdeEscuro = Color3.fromRGB(190, 60, 40)
 	local cremeBrasa = Color3.fromRGB(255, 240, 200)
 	local laranjaBrasa = Color3.fromRGB(255, 160, 80)
 	-- Corpo oval + cabeca separada por pescoco (nao vira uma bola so)
@@ -1586,7 +1586,7 @@ do
 			Vector3.new(0, -1.25 + i * 1.05, -1.35 + i * 0.12), cremeBrasa, Enum.PartType.Ball)
 	end
 	-- Focinho claro saliente, narinas e sorrisinho
-	pecaBrasa("BrasaFocinho", Vector3.new(2.3, 1.5, 1.9), Vector3.new(0, 2.55, -1.95), Color3.fromRGB(185, 240, 195), Enum.PartType.Ball)
+	pecaBrasa("BrasaFocinho", Vector3.new(2.3, 1.5, 1.9), Vector3.new(0, 2.55, -1.95), Color3.fromRGB(255, 205, 160), Enum.PartType.Ball)
 	pecaBrasa("BrasaQueixo", Vector3.new(1.7, 0.8, 1.4), Vector3.new(0, 1.95, -1.8), cremeBrasa, Enum.PartType.Ball)
 	for _, lado in ipairs({ -1, 1 }) do
 		pecaBrasa("BrasaNarina", Vector3.new(0.34, 0.34, 0.3), Vector3.new(lado * 0.55, 2.95, -2.75), verdeEscuro, Enum.PartType.Ball)
@@ -1782,7 +1782,7 @@ do
 	luzSoprar.Range = 16
 	luzSoprar.Parent = tapeteSoprar
 	local bbSoprar = Instance.new("BillboardGui")
-	bbSoprar.Size = UDim2.new(0, 140, 0, 38)
+	bbSoprar.Size = UDim2.new(0, 105, 0, 30)
 	bbSoprar.StudsOffset = Vector3.new(0, 2.6, 0)
 	bbSoprar.AlwaysOnTop = true
 	bbSoprar.MaxDistance = 100
@@ -1869,7 +1869,7 @@ do
 		ancora.CanCollide = false
 		ancora.Transparency = 1
 		local bbItem = Instance.new("BillboardGui")
-		bbItem.Size = UDim2.new(0, 125, 0, 32)
+		bbItem.Size = UDim2.new(0, 95, 0, 26)
 		bbItem.AlwaysOnTop = true
 		bbItem.MaxDistance = 120
 		bbItem.Enabled = false
@@ -2451,4 +2451,4 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-print("[Mundo da Nina e do Teo] v22 pronto: bilingue PT/EN, hub com 3 portais, area da Chaleira jogavel, " .. #girando .. " estacoes no museu + boss dragao!")
+print("[Mundo da Nina e do Teo] v23 pronto: bilingue PT/EN, hub com 3 portais, area da Chaleira jogavel, " .. #girando .. " estacoes no museu + boss dragao!")
