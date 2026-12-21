@@ -1,4 +1,4 @@
--- Mundo da Nina e do Teo (v40 bilingue PT/EN): hub central com 6 portais
+-- Mundo da Nina e do Teo (v43 bilingue PT/EN): hub central com 6 portais
 -- para as aventuras de cada livro. Tudo num lugar so: hub na origem,
 -- Museu x=1200, Nuvem x=-1200, Chaleira z=1200, Semente z=-1200,
 -- Biblioteca (1200,1200), Baile (-1200,1200) (bem longe
@@ -261,6 +261,62 @@ local jogadorDoPlacar -- jogador cujo progresso a placa esta mostrando
 -- Aventuras que ja da para concluir (trofeu exige todas estas).
 local AVENTURAS_CONCLUIVEIS = { "museu", "chaleira", "nuvem", "semente" }
 local marcarAventuraConcluida -- definido na secao do hub
+
+-- Botoes de acao acionaveis por PULO: pular e pousar em cima de um
+-- botao/tapete dispara a mesma acao do Touched (antes, quem ja estava
+-- em cima precisava sair e voltar). Cada area registra seus botoes
+-- com registrarBotaoPulo(parte, raio, acao), onde acao recebe um
+-- "toque" (tabela com Parent = personagem), igual ao handler Touched.
+-- Parado em cima nao repete: so o pouso (Landed) dispara, e as acoes
+-- ja tem suas guardas/debounces contra disparo duplo com o Touched.
+local botoesPulo = {} -- { parte, raio, acao }
+local function registrarBotaoPulo(parteBotao, raio, acao)
+	table.insert(botoesPulo, { parte = parteBotao, raio = raio, acao = acao })
+end
+local function vigiarPouso(jogador, personagem)
+	local humanoide = personagem:WaitForChild("Humanoid", 10)
+	if not humanoide then
+		return
+	end
+	humanoide.StateChanged:Connect(function(_, novoEstado)
+		if novoEstado ~= Enum.HumanoidStateType.Landed then
+			return
+		end
+		local raiz = personagem:FindFirstChild("HumanoidRootPart")
+		if not raiz then
+			return
+		end
+		-- Botao mais proximo sob os pes de quem pousou
+		local melhor, melhorDist = nil, math.huge
+		for _, botao in ipairs(botoesPulo) do
+			if botao.parte.Parent then
+				local dx = raiz.Position.X - botao.parte.Position.X
+				local dz = raiz.Position.Z - botao.parte.Position.Z
+				local dy = raiz.Position.Y - botao.parte.Position.Y
+				local dist2 = dx * dx + dz * dz
+				if dist2 <= botao.raio * botao.raio and dy > -3 and dy < 9
+					and dist2 < melhorDist then
+					melhor, melhorDist = botao, dist2
+				end
+			end
+		end
+		if melhor then
+			melhor.acao({ Parent = personagem })
+		end
+	end)
+end
+local function vigiarJogadorPulo(jogador)
+	jogador.CharacterAdded:Connect(function(personagem)
+		vigiarPouso(jogador, personagem)
+	end)
+	if jogador.Character then
+		vigiarPouso(jogador, jogador.Character)
+	end
+end
+Players.PlayerAdded:Connect(vigiarJogadorPulo)
+for _, jogador in ipairs(Players:GetPlayers()) do
+	vigiarJogadorPulo(jogador)
+end
 
 -- Cenario ---------------------------------------------------------------
 
@@ -847,6 +903,7 @@ do
 		painel.Touched:Connect(aoTocar)
 		placaNome.Touched:Connect(aoTocar)
 		tapete.Touched:Connect(aoTocar)
+		registrarBotaoPulo(tapete, 4.5, aoTocar)
 	end
 
 	-- Brasil: verde, losango amarelo, circulo azul
@@ -1383,7 +1440,7 @@ for indice, estacao in ipairs(ESTACOES) do
 		textoTapete.Parent = guiTapete
 
 		local ehCerta = (opcao == indice)
-		tapete.Touched:Connect(function(toque)
+		local function aoPisarTapete(toque)
 			local personagem = toque.Parent
 			local jogador = personagem and Players:GetPlayerFromCharacter(personagem)
 			if not jogador then
@@ -1431,7 +1488,9 @@ for indice, estacao in ipairs(ESTACOES) do
 			else
 				dados.rotulo.Text = string.format(T(jogador, "issoEra"), TEXTOS[idiomaDe(jogador)].animais[indice], dados.total)
 			end
-		end)
+		end
+		tapete.Touched:Connect(aoPisarTapete)
+		registrarBotaoPulo(tapete, 3.2, aoPisarTapete)
 	end
 end
 
@@ -1595,7 +1654,7 @@ local function novaPegadaBrilhante()
 	estrela.Parent = billboard
 
 	local usada = false
-	pegada.Touched:Connect(function(toque)
+	local function aoPisarPegada(toque)
 		if usada or not boss.ativo or boss.amigo then
 			return
 		end
@@ -1614,7 +1673,9 @@ local function novaPegadaBrilhante()
 			atualizarRotulosBoss()
 			novaPegadaBrilhante()
 		end
-	end)
+	end
+	pegada.Touched:Connect(aoPisarPegada)
+	registrarBotaoPulo(pegada, 3.5, aoPisarPegada)
 end
 
 local function encerrarBossEResetar()
@@ -2611,16 +2672,18 @@ do
 	end
 
 	-- Ato 1 so comeca ao pisar no botao CHAMAR O POMPOM
-	botaoChamar.Touched:Connect(function(toque)
+	local function aoChamarPompom(toque)
 		local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
 		if jogador then
 			iniciarIntroNuvem(jogador)
 		end
-	end)
+	end
+	botaoChamar.Touched:Connect(aoChamarPompom)
+	registrarBotaoPulo(botaoChamar, 5.5, aoChamarPompom)
 
 	-- Ato 2: pisar no tapete chama o Pompom para cheirar a estacao
 	for _, estacao in ipairs(estacoesCheiros) do
-		estacao.tapete.Touched:Connect(function(toque)
+		local function aoCheirarEstacao(toque)
 			local personagem = toque.Parent
 			local jogador = personagem and Players:GetPlayerFromCharacter(personagem)
 			if not jogador or aventuraNuvem.fase ~= 2 or aventuraNuvem.cheirando then
@@ -2670,7 +2733,9 @@ do
 					end)
 				end
 			end)
-		end)
+		end
+		estacao.tapete.Touched:Connect(aoCheirarEstacao)
+		registrarBotaoPulo(estacao.tapete, 5, aoCheirarEstacao)
 	end
 
 	-- Coleta dos itens e entrega ao Pompom (zona sob ele)
@@ -2709,14 +2774,16 @@ do
 	zonaPompom.Transparency = 1
 	zonaPompom.CanCollide = false
 	zonaPompom.CanQuery = false
-	zonaPompom.Touched:Connect(function(toque)
+	local function aoEntregarPompom(toque)
 		local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
 		if not jogador or aventuraNuvem.fase ~= 3 or aventuraNuvem.coletados < 4 then
 			return
 		end
 		aventuraNuvem.participantes[jogador] = true
 		finalizarNuvem(aventuraNuvem.geracao)
-	end)
+	end
+	zonaPompom.Touched:Connect(aoEntregarPompom)
+	registrarBotaoPulo(zonaPompom, 8, aoEntregarPompom)
 
 	-- Animacao: Pompom flutuando/balancando (sacode no espirro),
 	-- botao pulsando, itens flutuando e flores balancando
@@ -3690,15 +3757,17 @@ do
 	end
 
 	-- Ato 1 so comeca ao pisar no botao ACORDAR O BRASA
-	botaoAcordar.Touched:Connect(function(toque)
+	local function aoAcordarBrasa(toque)
 		local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
 		if jogador then
 			iniciarIntro(jogador)
 		end
-	end)
+	end
+	botaoAcordar.Touched:Connect(aoAcordarBrasa)
+	registrarBotaoPulo(botaoAcordar, 5.5, aoAcordarBrasa)
 
 	-- Tapete SOPRAR: trava o marcador da barra
-	tapeteSoprar.Touched:Connect(function(toque)
+	local function aoSoprar(toque)
 		local personagem = toque.Parent
 		local jogador = personagem and Players:GetPlayerFromCharacter(personagem)
 		if not jogador or aventura.fase ~= 2 then
@@ -3759,7 +3828,9 @@ do
 				end)
 			end
 		end
-	end)
+	end
+	tapeteSoprar.Touched:Connect(aoSoprar)
+	registrarBotaoPulo(tapeteSoprar, 6, aoSoprar)
 
 	-- Coleta dos itens e entrega na mesa
 	for indiceItem, item in ipairs(itens) do
@@ -3797,14 +3868,16 @@ do
 	zonaMesa.Transparency = 1
 	zonaMesa.CanCollide = false
 	zonaMesa.CanQuery = false
-	zonaMesa.Touched:Connect(function(toque)
+	local function aoEntregarMesa(toque)
 		local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
 		if not jogador or aventura.fase ~= 3 or aventura.coletados < 4 then
 			return
 		end
 		aventura.participantes[jogador] = true
 		finalizarAventura(aventura.geracao)
-	end)
+	end
+	zonaMesa.Touched:Connect(aoEntregarMesa)
+	registrarBotaoPulo(zonaMesa, 8, aoEntregarMesa)
 
 	-- Animacao: marcador do sopro, Brasa flutuando e chaleira tremendo
 	RunService.Heartbeat:Connect(function(dt)
@@ -4295,7 +4368,9 @@ do
 		texto.Parent = bb
 		return { disco = disco, anel = anel, bb = bb, luz = luz, texto = texto, chave = chaveTexto, extras = {} }
 	end
-	local guiaComecar = criarGuia("ComecarViagem", Vector3.new(0, 0, -34),
+	-- Botao de comecar junto a cestinha/semente (longe da chegada,
+	-- para nao iniciar sozinho ao entrar na area)
+	local guiaComecar = criarGuia("ComecarViagem", Vector3.new(-14, 0, -30),
 		Color3.fromRGB(110, 215, 110), "comecarViagem")
 	local guiaPonte = criarGuia("EsticarPata", Vector3.new(21, 0, -13),
 		Color3.fromRGB(255, 180, 90), "esticarPata", 6.5)
@@ -4981,15 +5056,17 @@ do
 			hudTodosSemente("sementePonte")
 		end)
 	end
-	guiaComecar.disco.Touched:Connect(function(toque)
+	local function aoComecarViagem(toque)
 		local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
 		if jogador then
 			iniciarViagem(jogador)
 		end
-	end)
+	end
+	guiaComecar.disco.Touched:Connect(aoComecarViagem)
+	registrarBotaoPulo(guiaComecar.disco, 4.5, aoComecarViagem)
 
 	-- Ato 2a: esticar a pata da ponte... faltou um pouquinho
-	guiaPonte.disco.Touched:Connect(function(toque)
+	local function aoEsticarPata(toque)
 		local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
 		if not jogador or aventuraSemente.fase ~= 2 or aventuraSemente.ocupado then
 			return
@@ -5006,7 +5083,9 @@ do
 			itemGraveto.particulas:Emit(28)
 			hudTodosSemente("sementeGravetoMissao")
 		end)
-	end)
+	end
+	guiaPonte.disco.Touched:Connect(aoEsticarPata)
+	registrarBotaoPulo(guiaPonte.disco, 4.5, aoEsticarPata)
 	-- Ato 2b: pegar o graveto comprido
 	for _, peca in ipairs(itemGraveto.pecas) do
 		peca.Touched:Connect(function(toque)
@@ -5022,7 +5101,7 @@ do
 		end)
 	end
 	-- Ato 2c: puxar a folha devagarinho ate a margem
-	guiaMargem.disco.Touched:Connect(function(toque)
+	local function aoPuxarFolha(toque)
 		local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
 		if not jogador or aventuraSemente.fase ~= 4 or aventuraSemente.ocupado then
 			return
@@ -5047,15 +5126,23 @@ do
 				end
 			end)
 		end)
-	end)
+	end
+	guiaMargem.disco.Touched:Connect(aoPuxarFolha)
+	registrarBotaoPulo(guiaMargem.disco, 4.5, aoPuxarFolha)
 
 	-- Ato 3: colina (cavar/plantar de um lado, regar do outro)
 	-- CAVAR: cada entrada (passar/pular) sobre o botao marrom enche
 	-- 1 estagio do medidor; sair e voltar para contar de novo
+	local ultimoCavar = {} -- [jogador] = os.clock() (pouso + entrada nao duplicam)
 	local function cavarUmEstagio(jogador)
 		if aventuraSemente.fase ~= 5 or aventuraSemente.ocupado then
 			return
 		end
+		local agoraCavar = os.clock()
+		if ultimoCavar[jogador] and agoraCavar - ultimoCavar[jogador] < 0.7 then
+			return
+		end
+		ultimoCavar[jogador] = agoraCavar
 		aventuraSemente.participantes[jogador] = true
 		aventuraSemente.profundidade += 1
 		local nivel = aventuraSemente.profundidade
@@ -5095,6 +5182,7 @@ do
 		end)
 	end
 	guiaPlantar.disco.Touched:Connect(tocarColina)
+	registrarBotaoPulo(guiaPlantar.disco, 4.5, tocarColina)
 	-- REGAR: 3 manhas de germinacao; cada entrada no botao azul rega
 	-- uma manha, o medidor azul enche 1 segmento e a planta cresce
 	-- um estagio (brotinho -> planta alta com botao -> girassol)
@@ -5135,6 +5223,22 @@ do
 			end)
 		end)
 	end
+	-- Pular e pousar no CAVAR/REGAR conta um estagio (sem sair e voltar);
+	-- marca "dentro" para a deteccao por raio nao contar a mesma pisada
+	registrarBotaoPulo(guiaCavar.disco, 4.5, function(toque)
+		local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
+		if jogador and aventuraSemente.fase == 5 then
+			aventuraSemente.dentroCavar[jogador] = true
+			cavarUmEstagio(jogador)
+		end
+	end)
+	registrarBotaoPulo(guiaRegar.disco, 4.5, function(toque)
+		local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
+		if jogador and aventuraSemente.fase == 8 then
+			aventuraSemente.dentroRegar[jogador] = true
+			regarUmaManha(jogador)
+		end
+	end)
 	-- Pegar a concha com agua
 	for _, peca in ipairs(itemConcha.pecas) do
 		peca.Touched:Connect(function(toque)
@@ -5228,4 +5332,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v42 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (4 aventuras), Museu + boss, Chaleira, Nuvem e Semente jogaveis; Biblioteca e Baile em breve!")
+print("[Mundo da Nina e do Teo] v43 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (4 aventuras), Museu + boss, Chaleira, Nuvem e Semente jogaveis; Biblioteca e Baile em breve!")
