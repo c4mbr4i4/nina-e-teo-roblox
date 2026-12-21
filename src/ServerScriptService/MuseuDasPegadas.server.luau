@@ -1856,23 +1856,49 @@ do
 		table.insert(solGrupo, p)
 		return p
 	end
-	local solBase = Vector3.new(34, 0, -40)
-	local peloSol = Color3.fromRGB(245, 235, 225)
-	local solCorpo = pecaSol("SolCorpo", Vector3.new(2.6, 2.8, 2.4), solBase + Vector3.new(0, 1.7, 0), peloSol, Enum.PartType.Ball)
-	pecaSol("SolCabeca", Vector3.new(2.3, 2.2, 2.2), solBase + Vector3.new(0, 3.9, -0.3), peloSol, Enum.PartType.Ball)
+	-- Atras da cerca/portao (z=-48), de frente para dentro do quintal (+z),
+	-- como na historia: ela olha por cima da cerca e pergunta do pao.
+	local solBase = Vector3.new(34, 0, -52.5)
+	local peloSol = Color3.fromRGB(248, 240, 230)
+	local cremeSol = Color3.fromRGB(255, 250, 242)
+	local rosaSol = Color3.fromRGB(255, 170, 190)
+	-- Corpo oval com barriga clara e rabinho fofo atras
+	local solCorpo = pecaSol("SolCorpo", Vector3.new(3, 3.4, 2.6), solBase + Vector3.new(0, 1.9, 0), peloSol, Enum.PartType.Ball)
+	pecaSol("SolBarriga", Vector3.new(2, 2.4, 1), solBase + Vector3.new(0, 1.8, 1), cremeSol, Enum.PartType.Ball)
+	pecaSol("SolRabo", Vector3.new(1.2, 1.2, 1.2), solBase + Vector3.new(0, 1.6, -1.3), cremeSol, Enum.PartType.Ball)
+	-- Cabeca com focinho, nariz, dentinhos, olhos com brilho e bochechas
+	pecaSol("SolCabeca", Vector3.new(2.6, 2.4, 2.4), solBase + Vector3.new(0, 4.4, 0.2), peloSol, Enum.PartType.Ball)
+	pecaSol("SolFocinho", Vector3.new(1.6, 1.1, 1), solBase + Vector3.new(0, 4.1, 1.3), cremeSol, Enum.PartType.Ball)
+	pecaSol("SolNariz", Vector3.new(0.5, 0.4, 0.4), solBase + Vector3.new(0, 4.35, 1.85), Color3.fromRGB(255, 130, 160), Enum.PartType.Ball)
+	pecaSol("SolDentes", Vector3.new(0.55, 0.55, 0.2), solBase + Vector3.new(0, 3.72, 1.72), Color3.fromRGB(255, 255, 255))
 	for _, lado in ipairs({ -1, 1 }) do
-		pecaSol("SolOrelha", Vector3.new(0.75, 3, 0.4), solBase + Vector3.new(lado * 0.7, 6.2, 0), peloSol, Enum.PartType.Ball)
-		pecaSol("SolOrelhaDentro", Vector3.new(0.4, 2.2, 0.3), solBase + Vector3.new(lado * 0.7, 6.1, -0.25), Color3.fromRGB(255, 185, 200), Enum.PartType.Ball)
-		pecaSol("SolOlho", Vector3.new(0.4, 0.4, 0.4), solBase + Vector3.new(lado * 0.65, 4.2, -1.35), Color3.fromRGB(35, 30, 35), Enum.PartType.Ball)
-		pecaSol("SolPe", Vector3.new(1.1, 0.5, 1.8), solBase + Vector3.new(lado * 0.85, 0.3, -0.7), peloSol, Enum.PartType.Ball)
+		-- Orelhas longas para cima, levemente inclinadas, interior rosa
+		local orelha = pecaSol("SolOrelha", Vector3.new(0.85, 3.6, 0.45), solBase + Vector3.new(lado * 0.75, 7.3, 0.1), peloSol, Enum.PartType.Ball)
+		orelha.CFrame = CFrame.new(orelha.Position) * CFrame.Angles(0, 0, math.rad(-lado * 8))
+		local orelhaDentro = pecaSol("SolOrelhaDentro", Vector3.new(0.45, 2.7, 0.3), solBase + Vector3.new(lado * 0.78, 7.25, 0.38), rosaSol, Enum.PartType.Ball)
+		orelhaDentro.CFrame = CFrame.new(orelhaDentro.Position) * CFrame.Angles(0, 0, math.rad(-lado * 8))
+		pecaSol("SolOlho", Vector3.new(0.5, 0.55, 0.4), solBase + Vector3.new(lado * 0.7, 4.75, 1.25), Color3.fromRGB(35, 30, 35), Enum.PartType.Ball)
+		pecaSol("SolOlhoBrilho", Vector3.new(0.18, 0.18, 0.18), solBase + Vector3.new(lado * 0.58, 4.9, 1.45), Color3.fromRGB(255, 255, 255), Enum.PartType.Ball)
+		pecaSol("SolBochecha", Vector3.new(0.75, 0.5, 0.4), solBase + Vector3.new(lado * 1.05, 4.15, 1.05), rosaSol, Enum.PartType.Ball)
+		-- Bracinhos para a frente e pezinhos compridos
+		local braco = pecaSol("SolBraco", Vector3.new(0.7, 1.7, 0.7), solBase + Vector3.new(lado * 1.55, 2.6, 0.9), peloSol, Enum.PartType.Ball)
+		braco.CFrame = CFrame.new(braco.Position) * CFrame.Angles(math.rad(35), 0, math.rad(lado * 15))
+		pecaSol("SolPe", Vector3.new(1.1, 0.5, 2), solBase + Vector3.new(lado * 0.9, 0.3, 0.8), peloSol, Enum.PartType.Ball)
 	end
-	pecaSol("SolNariz", Vector3.new(0.5, 0.4, 0.4), solBase + Vector3.new(0, 3.75, -1.45), Color3.fromRGB(255, 150, 170), Enum.PartType.Ball)
-	pecaSol("SolCesta", Vector3.new(2.6, 1.8, 2.2), solBase + Vector3.new(2.6, 1.4, -0.8), corMadeira)
-	pecaSol("SolGeleia1", Vector3.new(0.9, 1.1, 0.9), solBase + Vector3.new(2.1, 2.7, -0.8), Color3.fromRGB(200, 60, 90), Enum.PartType.Cylinder)
-	pecaSol("SolGeleia2", Vector3.new(0.9, 1.1, 0.9), solBase + Vector3.new(3.2, 2.7, -0.8), Color3.fromRGB(240, 160, 60), Enum.PartType.Cylinder)
+	-- Lacinho rosa na base da orelha direita
+	pecaSol("SolLacoEsq", Vector3.new(0.7, 0.45, 0.3), solBase + Vector3.new(0.45, 5.85, 0.75), Color3.fromRGB(255, 110, 160), Enum.PartType.Ball)
+	pecaSol("SolLacoDir", Vector3.new(0.7, 0.45, 0.3), solBase + Vector3.new(1.15, 5.85, 0.75), Color3.fromRGB(255, 110, 160), Enum.PartType.Ball)
+	pecaSol("SolLacoCentro", Vector3.new(0.4, 0.4, 0.4), solBase + Vector3.new(0.8, 5.85, 0.85), Color3.fromRGB(230, 80, 130), Enum.PartType.Ball)
+	-- Cestinha com geleias ao lado dela, atras da cerca
+	pecaSol("SolCesta", Vector3.new(2.6, 1.8, 2.2), solBase + Vector3.new(3.1, 1, 0.6), corMadeira)
+	pecaSol("SolCestaBorda", Vector3.new(2.9, 0.35, 2.5), solBase + Vector3.new(3.1, 1.95, 0.6), corMadeiraEscura)
+	pecaSol("SolGeleia1", Vector3.new(0.9, 1.2, 0.9), solBase + Vector3.new(2.6, 2.5, 0.6), Color3.fromRGB(200, 60, 90), Enum.PartType.Cylinder)
+	pecaSol("SolGeleia1Tampa", Vector3.new(0.95, 0.3, 0.95), solBase + Vector3.new(2.6, 3.2, 0.6), Color3.fromRGB(255, 240, 220), Enum.PartType.Cylinder)
+	pecaSol("SolGeleia2", Vector3.new(0.9, 1.2, 0.9), solBase + Vector3.new(3.7, 2.5, 0.6), Color3.fromRGB(240, 160, 60), Enum.PartType.Cylinder)
+	pecaSol("SolGeleia2Tampa", Vector3.new(0.95, 0.3, 0.95), solBase + Vector3.new(3.7, 3.2, 0.6), Color3.fromRGB(255, 240, 220), Enum.PartType.Cylinder)
 	local bbSol = Instance.new("BillboardGui")
-	bbSol.Size = UDim2.new(0, 165, 0, 38)
-	bbSol.StudsOffset = Vector3.new(0, 4.6, 0)
+	bbSol.Size = UDim2.new(0, 180, 0, 40)
+	bbSol.StudsOffset = Vector3.new(0, 7.7, 0)
 	bbSol.MaxDistance = 90
 	bbSol.Enabled = false
 	bbSol.Parent = solCorpo
@@ -2486,4 +2512,4 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-print("[Mundo da Nina e do Teo] v24 pronto: bilingue PT/EN, hub com 3 portais, area da Chaleira jogavel, " .. #girando .. " estacoes no museu + boss dragao!")
+print("[Mundo da Nina e do Teo] v25 pronto: bilingue PT/EN, hub com 3 portais, area da Chaleira jogavel, " .. #girando .. " estacoes no museu + boss dragao!")
