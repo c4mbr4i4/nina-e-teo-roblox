@@ -1,4 +1,4 @@
--- Mundo da Nina e do Teo (v14 bilingue PT/EN): hub central com portais para as
+-- Mundo da Nina e do Teo (v15 bilingue PT/EN): hub central com portais para as
 -- aventuras de cada livro. Tudo num lugar so: hub na origem, Museu das
 -- Pegadas em x=400, Nuvem em x=-400, Chaleira em z=400.
 -- Como usar: Rojo sincroniza este script; aperte Play no Studio.
@@ -20,8 +20,8 @@ local ESTACOES = {
 
 -- Textos bilingues -------------------------------------------------------
 -- Idioma por jogador (padrao PT), escolhido na placa com bandeiras no hub.
--- HUD/feedback: idioma do jogador. Placas/portais/baloes: PT + EN juntos.
--- Tapetes e "? De quem...": seguem a ultima selecao feita no servidor.
+-- HUD/feedback: idioma do jogador. Placas/portais/baloes/tapetes:
+-- SOMENTE o idioma da ultima selecao feita no servidor (idiomaMundo).
 local TEXTOS = {
 	pt = {
 		boasVindas = "Bem-vindo ao Mundo da Nina e do Téo! Escolha um portal ✨",
@@ -29,7 +29,7 @@ local TEXTOS = {
 		nuvem = "☁️ A Nuvem que Espirrava",
 		museu = "🐾 O Museu das Pegadas",
 		chaleira = "🐉 O Dragão da Chaleira",
-		voltar = "voltar",
+		voltar = "🏠 Voltar ao quintal",
 		nuvemEmBreve = "☁️ A Nuvem que Espirrava — Em breve!",
 		chaleiraEmBreve = "🐉 O Dragão da Chaleira — Em breve!",
 		nuvemEmBreveHud = "☁️ A Nuvem que Espirrava — em breve! Volte pelo portal ✨",
@@ -89,8 +89,11 @@ local function T(jogador, chave)
 	return TEXTOS[idiomaDe(jogador)][chave]
 end
 
-local function textoBilingue(chave)
-	return TEXTOS.pt[chave] .. "\n" .. TEXTOS.en[chave]
+-- Registra um rotulo compartilhado para exibir so o idioma selecionado
+-- (idiomaMundo) e ser atualizado a cada troca de idioma.
+local function registrarTexto(rotulo, chave)
+	rotulo.Text = TEXTOS[idiomaMundo][chave]
+	table.insert(textosDinamicos, { rotulo = rotulo, chave = chave })
 end
 
 local function atualizarTextosDinamicos()
@@ -159,7 +162,7 @@ local function placaComTexto(posicao, tamanho, chave, corFundo, corTexto)
 	local rotulo = Instance.new("TextLabel")
 	rotulo.Size = UDim2.fromScale(1, 1)
 	rotulo.BackgroundTransparency = 1
-	rotulo.Text = textoBilingue(chave)
+	registrarTexto(rotulo, chave)
 	rotulo.Font = Enum.Font.FredokaOne
 	rotulo.TextScaled = true
 	rotulo.TextColor3 = corTexto
@@ -193,7 +196,7 @@ local function criarPortal(posicao, cor, chavePlaca, destino, olharPara, chaveRo
 	brilho.Color = ColorSequence.new(cor)
 	brilho.Parent = painel
 	local bb = Instance.new("BillboardGui")
-	bb.Size = UDim2.new(0, 270, 0, 68)
+	bb.Size = UDim2.new(0, 270, 0, 44)
 	bb.StudsOffset = Vector3.new(0, 6.2, 0)
 	bb.AlwaysOnTop = false
 	bb.MaxDistance = 110
@@ -205,7 +208,7 @@ local function criarPortal(posicao, cor, chavePlaca, destino, olharPara, chaveRo
 	nomePortal.TextScaled = true
 	nomePortal.TextColor3 = Color3.new(1, 1, 1)
 	nomePortal.TextStrokeTransparency = 0.3
-	nomePortal.Text = textoBilingue(chavePlaca)
+	registrarTexto(nomePortal, chavePlaca)
 	nomePortal.Parent = bb
 
 	painel.Touched:Connect(function(toque)
@@ -418,12 +421,14 @@ do
 	end
 
 	local function painelIdioma(centroX, idioma, texto, corBase, desenharBandeira)
-		-- Poste + painel da bandeira (frente voltada para o spawn, -Z)
-		parte("IdiomaPoste", Vector3.new(0.9, 4.4, 0.9), Vector3.new(centroX, 2.2, -99), Color3.fromRGB(110, 75, 45))
-		local painel = parte("IdiomaPainel_" .. idioma, Vector3.new(11, 6.6, 0.6), Vector3.new(centroX, 7.4, -99), corBase)
-		desenharBandeira(centroX)
-		-- Nome do idioma abaixo da bandeira
-		local placaNome = parte("IdiomaNome_" .. idioma, Vector3.new(11, 2.2, 0.6), Vector3.new(centroX, 2.9, -99), Color3.fromRGB(150, 105, 65))
+		-- Afastado do spawn (z=-108): painel 25 studs a frente, nas laterais,
+		-- para nao poluir a tela de quem nasce. Frente voltada p/ o spawn (-Z).
+		local cz = -83
+		parte("IdiomaPoste", Vector3.new(0.8, 3.6, 0.8), Vector3.new(centroX, 1.8, cz + 0.4), Color3.fromRGB(110, 75, 45))
+		local painel = parte("IdiomaPainel_" .. idioma, Vector3.new(9, 5.4, 0.6), Vector3.new(centroX, 6.2, cz), corBase)
+		desenharBandeira(centroX, cz)
+		-- Nome do idioma abaixo da bandeira, A FRENTE do poste (nada escondido)
+		local placaNome = parte("IdiomaNome_" .. idioma, Vector3.new(9, 1.9, 0.5), Vector3.new(centroX, 2.6, cz - 0.55), Color3.fromRGB(150, 105, 65))
 		local gui = Instance.new("SurfaceGui")
 		gui.Face = Enum.NormalId.Front
 		gui.Parent = placaNome
@@ -436,7 +441,7 @@ do
 		rotulo.Text = texto
 		rotulo.Parent = gui
 		-- Tapete pisavel em frente ao painel
-		local tapete = parte("IdiomaTapete_" .. idioma, Vector3.new(9, 0.3, 5), Vector3.new(centroX, 0.22, -103.5), corBase)
+		local tapete = parte("IdiomaTapete_" .. idioma, Vector3.new(7.5, 0.3, 4.5), Vector3.new(centroX, 0.22, cz - 4.8), corBase)
 		tapete.CanCollide = false
 		local function aoTocar(toque)
 			local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
@@ -450,31 +455,31 @@ do
 	end
 
 	-- Brasil: verde, losango amarelo, circulo azul
-	painelIdioma(-15, "pt", "🇧🇷 Português", Color3.fromRGB(0, 155, 60), function(cx)
-		local losango = parte("BandeiraBRLosango", Vector3.new(5.6, 5.6, 0.3), Vector3.new(cx, 7.4, -99.45), Color3.fromRGB(255, 220, 0))
-		losango.CFrame = CFrame.new(cx, 7.4, -99.45) * CFrame.Angles(0, 0, math.rad(45))
+	painelIdioma(-18, "pt", "🇧🇷 Português", Color3.fromRGB(0, 155, 60), function(cx, cz)
+		local losango = parte("BandeiraBRLosango", Vector3.new(4.6, 4.6, 0.3), Vector3.new(cx, 6.2, cz - 0.45), Color3.fromRGB(255, 220, 0))
+		losango.CFrame = CFrame.new(cx, 6.2, cz - 0.45) * CFrame.Angles(0, 0, math.rad(45))
 		losango.CanCollide = false
-		local circulo = parte("BandeiraBRCirculo", Vector3.new(0.3, 3.4, 3.4), Vector3.new(cx, 7.4, -99.65), Color3.fromRGB(0, 40, 160))
+		local circulo = parte("BandeiraBRCirculo", Vector3.new(0.3, 2.8, 2.8), Vector3.new(cx, 6.2, cz - 0.65), Color3.fromRGB(0, 40, 160))
 		circulo.Shape = Enum.PartType.Cylinder
-		circulo.CFrame = CFrame.new(cx, 7.4, -99.65) * CFrame.Angles(0, math.rad(90), 0)
+		circulo.CFrame = CFrame.new(cx, 6.2, cz - 0.65) * CFrame.Angles(0, math.rad(90), 0)
 		circulo.CanCollide = false
 	end)
 
 	-- EUA: listras vermelhas/brancas + canto azul
-	painelIdioma(15, "en", "🇺🇸 English", Color3.new(1, 1, 1), function(cx)
+	painelIdioma(18, "en", "🇺🇸 English", Color3.new(1, 1, 1), function(cx, cz)
 		for i = 0, 6 do
 			if i % 2 == 0 then
-				local listra = parte("BandeiraUSListra", Vector3.new(11, 0.95, 0.3),
-					Vector3.new(cx, 10.25 - i * 0.95, -99.45), Color3.fromRGB(200, 30, 50))
+				local listra = parte("BandeiraUSListra", Vector3.new(9, 0.78, 0.3),
+					Vector3.new(cx, 8.51 - i * 0.77, cz - 0.45), Color3.fromRGB(200, 30, 50))
 				listra.CanCollide = false
 			end
 		end
-		local canto = parte("BandeiraUSCanto", Vector3.new(4.8, 3.6, 0.35), Vector3.new(cx - 3.1, 8.9, -99.55), Color3.fromRGB(30, 40, 130))
+		local canto = parte("BandeiraUSCanto", Vector3.new(3.9, 2.9, 0.35), Vector3.new(cx - 2.55, 7.45, cz - 0.55), Color3.fromRGB(30, 40, 130))
 		canto.CanCollide = false
-		for _, dx in ipairs({ -1.5, 0, 1.5 }) do
-			for _, dy in ipairs({ -0.9, 0.2, 1.2 }) do
-				local estrela = parte("BandeiraUSEstrela", Vector3.new(0.45, 0.45, 0.2),
-					Vector3.new(cx - 3.1 + dx, 8.9 + dy, -99.8), Color3.new(1, 1, 1))
+		for _, dx in ipairs({ -1.2, 0, 1.2 }) do
+			for _, dy in ipairs({ -0.75, 0.15, 1.0 }) do
+				local estrela = parte("BandeiraUSEstrela", Vector3.new(0.4, 0.4, 0.2),
+					Vector3.new(cx - 2.55 + dx, 7.45 + dy, cz - 0.8), Color3.new(1, 1, 1))
 				estrela.Shape = Enum.PartType.Ball
 				estrela.CanCollide = false
 			end
@@ -499,7 +504,7 @@ guiPlaca.Parent = placa
 local textoPlaca = Instance.new("TextLabel")
 textoPlaca.Size = UDim2.fromScale(1, 1)
 textoPlaca.BackgroundTransparency = 1
-textoPlaca.Text = textoBilingue("museuPlaca")
+registrarTexto(textoPlaca, "museuPlaca")
 textoPlaca.Font = Enum.Font.FredokaOne
 textoPlaca.TextScaled = true
 textoPlaca.TextColor3 = Color3.fromRGB(255, 248, 220)
@@ -616,7 +621,7 @@ local acenando = {} -- { parte, pivo, deslocamento, fase }
 
 local function billboardBoasVindas(alvo, chave, altura)
 	local bb = Instance.new("BillboardGui")
-	bb.Size = UDim2.new(0, 200, 0, 58)
+	bb.Size = UDim2.new(0, 190, 0, 44)
 	bb.StudsOffset = Vector3.new(0, altura, 0)
 	bb.AlwaysOnTop = false
 	bb.MaxDistance = 70
@@ -628,7 +633,7 @@ local function billboardBoasVindas(alvo, chave, altura)
 	rotulo.TextScaled = true
 	rotulo.TextColor3 = Color3.new(1, 1, 1)
 	rotulo.TextStrokeTransparency = 0.35
-	rotulo.Text = textoBilingue(chave)
+	registrarTexto(rotulo, chave)
 	rotulo.Parent = bb
 end
 
@@ -643,7 +648,7 @@ end
 
 -- Nina, a capivara (a esquerda de quem entra, olhando para o spawn)
 do
-	local base = Vector3.new(-8, 0, -92)
+	local base = Vector3.new(-9, 0, -76)
 	local marrom = Color3.fromRGB(150, 105, 70)
 	local marromClaro = Color3.fromRGB(190, 145, 100)
 	local corpo = pecaNpc("NinaCorpo", Vector3.new(3.4, 2.6, 4.2), base + Vector3.new(0, 1.7, 0), marrom, Enum.PartType.Ball)
@@ -665,7 +670,7 @@ end
 
 -- Teo, o sapo (a direita de quem entra)
 do
-	local base = Vector3.new(8, 0, -92)
+	local base = Vector3.new(9, 0, -76)
 	local verde = Color3.fromRGB(85, 190, 95)
 	local verdeClaro = Color3.fromRGB(215, 245, 190)
 	local corpo = pecaNpc("TeoCorpo", Vector3.new(3, 2.7, 2.8), base + Vector3.new(0, 1.6, 0), verde, Enum.PartType.Ball)
@@ -1481,4 +1486,4 @@ RunService.Heartbeat:Connect(function()
 	end
 end)
 
-print("[Mundo da Nina e do Teo] v14 pronto: bilingue PT/EN com placa de idiomas, hub com 3 portais, " .. #girando .. " estacoes no museu + boss dragao!")
+print("[Mundo da Nina e do Teo] v15 pronto: bilingue PT/EN, legendas so no idioma selecionado, hub com 3 portais, " .. #girando .. " estacoes no museu + boss dragao!")
