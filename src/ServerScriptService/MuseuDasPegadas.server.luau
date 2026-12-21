@@ -1,4 +1,4 @@
--- Mundo da Nina e do Teo (v50 bilingue PT/EN): hub central com 6 portais
+-- Mundo da Nina e do Teo (v51 bilingue PT/EN): hub central com 6 portais
 -- para as aventuras de cada livro. Tudo num lugar so: hub na origem,
 -- Museu x=1200, Nuvem x=-1200, Chaleira z=1200, Semente z=-1200,
 -- Biblioteca (1200,1200), Baile (-1200,1200) (bem longe
@@ -4812,10 +4812,17 @@ do
 			azulDesenho, Enum.PartType.Cylinder, Vector3.new(-52, 0, 0))
 		pecaCarrinho("desenho", "DesenhoLateralBarriga", Vector3.new(0.54, 1.95, 1.95), Vector3.new(6.14, 4.35, 1.0),
 			Color3.fromRGB(205, 235, 252), Enum.PartType.Cylinder, Vector3.new(-16, 0, 0))
-		for _, lado in ipairs({ -1, 1 }) do
-			pecaCarrinho("desenho", "DesenhoLateralCauda", Vector3.new(0.5, 0.85, 1.8),
-				Vector3.new(6.12, 6.35 + lado * 0.34, -2.05), azulDesenho,
-				Enum.PartType.Block, Vector3.new(-58 - lado * 38, 0, 0))
+		-- Cauda bifurcada em V afunilada, igual ao cavalete (v51):
+		-- giro X 200/250 aponta os lobos para tras (-z) espalhados
+		for _, angulo in ipairs({ 200, 250 }) do
+			local rad = math.rad(angulo)
+			local dirY, dirZ = -math.sin(rad), math.cos(rad)
+			pecaCarrinho("desenho", "DesenhoLateralCauda", Vector3.new(0.5, 0.52, 1.3),
+				Vector3.new(6.12, 6.05 + dirY * 0.55, -1.85 + dirZ * 0.55), azulDesenho,
+				Enum.PartType.Block, Vector3.new(angulo, 0, 0))
+			pecaCarrinho("desenho", "DesenhoLateralCaudaPonta", Vector3.new(0.5, 0.3, 0.7),
+				Vector3.new(6.12, 6.05 + dirY * 1.1, -1.85 + dirZ * 1.1), azulDesenho,
+				Enum.PartType.Block, Vector3.new(angulo, 0, 0))
 		end
 		pecaCarrinho("desenho", "DesenhoLateralNadadeira", Vector3.new(0.52, 0.65, 1.3), Vector3.new(6.14, 4.0, 0.55),
 			Color3.fromRGB(40, 110, 200), Enum.PartType.Block, Vector3.new(38, 0, 0))
@@ -4823,14 +4830,21 @@ do
 			Color3.fromRGB(25, 30, 48), Enum.PartType.Cylinder)
 		pecaCarrinho("desenho", "DesenhoLateralBochecha", Vector3.new(0.54, 0.5, 0.5), Vector3.new(6.16, 4.68, 1.55),
 			Color3.fromRGB(255, 170, 190), Enum.PartType.Cylinder)
-		for i, desloc in ipairs({ { 6.15, 1.35 }, { 6.55, 1.7 }, { 6.18, 2.05 } }) do
-			pecaCarrinho("desenho", "DesenhoLateralJato", Vector3.new(0.34, 0.68, 0.28),
-				Vector3.new(6.12, desloc[1], desloc[2]), Color3.fromRGB(140, 215, 255),
-				Enum.PartType.Block, Vector3.new((i - 2) * 20, 0, 0))
+		for _, gota in ipairs({
+			{ 6.0, 1.3, 0.26 }, { 6.28, 1.55, 0.32 }, { 6.38, 1.85, 0.36 },
+			{ 6.22, 2.12, 0.3 }, { 5.98, 2.32, 0.26 },
+		}) do
+			pecaCarrinho("desenho", "DesenhoLateralGota", Vector3.new(0.34, gota[3], gota[3]),
+				Vector3.new(6.12, gota[1], gota[2]), Color3.fromRGB(140, 215, 255),
+				Enum.PartType.Cylinder)
 		end
-		for i = 0, 3 do
-			pecaCarrinho("desenho", "DesenhoLateralOnda", Vector3.new(0.5, 0.58, 1.5),
-				Vector3.new(6.12, 3.05 + (i % 2) * 0.2, -1.8 + i * 1.25), Color3.fromRGB(90, 190, 245), Enum.PartType.Block)
+		for fileira = 0, 1 do
+			for i = 0, 6 do
+				pecaCarrinho("desenho", "DesenhoLateralOnda", Vector3.new(0.5, 0.15, 0.78),
+					Vector3.new(6.12, 3.0 - fileira * 0.42 + (i % 2) * 0.13, -2.05 + i * 0.72),
+					fileira == 0 and Color3.fromRGB(90, 190, 245) or Color3.fromRGB(150, 215, 250),
+					Enum.PartType.Block, Vector3.new(i % 2 == 0 and 17 or -17, 0, 0))
+			end
 		end
 		for _, canto in ipairs({ { 5.8, 6.05, -1.9 }, { 5.8, 6.05, 2.5 } }) do
 			pecaCarrinho("desenho", "DesenhoLateralFita", Vector3.new(0.4, 0.7, 0.7),
@@ -5141,10 +5155,18 @@ do
 			Color3.fromRGB(205, 235, 252), Enum.PartType.Ball, Vector3.new(0, 0, 16))
 		pecaDesenho(1, "DesenhoBaleiaBarrigaMeio", Vector3.new(2.7, 1.15, 0.54), Vector3.new(-0.55, 5.18, -0.52),
 			Color3.fromRGB(205, 235, 252), Enum.PartType.Ball, Vector3.new(0, 0, 34))
-		for _, lado in ipairs({ -1, 1 }) do
-			pecaDesenho(2, "DesenhoBaleiaCauda", Vector3.new(2.3, 1.05, 0.5),
-				Vector3.new(-2.95, 7.15 + lado * 0.42, -0.48), azulBaleia,
-				Enum.PartType.Ball, Vector3.new(0, 0, 58 + lado * 38))
+		-- Cauda bifurcada em V: dois lobos inclinados saindo da ponta
+		-- do corpo, cada um afunilando (base larga + ponta estreita)
+		-- para ler como triangulo, nao bloco retangular (v51)
+		for _, angulo in ipairs({ 100, 170 }) do
+			local rad = math.rad(angulo)
+			local dirX, dirY = math.cos(rad), math.sin(rad)
+			pecaDesenho(2, "DesenhoBaleiaCauda", Vector3.new(1.35, 0.62, 0.5),
+				Vector3.new(-2.95 + dirX * 0.58, 6.9 + dirY * 0.58, -0.48), azulBaleia,
+				Enum.PartType.Block, Vector3.new(0, 0, angulo))
+			pecaDesenho(2, "DesenhoBaleiaCaudaPonta", Vector3.new(0.75, 0.34, 0.5),
+				Vector3.new(-2.95 + dirX * 1.15, 6.9 + dirY * 1.15, -0.48), azulBaleia,
+				Enum.PartType.Block, Vector3.new(0, 0, angulo))
 		end
 		pecaDesenho(2, "DesenhoBaleiaNadadeira", Vector3.new(1.7, 0.8, 0.52), Vector3.new(0.55, 4.28, -0.56),
 			Color3.fromRGB(40, 110, 200), Enum.PartType.Ball, Vector3.new(0, 0, -38))
@@ -5156,15 +5178,26 @@ do
 			Color3.fromRGB(25, 30, 48), Enum.PartType.Ball, Vector3.new(0, 0, -18))
 		pecaDesenho(2, "DesenhoBaleiaBochecha", Vector3.new(0.55, 0.4, 0.3), Vector3.new(1.55, 5.12, -0.64),
 			Color3.fromRGB(255, 170, 190), Enum.PartType.Ball)
-		for i, desloc in ipairs({ { 1.05, 7.0 }, { 1.5, 7.55 }, { 1.98, 7.05 }, { 1.28, 7.85 }, { 1.75, 7.9 } }) do
-			pecaDesenho(2, "DesenhoBaleiaJato", Vector3.new(0.45, 1.1, 0.5),
-				Vector3.new(desloc[1], desloc[2], -0.48), Color3.fromRGB(140, 215, 255),
-				Enum.PartType.Ball, Vector3.new(0, 0, (i - 3) * 20))
+		-- Esguicho: gotinhas redondas subindo em leque sobre a cabeca
+		-- (discos pequenos, nao blocos alongados) (v51)
+		for _, gota in ipairs({
+			{ 0.95, 6.85, 0.3 }, { 1.25, 7.25, 0.36 }, { 1.52, 7.5, 0.42 },
+			{ 1.82, 7.3, 0.36 }, { 2.08, 6.95, 0.3 }, { 1.38, 7.85, 0.3 },
+			{ 1.68, 7.85, 0.3 },
+		}) do
+			pecaDesenho(2, "DesenhoBaleiaGota", Vector3.new(gota[3], gota[3], 0.3),
+				Vector3.new(gota[1], gota[2], -0.48), Color3.fromRGB(140, 215, 255),
+				Enum.PartType.Ball)
 		end
-		for i = 0, 3 do
-			pecaDesenho(3, "DesenhoOnda", Vector3.new(1.9, 0.75, 0.5),
-				Vector3.new(-2.35 + i * 1.55, 3.05 + (i % 2) * 0.28, -0.48),
-				Color3.fromRGB(90, 190, 245), Enum.PartType.Ball, Vector3.new(0, 0, i % 2 == 0 and 10 or -10))
+		-- Ondas: duas linhas onduladas finas (segmentos curtos em
+		-- zigzag), nao circulos grandes na base do desenho (v51)
+		for fileira = 0, 1 do
+			for i = 0, 7 do
+				pecaDesenho(3, "DesenhoOnda", Vector3.new(0.88, 0.17, 0.34),
+					Vector3.new(-3.15 + i * 0.9, 3.18 - fileira * 0.55 + (i % 2) * 0.16, -0.48),
+					fileira == 0 and Color3.fromRGB(90, 190, 245) or Color3.fromRGB(150, 215, 250),
+					Enum.PartType.Block, Vector3.new(0, 0, i % 2 == 0 and 17 or -17))
+			end
 		end
 		for _, desloc in ipairs({ { -1.7, 3.95 }, { 0.2, 3.7 }, { 2.15, 4.0 } }) do
 			pecaDesenho(3, "DesenhoGotinhaSalto", Vector3.new(0.34, 0.55, 0.3),
@@ -9645,4 +9678,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v50 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
+print("[Mundo da Nina e do Teo] v51 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (6 aventuras), Museu + boss, Chaleira, Nuvem, Semente, Biblioteca e Baile jogaveis!")
