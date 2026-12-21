@@ -1,4 +1,4 @@
--- Mundo da Nina e do Teo (v37 bilingue PT/EN): hub central com 6 portais
+-- Mundo da Nina e do Teo (v38 bilingue PT/EN): hub central com 6 portais
 -- para as aventuras de cada livro. Tudo num lugar so: hub na origem,
 -- Museu x=1200, Nuvem x=-1200, Chaleira z=1200, Semente z=-1200,
 -- Biblioteca (1200,1200), Baile (-1200,1200) (bem longe
@@ -52,8 +52,10 @@ local TEXTOS = {
 		sementeGravetoMissao = "🧺 Pegue o graveto bem comprido! (0/1)",
 		sementePuxar = "🍃 Pise na margem para puxar a folha devagarinho com o graveto!",
 		sementeResgatada = "🎉 Semente resgatada! Leve apertadinha até a colina ensolarada! ☀️",
-		sementeCavar = "⛏️ Pise na colina: o Téo vai cavar um buraco na terra!",
-		sementePlantar = "🌱 Pise de novo para colocar a semente no buraco e cobrir com terra!",
+		sementeCavar = "⛏️ Cave! Passe ou pule no botão marrom 3 vezes! (0/3)",
+		sementeCavando = "⛏️ Isso! O buraco está ficando mais fundo... (%d/3)",
+		profundidade = "PROFUNDIDADE ⛏️",
+		sementePlantar = "🌱 Profundidade certa! Pise no botão verde para plantar a semente!",
 		sementeConchaMissao = "🧺 Pegue a concha com água do riacho! (0/1)",
 		sementeRegar = "💧 Pise na colina para regar a terra fofinha com a concha!",
 		sementeCrescendo = "🌅 Todas as manhãs... olha o brotinho! 🌱",
@@ -143,8 +145,10 @@ local TEXTOS = {
 		sementeGravetoMissao = "🧺 Get the very long stick! (0/1)",
 		sementePuxar = "🍃 Step on the bank to pull the leaf slowly with the stick!",
 		sementeResgatada = "🎉 Seed rescued! Carry it tight to the sunny hill! ☀️",
-		sementeCavar = "⛏️ Step on the hill: Téo will dig a hole in the soil!",
-		sementePlantar = "🌱 Step again to put the seed in the hole and cover it with soil!",
+		sementeCavar = "⛏️ Dig! Walk or jump on the brown button 3 times! (0/3)",
+		sementeCavando = "⛏️ That's it! The hole is getting deeper... (%d/3)",
+		profundidade = "DEPTH ⛏️",
+		sementePlantar = "🌱 Perfect depth! Step on the green button to plant the seed!",
 		sementeConchaMissao = "🧺 Get the shell with stream water! (0/1)",
 		sementeRegar = "💧 Step on the hill to water the soft soil with the shell!",
 		sementeCrescendo = "🌅 Every morning... look at the sprout! 🌱",
@@ -4281,7 +4285,7 @@ do
 		texto.TextStrokeTransparency = 0
 		registrarTexto(texto, chaveTexto)
 		texto.Parent = bb
-		return { disco = disco, anel = anel, bb = bb, luz = luz, texto = texto, chave = chaveTexto }
+		return { disco = disco, anel = anel, bb = bb, luz = luz, texto = texto, chave = chaveTexto, extras = {} }
 	end
 	local guiaComecar = criarGuia("ComecarViagem", Vector3.new(0, 0, -22),
 		Color3.fromRGB(110, 215, 110), "comecarViagem")
@@ -4289,22 +4293,41 @@ do
 		Color3.fromRGB(255, 180, 90), "esticarPata", 9)
 	local guiaMargem = criarGuia("PuxarFolha", Vector3.new(35, 0, -6),
 		Color3.fromRGB(120, 210, 255), "puxarFolha", 9)
-	local guiaCavar = criarGuia("Cavar", Vector3.new(-11, 0, 23),
-		Color3.fromRGB(255, 205, 80), "cavar", 10)
-	local guiaRegar = criarGuia("Regar", Vector3.new(11, 0, 23),
+	-- CAVAR (marrom terra, com pa) e PLANTAR (verde, com brotinho):
+	-- botoes separados e bem diferentes um do outro
+	local guiaCavar = criarGuia("Cavar", Vector3.new(-13, 0, 21),
+		Color3.fromRGB(150, 95, 55), "cavar", 10)
+	local guiaPlantar = criarGuia("Plantar", Vector3.new(-13, 0, 35),
+		Color3.fromRGB(80, 205, 95), "plantar", 10)
+	local guiaRegar = criarGuia("Regar", Vector3.new(13, 0, 28),
 		Color3.fromRGB(120, 210, 255), "regar", 10)
-	local itemTextoCavar = nil
-	for _, item in ipairs(textosDinamicos) do
-		if item.rotulo == guiaCavar.texto then
-			itemTextoCavar = item
-		end
+	-- Icone da pa flutuando sobre o botao CAVAR
+	do
+		local cabo = parte("IconePaCabo", Vector3.new(4.6, 0.45, 0.45),
+			Vector3.new(-13, 3.6, 21), Color3.fromRGB(160, 110, 65), Enum.PartType.Cylinder)
+		cabo.CFrame = CFrame.new(cabo.Position) * CFrame.Angles(0, 0, math.rad(55))
+		cabo.CanCollide = false
+		local lamina = parte("IconePaLamina", Vector3.new(2.0, 2.4, 0.35),
+			Vector3.new(-14.6, 2.0, 21), Color3.fromRGB(185, 195, 205))
+		lamina.CFrame = CFrame.new(lamina.Position) * CFrame.Angles(0, 0, math.rad(55))
+		lamina.CanCollide = false
+		guiaCavar.extras = { cabo, lamina }
 	end
-	local function trocarTextoColina(chave)
-		guiaCavar.chave = chave
-		if itemTextoCavar then
-			itemTextoCavar.chave = chave
-		end
-		atualizarTextosDinamicos()
+	-- Icone do brotinho flutuando sobre o botao PLANTAR
+	do
+		local caule = parte("IconeBrotoCaule", Vector3.new(2.6, 0.4, 0.4),
+			Vector3.new(-13, 2.2, 35), Color3.fromRGB(55, 155, 70), Enum.PartType.Cylinder)
+		caule.CFrame = CFrame.new(caule.Position) * CFrame.Angles(0, 0, math.rad(90))
+		caule.CanCollide = false
+		local folhaE = parte("IconeBrotoFolha", Vector3.new(2.2, 1.1, 0.4),
+			Vector3.new(-13.9, 3.7, 35), Color3.fromRGB(90, 205, 105), Enum.PartType.Ball)
+		folhaE.CFrame = CFrame.new(folhaE.Position) * CFrame.Angles(0, 0, math.rad(35))
+		folhaE.CanCollide = false
+		local folhaD = parte("IconeBrotoFolha", Vector3.new(2.2, 1.1, 0.4),
+			Vector3.new(-12.1, 3.7, 35), Color3.fromRGB(110, 220, 120), Enum.PartType.Ball)
+		folhaD.CFrame = CFrame.new(folhaD.Position) * CFrame.Angles(0, 0, math.rad(-35))
+		folhaD.CanCollide = false
+		guiaPlantar.extras = { caule, folhaE, folhaD }
 	end
 
 	-- Itens um de cada vez: graveto comprido e concha com agua
@@ -4500,6 +4523,65 @@ do
 		torrao.Transparency = 1
 		table.insert(terraSolta, torrao)
 	end
+	-- Medidor de profundidade (estilo barra do sopro): 3 segmentos
+	-- sobre o montinho, acendem um a cada pulo no botao CAVAR
+	local segmentosProfundidade = {}
+	do
+		for _, lado in ipairs({ -1, 1 }) do
+			local poste = parte("MedidorPoste", Vector3.new(0.7, 7, 0.7),
+				Vector3.new(lado * 8.5, 3.5, 31), corMadeiraEscura)
+			poste.CanCollide = false
+		end
+		local fundo = parte("MedidorFundo", Vector3.new(16.5, 2.2, 0.6),
+			Vector3.new(0, 7.6, 31), Color3.fromRGB(70, 50, 35))
+		fundo.CanCollide = false
+		local coresSeg = { Color3.fromRGB(230, 170, 90), Color3.fromRGB(200, 125, 60), Color3.fromRGB(150, 90, 45) }
+		for i = 1, 3 do
+			local seg = parte("MedidorSegmento" .. i, Vector3.new(4.7, 1.5, 0.5),
+				Vector3.new((i - 2) * 5.2, 7.6, 30.6), coresSeg[i])
+			seg.CanCollide = false
+			seg.Transparency = 0.75
+			table.insert(segmentosProfundidade, seg)
+		end
+		local ancoraMedidor = parte("MedidorAncora", Vector3.new(1, 1, 1),
+			Vector3.new(0, 9.6, 31), Color3.fromRGB(255, 220, 120))
+		ancoraMedidor.CanCollide = false
+		ancoraMedidor.Transparency = 1
+		local bbMedidor = Instance.new("BillboardGui")
+		bbMedidor.Size = UDim2.new(0, 150, 0, 32)
+		bbMedidor.AlwaysOnTop = true
+		bbMedidor.MaxDistance = 70
+		bbMedidor.Parent = ancoraMedidor
+		local rotuloMedidor = Instance.new("TextLabel")
+		rotuloMedidor.Size = UDim2.fromScale(1, 1)
+		rotuloMedidor.BackgroundColor3 = Color3.fromRGB(45, 32, 20)
+		rotuloMedidor.BackgroundTransparency = 0.2
+		rotuloMedidor.Font = Enum.Font.FredokaOne
+		rotuloMedidor.TextScaled = true
+		rotuloMedidor.TextColor3 = Color3.new(1, 1, 1)
+		rotuloMedidor.TextStrokeTransparency = 0
+		registrarTexto(rotuloMedidor, "profundidade")
+		rotuloMedidor.Parent = bbMedidor
+	end
+	local function atualizarMedidor(nivel)
+		for i, seg in ipairs(segmentosProfundidade) do
+			local aceso = i <= nivel
+			seg.Material = aceso and Enum.Material.Neon or Enum.Material.SmoothPlastic
+			seg.Transparency = aceso and 0 or 0.75
+		end
+		-- Buraco aprofunda visualmente a cada estagio
+		local tamanhos = { 1.9, 2.9, 4.0 }
+		if nivel >= 1 then
+			buraco.Transparency = 0
+			local d = tamanhos[math.min(nivel, 3)]
+			buraco.Size = Vector3.new(0.5, d, d)
+		else
+			buraco.Transparency = 1
+		end
+		for i, torrao in ipairs(terraSolta) do
+			torrao.Transparency = (i <= nivel * 3) and 0 or 1
+		end
+	end
 
 	-- Crescimento em etapas: broto -> planta alta com botao -> girassol
 	local function girassol(posicao, escala, pecas)
@@ -4670,6 +4752,8 @@ do
 		participantes = {},
 		carregador = nil, -- jogador levando a semente apertadinha
 		ocupado = false,
+		profundidade = 0, -- estagios cavados (0..3)
+		dentroCavar = {}, -- quem ja esta sobre o botao CAVAR
 	}
 	local function acenderGuia(guia, ativo)
 		for _, peca in ipairs({ guia.disco, guia.anel }) do
@@ -4678,15 +4762,19 @@ do
 		end
 		guia.bb.Enabled = ativo
 		guia.luz.Enabled = ativo
+		for _, extra in ipairs(guia.extras or {}) do
+			extra.Transparency = ativo and 0 or 0.65
+		end
 	end
 	local function atualizarGuiaSemente(t)
 		local f = aventuraSemente.fase
 		acenderGuia(guiaComecar, f == 0)
 		acenderGuia(guiaPonte, f == 2)
 		acenderGuia(guiaMargem, f == 4)
-		acenderGuia(guiaCavar, f == 5 or f == 6)
+		acenderGuia(guiaCavar, f == 5)
+		acenderGuia(guiaPlantar, f == 6)
 		acenderGuia(guiaRegar, f == 8)
-		for _, guia in ipairs({ guiaComecar, guiaPonte, guiaMargem, guiaCavar, guiaRegar }) do
+		for _, guia in ipairs({ guiaComecar, guiaPonte, guiaMargem, guiaCavar, guiaPlantar, guiaRegar }) do
 			if guia.luz.Enabled then
 				guia.luz.Brightness = 1.4 + math.sin(t * 3.4) * 0.55
 			end
@@ -4714,6 +4802,9 @@ do
 			[6] = "sementePlantar", [7] = "sementeConchaMissao", [8] = "sementeRegar",
 			[9] = "sementeCrescendo", [10] = "sementeVitoria",
 		}
+		if aventuraSemente.fase == 5 and aventuraSemente.profundidade > 0 then
+			return string.format(T(jogador, "sementeCavando"), aventuraSemente.profundidade)
+		end
 		return T(jogador, chaves[aventuraSemente.fase] or "sementeMissao")
 	end
 	local function gotinhas(posicao, quantidade, cor)
@@ -4758,15 +4849,15 @@ do
 			item.coletado = false
 			mostrarItemSemente(item, false)
 		end
-		buraco.Transparency = 1
-		mostrarPecas(terraSolta, false)
+		aventuraSemente.profundidade = 0
+		aventuraSemente.dentroCavar = {}
+		atualizarMedidor(0)
 		mostrarPecas(brotoPecas, false)
 		mostrarPecas(plantaAltaPecas, false)
 		mostrarPecas(girassolPecas, false)
 		mostrarPecas(jardimPecas, false)
 		bbEstrelaSemente.Enabled = false
 		estrelaSemente.Transparency = 1
-		trocarTextoColina("cavar")
 	end
 
 	local function finalizarSemente(geracao)
@@ -4920,35 +5011,44 @@ do
 	end)
 
 	-- Ato 3: colina (cavar/plantar de um lado, regar do outro)
+	-- CAVAR: cada entrada (passar/pular) sobre o botao marrom enche
+	-- 1 estagio do medidor; sair e voltar para contar de novo
+	local function cavarUmEstagio(jogador)
+		if aventuraSemente.fase ~= 5 or aventuraSemente.ocupado then
+			return
+		end
+		aventuraSemente.participantes[jogador] = true
+		aventuraSemente.profundidade += 1
+		local nivel = aventuraSemente.profundidade
+		atualizarMedidor(nivel)
+		-- Terra voando a cada pulada
+		gotinhas(OFFSET_SEMENTE + Vector3.new(0, 4, 31), 16 + nivel * 6, Color3.fromRGB(140, 95, 60))
+		if nivel >= 3 then
+			aventuraSemente.fase = 6
+			hudTodosSemente("sementePlantar")
+		else
+			for participante in pairs(aventuraSemente.participantes) do
+				hudSemente(participante, string.format(T(participante, "sementeCavando"), nivel))
+			end
+		end
+	end
 	local function tocarColina(toque, ehRegar)
 		local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
 		if not jogador or aventuraSemente.ocupado then
 			return
 		end
 		local f = aventuraSemente.fase
-		if f ~= 5 and f ~= 6 and f ~= 8 then
+		if f ~= 6 and f ~= 8 then
 			return
 		end
-		-- Cada botao so responde na sua etapa (cavar/plantar x regar)
+		-- Cada botao so responde na sua etapa (plantar x regar)
 		if (f == 8) ~= ehRegar then
 			return
 		end
 		aventuraSemente.participantes[jogador] = true
 		aventuraSemente.ocupado = true
 		local geracao = aventuraSemente.geracao
-		if f == 5 then
-			-- Teo cava o buraco: terra voando e buraco aparece
-			gotinhas(OFFSET_SEMENTE + Vector3.new(0, 4, 31), 22, Color3.fromRGB(140, 95, 60))
-			task.delay(1.6, function()
-				if geracao ~= aventuraSemente.geracao then return end
-				buraco.Transparency = 0
-				mostrarPecas(terraSolta, true)
-				aventuraSemente.ocupado = false
-				aventuraSemente.fase = 6
-				trocarTextoColina("plantar")
-				hudTodosSemente("sementePlantar")
-			end)
-		elseif f == 6 then
+		if f == 6 then
 			-- Semente no buraco, coberta com terra (some no montinho)
 			aventuraSemente.carregador = nil
 			sementeAlvo = OFFSET_SEMENTE + Vector3.new(0, 2.3, 31)
@@ -4970,7 +5070,7 @@ do
 			end)
 		end
 	end
-	guiaCavar.disco.Touched:Connect(function(toque) tocarColina(toque, false) end)
+	guiaPlantar.disco.Touched:Connect(function(toque) tocarColina(toque, false) end)
 	guiaRegar.disco.Touched:Connect(function(toque) tocarColina(toque, true) end)
 	-- Pegar a concha com agua
 	for _, peca in ipairs(itemConcha.pecas) do
@@ -4992,6 +5092,25 @@ do
 	RunService.Heartbeat:Connect(function(dt)
 		local t = os.clock()
 		atualizarGuiaSemente(t)
+		-- Botao CAVAR por entrada/saida: contou ao entrar, so conta
+		-- de novo depois de sair do raio (passar ou pular 3 vezes)
+		if aventuraSemente.fase == 5 then
+			local centroCavar = guiaCavar.disco.Position
+			for _, jogador in ipairs(Players:GetPlayers()) do
+				local raiz = jogador.Character and jogador.Character:FindFirstChild("HumanoidRootPart")
+				if raiz then
+					local dx = raiz.Position.X - centroCavar.X
+					local dz = raiz.Position.Z - centroCavar.Z
+					local dentro = (dx * dx + dz * dz) < 30
+					if dentro and not aventuraSemente.dentroCavar[jogador] then
+						aventuraSemente.dentroCavar[jogador] = true
+						cavarUmEstagio(jogador)
+					elseif not dentro then
+						aventuraSemente.dentroCavar[jogador] = nil
+					end
+				end
+			end
+		end
 		local pulso = 10 + math.sin(t * 3.2) * 0.6
 		guiaComecar.disco.Size = Vector3.new(1, pulso, pulso)
 		-- Semente apertadinha acompanha quem resgatou
@@ -5028,4 +5147,4 @@ end
 print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v37 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (4 aventuras), Museu + boss, Chaleira, Nuvem e Semente jogaveis; Biblioteca e Baile em breve!")
+print("[Mundo da Nina e do Teo] v38 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (4 aventuras), Museu + boss, Chaleira, Nuvem e Semente jogaveis; Biblioteca e Baile em breve!")
