@@ -1,6 +1,7 @@
--- Mundo da Nina e do Teo (v32 bilingue PT/EN): hub central com portais para as
--- aventuras de cada livro. Tudo num lugar so: hub na origem, Museu das
--- Pegadas em x=1200, Nuvem em x=-1200, Chaleira em z=1200 (bem longe
+-- Mundo da Nina e do Teo (v33 bilingue PT/EN): hub central com 6 portais
+-- para as aventuras de cada livro. Tudo num lugar so: hub na origem,
+-- Museu x=1200, Nuvem x=-1200, Chaleira z=1200, Semente z=-1200,
+-- Biblioteca (1200,1200), Baile (-1200,1200) (bem longe
 -- umas das outras para nenhuma area/legenda vazar na tela da vizinha).
 -- Como usar: Rojo sincroniza este script; aperte Play no Studio.
 -- Nao precisa montar nada no mapa: o cenario nasce deste script.
@@ -32,10 +33,40 @@ local TEXTOS = {
 		nuvem = "☁️ A Nuvem que Espirrava",
 		museu = "🐾 O Museu das Pegadas",
 		chaleira = "🐉 O Dragão da Chaleira",
+		semente = "🌱 A Semente Viajante",
+		biblioteca = "📚 A Biblioteca Sobre Rodas",
+		baile = "🌙 O Baile das Sombras",
 		voltar = "🏠 Voltar ao quintal",
 		nuvemEmBreve = "☁️ A Nuvem que Espirrava — Em breve!",
 		chaleiraEmBreve = "🐉 O Dragão da Chaleira — Em breve!",
 		nuvemEmBreveHud = "☁️ A Nuvem que Espirrava — em breve! Volte pelo portal ✨",
+		bibliotecaEmBreve = "📚 A Biblioteca Sobre Rodas — Em breve!",
+		baileEmBreve = "🌙 O Baile das Sombras — Em breve!",
+		bibliotecaEmBreveHud = "📚 A Biblioteca Sobre Rodas — em breve! Volte pelo portal ✨",
+		baileEmBreveHud = "🌙 O Baile das Sombras — em breve! Volte pelo portal ✨",
+		sementeMissao = "🌱 Pise no botão para começar a viagem da semente! ✨",
+		sementeVento = "💨 Um vento forte virou a cestinha! A semente caiu no riacho! 🌊",
+		sementeFolha = "🍃 A semente vai boiando numa folha! Siga pela margem! 🏃",
+		sementePonte = "🌉 A folha ficou presa num galho! Pise na ponte para esticar a pata!",
+		sementeFaltou = "🐾 Faltou um pouquinho! O Téo teve uma ideia... 🐸",
+		sementeGravetoMissao = "🧺 Pegue o graveto bem comprido! (0/1)",
+		sementePuxar = "🍃 Pise na margem para puxar a folha devagarinho com o graveto!",
+		sementeResgatada = "🎉 Semente resgatada! Leve apertadinha até a colina ensolarada! ☀️",
+		sementeCavar = "⛏️ Pise na colina: o Téo vai cavar um buraco na terra!",
+		sementePlantar = "🌱 Pise de novo para colocar a semente no buraco e cobrir com terra!",
+		sementeConchaMissao = "🧺 Pegue a concha com água do riacho! (0/1)",
+		sementeRegar = "💧 Pise na colina para regar a terra fofinha com a concha!",
+		sementeCrescendo = "🌅 Todas as manhãs... olha o brotinho! 🌱",
+		sementeVitoria = "🎉 Um girassol enorme! E um jardim inteiro! Você conseguiu! ⭐",
+		sementeFinal = "🌻 Agora os amigos têm um jardim de girassóis!",
+		comecarViagem = "COMEÇAR A VIAGEM 🌱",
+		esticarPata = "ESTICAR A PATA 🐾",
+		puxarFolha = "PUXAR A FOLHA 🍃",
+		cavar = "CAVAR ⛏️",
+		plantar = "PLANTAR 🌱",
+		regar = "REGAR 💧",
+		itemGraveto = "o graveto comprido", itemConcha = "a concha com água",
+		nomeGraveto = "🪵 Graveto comprido", nomeConcha = "🐚 Concha com água",
 		chaleiraEmBreveHud = "🐉 O Dragão da Chaleira — em breve! Volte pelo portal ✨",
 		museuPlaca = "MUSEU DAS PEGADAS",
 		ninaOi = "Oi! Eu sou a Nina 🦫",
@@ -93,10 +124,40 @@ local TEXTOS = {
 		nuvem = "☁️ The Sneezing Cloud",
 		museu = "🐾 The Footprint Museum",
 		chaleira = "🐉 The Teapot Dragon",
+		semente = "🌱 The Traveling Seed",
+		biblioteca = "📚 The Library on Wheels",
+		baile = "🌙 The Shadow Ball",
 		voltar = "🏠 Back to the yard",
 		nuvemEmBreve = "☁️ The Sneezing Cloud — Coming soon!",
 		chaleiraEmBreve = "🐉 The Teapot Dragon — Coming soon!",
 		nuvemEmBreveHud = "☁️ The Sneezing Cloud — coming soon! Go back through the portal ✨",
+		bibliotecaEmBreve = "📚 The Library on Wheels — Coming soon!",
+		baileEmBreve = "🌙 The Shadow Ball — Coming soon!",
+		bibliotecaEmBreveHud = "📚 The Library on Wheels — coming soon! Go back through the portal ✨",
+		baileEmBreveHud = "🌙 The Shadow Ball — coming soon! Go back through the portal ✨",
+		sementeMissao = "🌱 Step on the button to start the seed's journey! ✨",
+		sementeVento = "💨 A strong wind flipped the basket! The seed fell in the stream! 🌊",
+		sementeFolha = "🍃 The seed is floating on a leaf! Follow along the bank! 🏃",
+		sementePonte = "🌉 The leaf got stuck on a branch! Step on the bridge to reach out!",
+		sementeFaltou = "🐾 Just a little short! Téo has an idea... 🐸",
+		sementeGravetoMissao = "🧺 Get the very long stick! (0/1)",
+		sementePuxar = "🍃 Step on the bank to pull the leaf slowly with the stick!",
+		sementeResgatada = "🎉 Seed rescued! Carry it tight to the sunny hill! ☀️",
+		sementeCavar = "⛏️ Step on the hill: Téo will dig a hole in the soil!",
+		sementePlantar = "🌱 Step again to put the seed in the hole and cover it with soil!",
+		sementeConchaMissao = "🧺 Get the shell with stream water! (0/1)",
+		sementeRegar = "💧 Step on the hill to water the soft soil with the shell!",
+		sementeCrescendo = "🌅 Every morning... look at the sprout! 🌱",
+		sementeVitoria = "🎉 A giant sunflower! And a whole garden! You did it! ⭐",
+		sementeFinal = "🌻 Now the friends have a sunflower garden!",
+		comecarViagem = "START THE JOURNEY 🌱",
+		esticarPata = "REACH OUT 🐾",
+		puxarFolha = "PULL THE LEAF 🍃",
+		cavar = "DIG ⛏️",
+		plantar = "PLANT 🌱",
+		regar = "WATER 💧",
+		itemGraveto = "the long stick", itemConcha = "the shell with water",
+		nomeGraveto = "🪵 Long stick", nomeConcha = "🐚 Shell with water",
 		chaleiraEmBreveHud = "🐉 The Teapot Dragon — coming soon! Go back through the portal ✨",
 		museuPlaca = "THE FOOTPRINT MUSEUM",
 		ninaOi = "Hi! I'm Nina 🦫",
@@ -188,7 +249,7 @@ local aventurasConcluidas = {} -- [jogador] = { museu=bool, chaleira=bool, nuvem
 local trofeuCelebrado = {} -- [jogador] = true (confetes/HUD uma vez por jogador)
 local jogadorDoPlacar -- jogador cujo progresso a placa esta mostrando
 -- Aventuras que ja da para concluir (trofeu exige todas estas).
-local AVENTURAS_CONCLUIVEIS = { "museu", "chaleira", "nuvem" }
+local AVENTURAS_CONCLUIVEIS = { "museu", "chaleira", "nuvem", "semente" }
 local marcarAventuraConcluida -- definido na secao do hub
 
 -- Cenario ---------------------------------------------------------------
@@ -218,6 +279,9 @@ mundo.Parent = workspace
 local OFFSET_MUSEU = Vector3.new(1200, 0, 0)
 local OFFSET_NUVEM = Vector3.new(-1200, 0, 0)
 local OFFSET_CHALEIRA = Vector3.new(0, 0, 1200)
+local OFFSET_SEMENTE = Vector3.new(0, 0, -1200)
+local OFFSET_BIBLIOTECA = Vector3.new(1200, 0, 1200)
+local OFFSET_BAILE = Vector3.new(-1200, 0, 1200)
 local deslocamentoAtual = Vector3.zero
 local garantirProgresso -- definido na secao do HUD, usado pelos portais
 local progresso -- idem (usado pela placa de idiomas)
@@ -345,7 +409,7 @@ local function criarPortal(posicao, cor, chavePlaca, destino, olharPara, chaveRo
 end
 
 
--- HUB: quintal central com casinha e os tres portais ---------------------
+-- HUB: quintal central com casinha e os seis portais ---------------------
 
 parte("ChaoHub", Vector3.new(200, 1, 240), Vector3.new(0, -0.45, 0), Color3.fromRGB(125, 205, 115))
 
@@ -478,6 +542,9 @@ estradaHub(PRACA, Vector3.new(-61, 0, -9)) -- praca -> portal da Nuvem
 estradaHub(PRACA, Vector3.new(-36, 0, 39)) -- praca -> portal do Museu
 estradaHub(PRACA, Vector3.new(57, 0, 12)) -- praca -> portal da Chaleira
 estradaHub(PRACA, Vector3.new(0, 0, 66)) -- praca -> casinha/placa
+estradaHub(PRACA, Vector3.new(61, 0, -52)) -- praca -> portal da Semente
+estradaHub(PRACA, Vector3.new(-59, 0, -58)) -- praca -> portal da Biblioteca
+estradaHub(PRACA, Vector3.new(40, 0, 50)) -- praca -> portal do Baile
 
 -- Portaozinho de entrada (atras do spawn, na cerca)
 for _, lado in ipairs({ -1, 1 }) do
@@ -524,7 +591,7 @@ end
 
 -- Placar de aventuras + trofeu -----------------------------------------
 -- Placa ao lado da estrada praca->casinha, de frente para quem chega:
--- lista os 3 portais com check verde (concluido) ou circulo (pendente).
+-- lista os 6 portais com check verde (concluido) ou circulo (pendente).
 -- Mostra o progresso do ultimo jogador ativo (jogadorDoPlacar), no
 -- idioma selecionado. Ao concluir todas as aventuras conclutiveis,
 -- um trofeu dourado aparece na praca central com confetes + HUD.
@@ -533,11 +600,11 @@ do
 	-- Deslocado para a esquerda de quem spawna (+x olhando para +z),
 	-- fora do eixo casa/placa principal, perto da estrada da Chaleira.
 	local centroPlacar = Vector3.new(38, 0, 16)
-	local placa = parte("PlacarAventuras", Vector3.new(25, 14, 1),
-		centroPlacar + Vector3.new(0, 9, 0), Color3.fromRGB(105, 68, 38))
+	local placa = parte("PlacarAventuras", Vector3.new(27, 21, 1),
+		centroPlacar + Vector3.new(0, 12, 0), Color3.fromRGB(105, 68, 38))
 	for _, lado in ipairs({ -1, 1 }) do
-		parte("PlacarPoste", Vector3.new(1.2, 17, 1.2),
-			centroPlacar + Vector3.new(lado * 10, 8.5, 0), Color3.fromRGB(85, 55, 32))
+		parte("PlacarPoste", Vector3.new(1.2, 23, 1.2),
+			centroPlacar + Vector3.new(lado * 11, 11.5, 0), Color3.fromRGB(85, 55, 32))
 	end
 	local gui = Instance.new("SurfaceGui")
 	gui.Face = Enum.NormalId.Front
@@ -555,10 +622,10 @@ do
 		rotulo.Parent = gui
 		return rotulo
 	end
-	local tituloPlacar = rotuloPlacar(0.03, 0.2)
+	local tituloPlacar = rotuloPlacar(0.02, 0.13)
 	local linhasPlacar = {}
-	for i, chave in ipairs({ "museu", "chaleira", "nuvem" }) do
-		linhasPlacar[chave] = rotuloPlacar(0.25 + (i - 1) * 0.24, 0.22)
+	for i, chave in ipairs({ "museu", "chaleira", "nuvem", "semente", "biblioteca", "baile" }) do
+		linhasPlacar[chave] = rotuloPlacar(0.17 + (i - 1) * 0.135, 0.125)
 	end
 
 	-- Trofeu dourado na praca central (comeca escondido)
@@ -694,7 +761,7 @@ do
 	atualizarPlacarAventuras()
 end
 
--- Os tres portais das aventuras, todos fora do eixo central para nao
+-- Os seis portais das aventuras, todos fora do eixo central para nao
 -- obstruir a vista da casinha e da placa de quem spawna.
 criarPortal(Vector3.new(-66, 0, -6), Color3.fromRGB(140, 200, 255), "nuvem",
 	OFFSET_NUVEM + Vector3.new(0, 3, -30), Vector3.new(0, 0, 1), "nuvemMissao")
@@ -702,6 +769,12 @@ criarPortal(Vector3.new(-40, 0, 44), Color3.fromRGB(255, 180, 90), "museu",
 	OFFSET_MUSEU + Vector3.new(0, 3, -40), Vector3.new(0, 0, 1), "CONTADOR")
 criarPortal(Vector3.new(62, 0, 16), Color3.fromRGB(255, 130, 110), "chaleira",
 	OFFSET_CHALEIRA + Vector3.new(0, 3, -30), Vector3.new(0, 0, 1), "chaleiraMissao")
+criarPortal(Vector3.new(66, 0, -48), Color3.fromRGB(120, 215, 110), "semente",
+	OFFSET_SEMENTE + Vector3.new(0, 3, -30), Vector3.new(0, 0, 1), "sementeMissao")
+criarPortal(Vector3.new(-64, 0, -54), Color3.fromRGB(190, 150, 255), "biblioteca",
+	OFFSET_BIBLIOTECA + Vector3.new(0, 3, -30), Vector3.new(0, 0, 1), "bibliotecaEmBreveHud")
+criarPortal(Vector3.new(44, 0, 54), Color3.fromRGB(110, 130, 230), "baile",
+	OFFSET_BAILE + Vector3.new(0, 3, -30), Vector3.new(0, 0, 1), "baileEmBreveHud")
 
 -- Placa de selecao de idioma (bandeiras desenhadas em pecas) -------------
 -- Logo apos o spawn, dos dois lados do caminho, antes da Nina e do Teo.
@@ -3767,4 +3840,1054 @@ end
 print("[Chaleira] area pronta: forno, portal de voltar virado e botao ACORDAR O BRASA registrados")
 deslocamentoAtual = Vector3.zero
 
-print("[Mundo da Nina e do Teo] v32 pronto: bilingue PT/EN, hub com 3 portais, placar + trofeu (3 aventuras), Museu + boss, Chaleira e Nuvem jogaveis!")
+-- Areas "em breve": Biblioteca Sobre Rodas e Baile das Sombras ----------
+-- Cenario simples com placa alta, decoracao do tema e portal de voltar;
+-- viram jogaveis nas proximas versoes (placar ja mostra as 6 linhas).
+local function areaEmBreve(offset, chaveTitulo, chaveEmBreve, corChao, montarTema)
+	deslocamentoAtual = offset
+	parte("ChaoEmBreve", Vector3.new(165, 1, 150), Vector3.new(0, -0.45, 4), corChao)
+	placaComTexto(Vector3.new(0, 19, 44), Vector3.new(38, 7, 1), chaveTitulo,
+		Color3.fromRGB(150, 105, 65), Color3.fromRGB(255, 248, 220))
+	parte("PlacaEmBrevePosteEsq", Vector3.new(1.2, 24, 1.2), Vector3.new(-15, 12, 44), corMadeiraEscura)
+	parte("PlacaEmBrevePosteDir", Vector3.new(1.2, 24, 1.2), Vector3.new(15, 12, 44), corMadeiraEscura)
+	placaComTexto(Vector3.new(0, 6, 20), Vector3.new(30, 6, 1), chaveEmBreve,
+		Color3.fromRGB(105, 68, 38), Color3.fromRGB(255, 248, 220))
+	parte("PlacaEmBrevePoste2Esq", Vector3.new(1, 7, 1), Vector3.new(-12, 3.5, 20), corMadeiraEscura)
+	parte("PlacaEmBrevePoste2Dir", Vector3.new(1, 7, 1), Vector3.new(12, 3.5, 20), corMadeiraEscura)
+	trechoCerca(-72, -48, 72, -48)
+	trechoCerca(-72, -48, -72, 64)
+	trechoCerca(72, -48, 72, 64)
+	trechoCerca(-72, 64, 72, 64)
+	arvore(-63, 54, 1.05)
+	arvore(63, 55, 1)
+	arvore(-65, -18, 0.95)
+	arvore(65, -20, 1)
+	local chegada = parte("ChegadaEmBreve", Vector3.new(0.35, 9, 9), Vector3.new(0, 0.2, -38),
+		Color3.fromRGB(240, 225, 180), Enum.PartType.Cylinder)
+	chegada.CFrame = CFrame.new(chegada.Position) * CFrame.Angles(0, 0, math.rad(90))
+	chegada.CanCollide = false
+	montarTema()
+	deslocamentoAtual = Vector3.zero
+	criarPortal(offset + Vector3.new(-50, 0, -40), Color3.fromRGB(150, 220, 150), "voltar",
+		Vector3.new(0, 3, -104), Vector3.new(0, 0, 1), "boasVindas", 90)
+end
+
+-- Biblioteca: carrinho de madeira com livros coloridos e sineta
+areaEmBreve(OFFSET_BIBLIOTECA, "biblioteca", "bibliotecaEmBreve", Color3.fromRGB(145, 215, 150), function()
+	parte("CarrinhoCaixa", Vector3.new(13, 5, 8), Vector3.new(0, 4.6, -6), corMadeira)
+	parte("CarrinhoBorda", Vector3.new(13.8, 0.8, 8.8), Vector3.new(0, 7.3, -6), corMadeiraEscura)
+	for _, lado in ipairs({ -1, 1 }) do
+		local roda = parte("CarrinhoRoda", Vector3.new(0.9, 5.4, 5.4),
+			Vector3.new(lado * 7.2, 2.7, -6), corMadeiraEscura, Enum.PartType.Cylinder)
+		roda.CFrame = CFrame.new(roda.Position) * CFrame.Angles(0, math.rad(90), 0)
+		local cubo = parte("CarrinhoCubo", Vector3.new(1.3, 1.6, 1.6),
+			Vector3.new(lado * 7.2, 2.7, -6), Color3.fromRGB(255, 215, 60), Enum.PartType.Cylinder)
+		cubo.CFrame = CFrame.new(cubo.Position) * CFrame.Angles(0, math.rad(90), 0)
+	end
+	-- Alcas para puxar o carrinho
+	for _, lado in ipairs({ -1, 1 }) do
+		local alca = parte("CarrinhoAlca", Vector3.new(0.6, 0.6, 8),
+			Vector3.new(lado * 4.5, 3.4, -13.5), corMadeiraEscura)
+		alca.CFrame = CFrame.new(alca.Position) * CFrame.Angles(math.rad(14), 0, 0)
+	end
+	local coresLivros = {
+		Color3.fromRGB(235, 90, 90), Color3.fromRGB(90, 160, 240),
+		Color3.fromRGB(250, 200, 70), Color3.fromRGB(120, 210, 130),
+		Color3.fromRGB(190, 140, 240), Color3.fromRGB(250, 150, 90),
+	}
+	for i = 1, 12 do
+		local livro = parte("LivroCarrinho", Vector3.new(1.5, 4.4, 3.2),
+			Vector3.new(-5.2 + (i - 1) % 6 * 2.05, 9.2, -8.2 + math.floor((i - 1) / 6) * 4.2),
+			coresLivros[(i - 1) % #coresLivros + 1])
+		livro.CFrame = CFrame.new(livro.Position) * CFrame.Angles(0, 0, math.rad(i % 3 == 0 and 7 or 0))
+		parte("LivroPaginas", Vector3.new(1.15, 3.9, 2.9),
+			Vector3.new(-5.2 + (i - 1) % 6 * 2.05, 9.2, -8.2 + math.floor((i - 1) / 6) * 4.2 + 0.12),
+			Color3.fromRGB(255, 250, 235))
+	end
+	-- Sineta dourada no poste
+	parte("SinetaPoste", Vector3.new(0.5, 6, 0.5), Vector3.new(8.6, 9.5, -6), corMadeiraEscura)
+	local sineta = parte("Sineta", Vector3.new(1.9, 2.3, 1.9), Vector3.new(8.6, 12.6, -6),
+		Color3.fromRGB(255, 205, 60), Enum.PartType.Ball)
+	sineta.Material = Enum.Material.Metal
+end)
+
+-- Baile: pista de danca redonda, lua sorrindo e bandeirinhas
+areaEmBreve(OFFSET_BAILE, "baile", "baileEmBreve", Color3.fromRGB(95, 140, 130), function()
+	local pista = parte("PistaBaile", Vector3.new(0.5, 34, 34), Vector3.new(0, 0.25, -6),
+		Color3.fromRGB(235, 220, 190), Enum.PartType.Cylinder)
+	pista.CFrame = CFrame.new(pista.Position) * CFrame.Angles(0, 0, math.rad(90))
+	pista.CanCollide = false
+	local anelPista = parte("PistaBaileAnel", Vector3.new(0.4, 38, 38), Vector3.new(0, 0.15, -6),
+		Color3.fromRGB(190, 150, 220), Enum.PartType.Cylinder)
+	anelPista.CFrame = CFrame.new(anelPista.Position) * CFrame.Angles(0, 0, math.rad(90))
+	anelPista.CanCollide = false
+	local coresPista = {
+		Color3.fromRGB(255, 150, 180), Color3.fromRGB(150, 220, 255),
+		Color3.fromRGB(255, 225, 130), Color3.fromRGB(170, 240, 180),
+	}
+	for i = 0, 11 do
+		local a = i / 12 * math.pi * 2
+		local ladrilho = parte("LadrilhoBaile", Vector3.new(0.35, 5.2, 5.2),
+			Vector3.new(math.cos(a) * 11.5, 0.55, -6 + math.sin(a) * 11.5),
+			coresPista[i % #coresPista + 1], Enum.PartType.Cylinder)
+		ladrilho.CFrame = CFrame.new(ladrilho.Position) * CFrame.Angles(0, 0, math.rad(90))
+		ladrilho.CanCollide = false
+	end
+	-- Lua sorrindo no alto do fundo
+	local lua = parte("LuaBaile", Vector3.new(11, 11, 2.2), Vector3.new(26, 24, 40),
+		Color3.fromRGB(255, 240, 190), Enum.PartType.Ball)
+	lua.CanCollide = false
+	lua.Material = Enum.Material.Neon
+	for _, lado in ipairs({ -1, 1 }) do
+		local olho = parte("LuaOlho", Vector3.new(0.9, 1.3, 0.6), Vector3.new(26 + lado * 2.4, 25.2, 38.8),
+			Color3.fromRGB(90, 70, 50), Enum.PartType.Ball)
+		olho.CanCollide = false
+		local bochecha = parte("LuaBochecha", Vector3.new(1.9, 1.1, 0.6), Vector3.new(26 + lado * 4, 23.2, 38.9),
+			Color3.fromRGB(255, 190, 180), Enum.PartType.Ball)
+		bochecha.CanCollide = false
+	end
+	for i = 0, 4 do
+		local a = math.pi + i / 4 * math.pi
+		local sorriso = parte("LuaSorriso", Vector3.new(0.65, 0.65, 0.6),
+			Vector3.new(26 + math.cos(a) * 2.2, 23.6 + math.sin(a) * 1.4, 38.8),
+			Color3.fromRGB(90, 70, 50), Enum.PartType.Ball)
+		sorriso.CanCollide = false
+	end
+	-- Bandeirinhas entre dois postes sobre a pista
+	for _, lado in ipairs({ -1, 1 }) do
+		parte("BandeirinhaPoste", Vector3.new(0.6, 13, 0.6), Vector3.new(lado * 19, 6.5, -6), corMadeiraEscura)
+	end
+	for i = 0, 12 do
+		local t = i / 12
+		local x = -19 + t * 38
+		local y = 12.8 - math.sin(t * math.pi) * 2.2
+		local bandeira = parte("Bandeirinha", Vector3.new(2.2, 2.8, 0.25), Vector3.new(x, y - 1.5, -6),
+			coresPista[i % #coresPista + 1])
+		bandeira.CanCollide = false
+	end
+end)
+
+-- Semente Viajante: area jogavel em 3 atos -------------------------------
+-- Ato 1: botao COMECAR A VIAGEM; o vento vira a cestinha de folhas e a
+-- semente rola para o riacho, boiando numa folha ate o galho da ponte.
+-- Ato 2: esticar a pata da ponte (falta um pouquinho), pegar o graveto
+-- comprido e puxar a folha ate a margem.
+-- Ato 3: colina ensolarada: cavar, plantar, regar com a concha; o broto
+-- cresce, vira girassol enorme e um jardim inteiro. Depois reseta.
+do
+	deslocamentoAtual = OFFSET_SEMENTE
+	parte("ChaoSemente", Vector3.new(165, 1, 150), Vector3.new(0, -0.45, 4), Color3.fromRGB(140, 215, 130))
+	placaComTexto(Vector3.new(0, 21, 58), Vector3.new(36, 7, 1), "semente",
+		Color3.fromRGB(150, 105, 65), Color3.fromRGB(255, 248, 220))
+	parte("PlacaSementePosteEsq", Vector3.new(1.2, 26, 1.2), Vector3.new(-15, 13, 58), corMadeiraEscura)
+	parte("PlacaSementePosteDir", Vector3.new(1.2, 26, 1.2), Vector3.new(15, 13, 58), corMadeiraEscura)
+
+	trechoCerca(-72, -48, 72, -48)
+	trechoCerca(-72, -48, -72, 64)
+	trechoCerca(72, -48, 72, 64)
+	trechoCerca(-72, 64, 72, 64)
+	arvore(-63, 54, 1.05)
+	arvore(63, 55, 1)
+	arvore(-65, -18, 0.95)
+	arvore(65, -20, 1)
+
+	local chegada = parte("ChegadaSemente", Vector3.new(0.35, 9, 9), Vector3.new(0, 0.2, -38),
+		Color3.fromRGB(240, 225, 180), Enum.PartType.Cylinder)
+	chegada.CFrame = CFrame.new(chegada.Position) * CFrame.Angles(0, 0, math.rad(90))
+	chegada.CanCollide = false
+
+	-- Riacho curvo atravessando a area (margem de areia + agua azul)
+	local function zRiacho(x)
+		return 6 + math.sin(x / 20) * 4.5
+	end
+	for x = -68, 68, 5.5 do
+		local margem = parte("RiachoMargem", Vector3.new(0.35, 17, 17), Vector3.new(x, 0.08, zRiacho(x)),
+			Color3.fromRGB(238, 220, 175), Enum.PartType.Cylinder)
+		margem.CFrame = CFrame.new(margem.Position) * CFrame.Angles(0, 0, math.rad(90))
+		margem.CanCollide = false
+	end
+	for x = -68, 68, 5.5 do
+		local agua = parte("RiachoAgua", Vector3.new(0.4, 13.5, 13.5), Vector3.new(x, 0.22, zRiacho(x)),
+			Color3.fromRGB(95, 190, 245), Enum.PartType.Cylinder)
+		agua.CFrame = CFrame.new(agua.Position) * CFrame.Angles(0, 0, math.rad(90))
+		agua.CanCollide = false
+		agua.Material = Enum.Material.Glass
+		agua.Transparency = 0.18
+	end
+	-- Pedras lisas na margem (onde a Nina achou a semente) e tufos
+	for _, pos in ipairs({ { -14, -3 }, { -8, -4.5 }, { 12, -2 }, { 44, 0 }, { -44, 2 } }) do
+		local pedra = parte("PedraRiacho", Vector3.new(3.4, 1.6, 2.8), Vector3.new(pos[1], 0.6, pos[2]),
+			Color3.fromRGB(175, 175, 180), Enum.PartType.Ball)
+		pedra.CanCollide = false
+	end
+	for i = 1, 18 do
+		local x = -58 + (i * 41) % 116
+		local z = (i % 2 == 0) and -8 or 17
+		for j = 0, 2 do
+			local folhaCapim = parte("TufoCapim", Vector3.new(0.35, 2.4, 0.9),
+				Vector3.new(x + (j - 1) * 0.7, 1.1, z), Color3.fromRGB(70, 175, 85))
+			folhaCapim.CFrame = CFrame.new(folhaCapim.Position)
+				* CFrame.Angles(0, j * 1.1, math.rad((j - 1) * 16))
+			folhaCapim.CanCollide = false
+		end
+	end
+
+	-- Ponte baixa de madeira sobre o riacho (x=22)
+	do
+		for i = 0, 7 do
+			local z = -4 + i * 2.6
+			local arco = math.sin(i / 7 * math.pi) * 1.6
+			parte("PonteTabua", Vector3.new(7.5, 0.55, 2.45), Vector3.new(22, 1 + arco, z), corMadeira)
+		end
+		for _, lado in ipairs({ -1, 1 }) do
+			for i = 0, 3 do
+				local z = -3 + i * 5.6
+				local arco = math.sin((z + 4) / 18.2 * math.pi) * 1.6
+				parte("PontePoste", Vector3.new(0.55, 3.4, 0.55),
+					Vector3.new(22 + lado * 3.5, 2.4 + arco, z), corMadeiraEscura)
+			end
+			local corrimao = parte("PonteCorrimao", Vector3.new(0.5, 0.5, 19),
+				Vector3.new(22 + lado * 3.5, 4.6, 5.1), corMadeiraEscura)
+			corrimao.CanCollide = false
+		end
+	end
+	-- Galho curvo saindo da agua perto da ponte (a folha fica presa nele)
+	do
+		local pontos = { { 31, 0.2, 11 }, { 30.4, 1.6, 10.4 }, { 29.4, 2.9, 9.6 }, { 28.2, 3.8, 8.8 } }
+		for i = 1, #pontos - 1 do
+			local a = Vector3.new(pontos[i][1], pontos[i][2], pontos[i][3])
+			local b = Vector3.new(pontos[i + 1][1], pontos[i + 1][2], pontos[i + 1][3])
+			local meio = (a + b) / 2
+			local seg = parte("GalhoRiacho", Vector3.new(0.85, 0.85, (b - a).Magnitude + 0.5), meio,
+				Color3.fromRGB(110, 78, 50))
+			seg.CFrame = CFrame.lookAt(meio + deslocamentoAtual, b + deslocamentoAtual)
+			seg.CanCollide = false
+		end
+		for _, pos in ipairs({ { 28, 4.3, 8.6 }, { 29.2, 3.6, 9.8 } }) do
+			local folhaGalho = parte("FolhaGalho", Vector3.new(1.8, 0.5, 1.4),
+				Vector3.new(pos[1], pos[2], pos[3]), Color3.fromRGB(85, 190, 95), Enum.PartType.Ball)
+			folhaGalho.CanCollide = false
+		end
+	end
+
+	-- Colina ensolarada ao fundo + sol grande entre duas nuvens
+	do
+		local colina = parte("Colina", Vector3.new(84, 17, 36), Vector3.new(0, -1.5, 50),
+			Color3.fromRGB(105, 200, 105), Enum.PartType.Ball)
+		colina.CanCollide = false
+		local colina2 = parte("ColinaTopo", Vector3.new(56, 13, 28), Vector3.new(0, 0.5, 52),
+			Color3.fromRGB(125, 215, 120), Enum.PartType.Ball)
+		colina2.CanCollide = false
+	end
+	local solPecas = {}
+	do
+		local sol = parte("SolColina", Vector3.new(11, 11, 2.4), Vector3.new(0, 27, 56),
+			Color3.fromRGB(255, 215, 70), Enum.PartType.Ball)
+		sol.CanCollide = false
+		sol.Material = Enum.Material.Neon
+		table.insert(solPecas, sol)
+		for i = 0, 7 do
+			local a = i / 8 * math.pi * 2
+			local raio = parte("SolRaio", Vector3.new(1.1, 3.6, 1.1),
+				Vector3.new(math.cos(a) * 7.6, 27 + math.sin(a) * 7.6, 56),
+				Color3.fromRGB(255, 190, 60))
+			raio.CFrame = CFrame.new(raio.Position) * CFrame.Angles(0, 0, a - math.pi / 2)
+			raio.CanCollide = false
+			raio.Material = Enum.Material.Neon
+			table.insert(solPecas, raio)
+		end
+		for _, lado in ipairs({ -1, 1 }) do
+			for _, desloc in ipairs({ { 0, 0, 0 }, { 3.4, -0.8, 0 }, { -3.4, -0.8, 0 } }) do
+				local nuvem = parte("NuvemColina", Vector3.new(7.5, 4.2, 3.4),
+					Vector3.new(lado * 17 + desloc[1], 28 + desloc[2], 56),
+					Color3.new(1, 1, 1), Enum.PartType.Ball)
+				nuvem.CanCollide = false
+			end
+		end
+	end
+
+	-- Nina e Teo da area, de frente para quem chega
+	local function npcSemente(base, ehNina)
+		if ehNina then
+			local marrom = Color3.fromRGB(150, 105, 70)
+			local claro = Color3.fromRGB(190, 145, 100)
+			pecaNpc("NinaSementeCorpo", Vector3.new(3.4, 2.6, 4.2), base + Vector3.new(0, 1.7, 0), marrom, Enum.PartType.Ball)
+			pecaNpc("NinaSementeCabeca", Vector3.new(2.4, 2.1, 2.2), base + Vector3.new(0, 3.3, -1.4), marrom, Enum.PartType.Ball)
+			pecaNpc("NinaSementeFocinho", Vector3.new(1.7, 1.2, 1.4), base + Vector3.new(0, 2.9, -2.7), claro, Enum.PartType.Ball)
+			for _, lado in ipairs({ -1, 1 }) do
+				pecaNpc("NinaSementeOrelha", Vector3.new(0.7, 0.7, 0.35), base + Vector3.new(lado * 0.95, 4.35, -1.2), claro, Enum.PartType.Ball)
+				pecaNpc("NinaSementeOlho", Vector3.new(0.42, 0.42, 0.42), base + Vector3.new(lado * 0.75, 3.7, -2.35), Color3.fromRGB(35, 25, 20), Enum.PartType.Ball)
+				pecaNpc("NinaSementePata", Vector3.new(0.85, 1.1, 0.85), base + Vector3.new(lado * 1.15, 0.55, -1.3), claro)
+				pecaNpc("NinaSementePataTras", Vector3.new(0.85, 1.1, 0.85), base + Vector3.new(lado * 1.15, 0.55, 1.4), claro)
+			end
+		else
+			local verde = Color3.fromRGB(85, 190, 95)
+			local claro = Color3.fromRGB(215, 245, 190)
+			pecaNpc("TeoSementeCorpo", Vector3.new(3, 2.7, 2.8), base + Vector3.new(0, 1.6, 0), verde, Enum.PartType.Ball)
+			pecaNpc("TeoSementeBarriga", Vector3.new(2, 2, 1.2), base + Vector3.new(0, 1.35, -1.15), claro, Enum.PartType.Ball)
+			for _, lado in ipairs({ -1, 1 }) do
+				pecaNpc("TeoSementeOlhoBase", Vector3.new(0.95, 0.95, 0.95), base + Vector3.new(lado * 0.8, 3.15, -0.7), verde, Enum.PartType.Ball)
+				pecaNpc("TeoSementeOlho", Vector3.new(0.72, 0.72, 0.72), base + Vector3.new(lado * 0.8, 3.3, -1.05), Color3.new(1, 1, 1), Enum.PartType.Ball)
+				pecaNpc("TeoSementePupila", Vector3.new(0.36, 0.36, 0.36), base + Vector3.new(lado * 0.8, 3.35, -1.42), Color3.fromRGB(30, 30, 40), Enum.PartType.Ball)
+				pecaNpc("TeoSementePerna", Vector3.new(1.5, 0.8, 2.2), base + Vector3.new(lado * 1.7, 0.4, 0.5), verde, Enum.PartType.Ball)
+			end
+		end
+	end
+	npcSemente(Vector3.new(-16, 0, -16), true)
+	npcSemente(Vector3.new(16, 0, -16), false)
+
+	-- Cestinha de folhas grandes ao lado da Nina (o vento vira ela)
+	local cestaCentro = Vector3.new(-10.5, 1.1, -13)
+	local cestaPecas = {} -- { parte, cfRelativo }
+	do
+		local verdeFolha = Color3.fromRGB(85, 185, 95)
+		local verdeEscuro = Color3.fromRGB(60, 155, 75)
+		local function pecaCesta(nome, tamanho, desloc, cor, inclinacao)
+			local p = parte(nome, tamanho, cestaCentro + desloc, cor)
+			p.CFrame = CFrame.new(p.Position) * CFrame.Angles(0, 0, math.rad(inclinacao or 0))
+			p.CanCollide = false
+			table.insert(cestaPecas, { parte = p, cf = p.CFrame })
+			return p
+		end
+		pecaCesta("CestaFundo", Vector3.new(4.6, 0.5, 3.8), Vector3.new(0, -0.8, 0), verdeEscuro)
+		pecaCesta("CestaFrente", Vector3.new(4.6, 2.2, 0.45), Vector3.new(0, 0.2, -1.85), verdeFolha)
+		pecaCesta("CestaTras", Vector3.new(4.6, 2.2, 0.45), Vector3.new(0, 0.2, 1.85), verdeFolha)
+		pecaCesta("CestaLadoEsq", Vector3.new(0.45, 2.2, 3.8), Vector3.new(-2.25, 0.2, 0), verdeEscuro, 10)
+		pecaCesta("CestaLadoDir", Vector3.new(0.45, 2.2, 3.8), Vector3.new(2.25, 0.2, 0), verdeEscuro, -10)
+		-- Folhas grandes decorando a borda
+		for i = 0, 4 do
+			local x = -2 + i
+			local folha = pecaCesta("CestaFolha", Vector3.new(1.1, 2.4, 0.3),
+				Vector3.new(x, 1.6, -1.95), verdeFolha, (i - 2) * 9)
+			folha.Shape = Enum.PartType.Ball
+		end
+		-- Alca de cipó em arco
+		for i = 0, 6 do
+			local a = math.pi * (i / 6)
+			pecaCesta("CestaAlca", Vector3.new(0.45, 0.45, 0.45),
+				Vector3.new(math.cos(a) * 2.4, 1.2 + math.sin(a) * 2.2, 0), corMadeiraEscura)
+		end
+	end
+	local function virarCesta(graus)
+		local centroMundo = cestaCentro + OFFSET_SEMENTE
+		for _, item in ipairs(cestaPecas) do
+			item.parte.CFrame = CFrame.new(centroMundo)
+				* CFrame.Angles(0, 0, math.rad(graus))
+				* (CFrame.new(-centroMundo) * item.cf)
+		end
+	end
+
+	-- Semente redonda (grupo movel) + folha-barquinho
+	local sementeGrupo = {}
+	local function pecaSemente(nome, tamanho, desloc, cor, forma)
+		local p = parte(nome, tamanho, Vector3.new(-10.5, 2.6, -13) + desloc, cor)
+		if forma then
+			p.Shape = forma
+		end
+		p.CanCollide = false
+		table.insert(sementeGrupo, { parte = p, desloc = desloc })
+		return p
+	end
+	local sementeCorpo = pecaSemente("SementeCorpo", Vector3.new(2.3, 2.7, 2.3), Vector3.zero,
+		Color3.fromRGB(150, 95, 55), Enum.PartType.Ball)
+	pecaSemente("SementeFaixa", Vector3.new(2.45, 0.8, 2.45), Vector3.new(0, 0.25, 0),
+		Color3.fromRGB(190, 135, 85), Enum.PartType.Ball)
+	pecaSemente("SementePontinha", Vector3.new(0.8, 1.1, 0.8), Vector3.new(0, 1.55, 0),
+		Color3.fromRGB(110, 70, 40), Enum.PartType.Ball)
+	local luzSemente = Instance.new("PointLight")
+	luzSemente.Color = Color3.fromRGB(255, 220, 130)
+	luzSemente.Brightness = 0.9
+	luzSemente.Range = 11
+	luzSemente.Parent = sementeCorpo
+
+	local folhaGrupo = {}
+	local function pecaFolha(nome, tamanho, desloc, cor, forma)
+		local p = parte(nome, tamanho, Vector3.new(-10.5, 0.8, -13) + desloc, cor)
+		if forma then
+			p.Shape = forma
+		end
+		p.CanCollide = false
+		p.Transparency = 1
+		table.insert(folhaGrupo, { parte = p, desloc = desloc })
+		return p
+	end
+	pecaFolha("FolhaBarco", Vector3.new(6.4, 0.7, 4.6), Vector3.zero,
+		Color3.fromRGB(80, 195, 100), Enum.PartType.Ball)
+	pecaFolha("FolhaBarcoVeio", Vector3.new(5.6, 0.35, 0.55), Vector3.new(0, 0.35, 0),
+		Color3.fromRGB(55, 155, 75))
+	pecaFolha("FolhaBarcoPonta", Vector3.new(2.2, 0.55, 1.8), Vector3.new(3.6, 0.45, 0),
+		Color3.fromRGB(95, 210, 115), Enum.PartType.Ball)
+	pecaFolha("FolhaBarcoCaule", Vector3.new(2.2, 0.4, 0.4), Vector3.new(-3.9, 0.3, 0),
+		Color3.fromRGB(60, 150, 70))
+
+	local function mostrarFolha(mostrar)
+		for _, item in ipairs(folhaGrupo) do
+			item.parte.Transparency = mostrar and 0 or 1
+		end
+	end
+
+	-- Guia visual: botoes/tapetes redondos que so acendem na vez
+	local function criarGuia(nome, posicao, cor, chaveTexto, tamanho)
+		tamanho = tamanho or 10
+		local anel = parte("Anel" .. nome, Vector3.new(0.5, tamanho + 2.5, tamanho + 2.5),
+			posicao + Vector3.new(0, 0.25, 0), Color3.fromRGB(255, 215, 60), Enum.PartType.Cylinder)
+		anel.CFrame = CFrame.new(anel.Position) * CFrame.Angles(0, 0, math.rad(90))
+		anel.CanCollide = false
+		local disco = parte("Guia" .. nome, Vector3.new(1, tamanho, tamanho),
+			posicao + Vector3.new(0, 0.55, 0), cor, Enum.PartType.Cylinder)
+		disco.CFrame = CFrame.new(disco.Position) * CFrame.Angles(0, 0, math.rad(90))
+		disco.CanCollide = false
+		local luz = Instance.new("PointLight")
+		luz.Color = cor
+		luz.Brightness = 1.4
+		luz.Range = 16
+		luz.Enabled = false
+		luz.Parent = disco
+		local bb = Instance.new("BillboardGui")
+		bb.Size = UDim2.new(0, 150, 0, 34)
+		bb.StudsOffset = Vector3.new(0, 2.8, 0)
+		bb.AlwaysOnTop = true
+		bb.MaxDistance = 70
+		bb.Enabled = false
+		bb.Parent = disco
+		local texto = Instance.new("TextLabel")
+		texto.Size = UDim2.fromScale(1, 1)
+		texto.BackgroundColor3 = Color3.fromRGB(45, 32, 20)
+		texto.BackgroundTransparency = 0.2
+		texto.Font = Enum.Font.FredokaOne
+		texto.TextScaled = true
+		texto.TextColor3 = Color3.new(1, 1, 1)
+		texto.TextStrokeTransparency = 0
+		registrarTexto(texto, chaveTexto)
+		texto.Parent = bb
+		return { disco = disco, anel = anel, bb = bb, luz = luz, texto = texto, chave = chaveTexto }
+	end
+	local guiaComecar = criarGuia("ComecarViagem", Vector3.new(0, 0, -22),
+		Color3.fromRGB(110, 215, 110), "comecarViagem")
+	local guiaPonte = criarGuia("EsticarPata", Vector3.new(22, 0, -8),
+		Color3.fromRGB(255, 180, 90), "esticarPata", 9)
+	local guiaMargem = criarGuia("PuxarFolha", Vector3.new(30, 0, -5),
+		Color3.fromRGB(120, 210, 255), "puxarFolha", 9)
+	local guiaColina = criarGuia("Colina", Vector3.new(0, 0, 23),
+		Color3.fromRGB(255, 205, 80), "cavar", 11)
+	local itemTextoColina = nil
+	for _, item in ipairs(textosDinamicos) do
+		if item.rotulo == guiaColina.texto then
+			itemTextoColina = item
+		end
+	end
+	local function trocarTextoColina(chave)
+		guiaColina.chave = chave
+		if itemTextoColina then
+			itemTextoColina.chave = chave
+		end
+		atualizarTextosDinamicos()
+	end
+
+	-- Itens um de cada vez: graveto comprido e concha com agua
+	local itensSemente = {}
+	local function criarItemSemente(chaveNome, chaveRotulo, posicao, montar)
+		local pecas = {}
+		local transparencias = {}
+		local function peca(nome, tamanho, desloc, cor, forma, transparencia)
+			local p = parte(nome, tamanho, posicao + desloc, cor)
+			if forma then
+				p.Shape = forma
+			end
+			p.CanCollide = false
+			p.Transparency = 1
+			transparencias[p] = transparencia or 0
+			table.insert(pecas, p)
+			return p
+		end
+		montar(peca)
+		local ancora = parte("ItemSementeAncora", Vector3.new(1, 1, 1), posicao + Vector3.new(0, 6.2, 0),
+			Color3.fromRGB(255, 220, 120))
+		ancora.CanCollide = false
+		ancora.Transparency = 1
+		local bbItem = Instance.new("BillboardGui")
+		bbItem.Size = UDim2.new(0, 120, 0, 32)
+		bbItem.AlwaysOnTop = true
+		bbItem.MaxDistance = 70
+		bbItem.Enabled = false
+		bbItem.Parent = ancora
+		local rotuloItem = Instance.new("TextLabel")
+		rotuloItem.Size = UDim2.fromScale(1, 1)
+		rotuloItem.BackgroundColor3 = Color3.fromRGB(45, 32, 20)
+		rotuloItem.BackgroundTransparency = 0.2
+		rotuloItem.Font = Enum.Font.FredokaOne
+		rotuloItem.TextScaled = true
+		rotuloItem.TextColor3 = Color3.new(1, 1, 1)
+		rotuloItem.TextStrokeTransparency = 0
+		registrarTexto(rotuloItem, chaveRotulo)
+		rotuloItem.Parent = bbItem
+		local luzItem = Instance.new("PointLight")
+		luzItem.Color = Color3.fromRGB(255, 210, 110)
+		luzItem.Brightness = 1.4
+		luzItem.Range = 15
+		luzItem.Enabled = false
+		luzItem.Parent = ancora
+		local faiscas = Instance.new("ParticleEmitter")
+		faiscas.Rate = 16
+		faiscas.Lifetime = NumberRange.new(0.7, 1.4)
+		faiscas.Speed = NumberRange.new(1, 2.5)
+		faiscas.Size = NumberSequence.new(0.4)
+		faiscas.Color = ColorSequence.new(Color3.fromRGB(255, 220, 120))
+		faiscas.Enabled = false
+		faiscas.Parent = ancora
+		local bases = {}
+		for _, p in ipairs(pecas) do
+			bases[p] = p.Position
+		end
+		local item = {
+			chaveNome = chaveNome, pecas = pecas, bases = bases,
+			transparencias = transparencias, coletado = false,
+			rotulo = bbItem, luz = luzItem, particulas = faiscas,
+		}
+		table.insert(itensSemente, item)
+		return item
+	end
+	local function mostrarItemSemente(item, mostrar)
+		for _, p in ipairs(item.pecas) do
+			p.Transparency = mostrar and item.transparencias[p] or 1
+		end
+		item.rotulo.Enabled = mostrar
+		item.luz.Enabled = mostrar
+		item.particulas.Enabled = mostrar
+	end
+	-- Graveto bem comprido, na diagonal, com galhinhos e folhas
+	local itemGraveto = criarItemSemente("itemGraveto", "nomeGraveto", Vector3.new(40, 0, -18), function(peca)
+		local tronco = peca("ItemGravetoTronco", Vector3.new(0.85, 13, 0.85), Vector3.new(0, 3.4, 0),
+			Color3.fromRGB(125, 85, 50), Enum.PartType.Cylinder)
+		tronco.CFrame = CFrame.new(tronco.Position) * CFrame.Angles(0, 0, math.rad(52))
+		local galho = peca("ItemGravetoGalho", Vector3.new(0.5, 4.4, 0.5), Vector3.new(2.6, 5.6, 0),
+			Color3.fromRGB(110, 75, 45), Enum.PartType.Cylinder)
+		galho.CFrame = CFrame.new(galho.Position) * CFrame.Angles(0, 0, math.rad(-38))
+		for _, desloc in ipairs({ Vector3.new(4.4, 7.3, 0), Vector3.new(3.2, 6.6, 0.8), Vector3.new(-4.9, 6.9, 0) }) do
+			peca("ItemGravetoFolha", Vector3.new(2.3, 1.1, 1.7), desloc,
+				Color3.fromRGB(85, 195, 100), Enum.PartType.Ball)
+		end
+	end)
+	-- Concha grande com agua do riacho dentro
+	local itemConcha = criarItemSemente("itemConcha", "nomeConcha", Vector3.new(-36, 0, -10), function(peca)
+		local concha = peca("ItemConchaCasca", Vector3.new(6.4, 2.6, 5.2), Vector3.new(0, 2.2, 0),
+			Color3.fromRGB(255, 205, 195), Enum.PartType.Ball)
+		concha.CFrame = CFrame.new(concha.Position) * CFrame.Angles(math.rad(-12), 0, 0)
+		local aguaConcha = peca("ItemConchaAgua", Vector3.new(5, 1.1, 3.9), Vector3.new(0, 3.15, -0.2),
+			Color3.fromRGB(95, 190, 245), Enum.PartType.Ball, 0.15)
+		aguaConcha.Material = Enum.Material.Glass
+		for i = 0, 4 do
+			local a = -0.9 + i * 0.45
+			local gomo = peca("ItemConchaGomo", Vector3.new(0.55, 2.4, 4.4),
+				Vector3.new(math.sin(a) * 2.7, 2.5, math.cos(a) * 0.4 - 0.4),
+				Color3.fromRGB(245, 170, 165))
+			gomo.CFrame = CFrame.new(gomo.Position) * CFrame.Angles(math.rad(-16), a, 0)
+		end
+		peca("ItemConchaPerola", Vector3.new(1.5, 1.5, 1.5), Vector3.new(2.9, 3.6, -1.6),
+			Color3.fromRGB(255, 248, 240), Enum.PartType.Ball)
+	end)
+
+	-- Montinho de terra + buraco no pe da colina (aparece ao cavar)
+	local montinho = parte("MontinhoTerra", Vector3.new(8.5, 3.2, 8.5), Vector3.new(0, 0.7, 31),
+		Color3.fromRGB(140, 95, 60), Enum.PartType.Ball)
+	montinho.CanCollide = false
+	local buraco = parte("BuracoSemente", Vector3.new(0.5, 3.6, 3.6), Vector3.new(0, 2.15, 31),
+		Color3.fromRGB(75, 48, 30), Enum.PartType.Cylinder)
+	buraco.CFrame = CFrame.new(buraco.Position) * CFrame.Angles(0, 0, math.rad(90))
+	buraco.CanCollide = false
+	buraco.Transparency = 1
+	local terraSolta = {}
+	for i = 1, 8 do
+		local a = i / 8 * math.pi * 2
+		local torrao = parte("TerraSolta", Vector3.new(1.5, 1.1, 1.5),
+			Vector3.new(math.cos(a) * 4.6, 0.6, 31 + math.sin(a) * 4.6),
+			Color3.fromRGB(120, 80, 50), Enum.PartType.Ball)
+		torrao.CanCollide = false
+		torrao.Transparency = 1
+		table.insert(terraSolta, torrao)
+	end
+
+	-- Crescimento em etapas: broto -> planta alta com botao -> girassol
+	local function girassol(posicao, escala, pecas)
+		local function peca(nome, tamanho, desloc, cor, forma)
+			local p = parte(nome, tamanho, posicao + desloc, cor)
+			if forma then
+				p.Shape = forma
+			end
+			p.CanCollide = false
+			p.Transparency = 1
+			table.insert(pecas, p)
+			return p
+		end
+		local altura = 13 * escala
+		peca("GirassolCaule", Vector3.new(0.85 * escala, altura, 0.85 * escala),
+			Vector3.new(0, altura / 2, 0), Color3.fromRGB(60, 160, 75), Enum.PartType.Cylinder)
+		for _, lado in ipairs({ -1, 1 }) do
+			local folha = peca("GirassolFolha", Vector3.new(4.6 * escala, 1.7 * escala, 2.6 * escala),
+				Vector3.new(lado * 2.5 * escala, altura * 0.42, 0),
+				Color3.fromRGB(80, 190, 95), Enum.PartType.Ball)
+			folha.CFrame = CFrame.new(folha.Position) * CFrame.Angles(0, 0, math.rad(lado * -24))
+		end
+		local centro = Vector3.new(0, altura + 2.4 * escala, 0)
+		for i = 0, 11 do
+			local a = i / 12 * math.pi * 2
+			local petala = peca("GirassolPetala", Vector3.new(2.1 * escala, 4.6 * escala, 0.55 * escala),
+				centro + Vector3.new(math.cos(a) * 3.6 * escala, math.sin(a) * 3.6 * escala, 0.35),
+				Color3.fromRGB(255, 205, 55), Enum.PartType.Ball)
+			petala.CFrame = CFrame.new(petala.Position) * CFrame.Angles(0, 0, a - math.pi / 2)
+		end
+		peca("GirassolMiolo", Vector3.new(5.6 * escala, 5.6 * escala, 1.7 * escala),
+			centro + Vector3.new(0, 0, -0.3), Color3.fromRGB(120, 78, 42), Enum.PartType.Ball)
+		for _, desloc in ipairs({ { -1.2, 0.9 }, { 1.2, 0.9 }, { 0, -1.1 }, { -1.5, -0.6 }, { 1.5, -0.6 } }) do
+			peca("GirassolSementinha", Vector3.new(0.85 * escala, 1.15 * escala, 0.6 * escala),
+				centro + Vector3.new(desloc[1] * escala, desloc[2] * escala, -1.15 * escala),
+				Color3.fromRGB(80, 52, 32), Enum.PartType.Ball)
+		end
+		return pecas
+	end
+	local brotoPecas = {}
+	do
+		local function peca(nome, tamanho, desloc, cor, forma)
+			local p = parte(nome, tamanho, Vector3.new(0, 2.2, 31) + desloc, cor)
+			if forma then
+				p.Shape = forma
+			end
+			p.CanCollide = false
+			p.Transparency = 1
+			table.insert(brotoPecas, p)
+			return p
+		end
+		peca("BrotoCaule", Vector3.new(0.5, 2.6, 0.5), Vector3.new(0, 1.3, 0),
+			Color3.fromRGB(85, 200, 105), Enum.PartType.Cylinder)
+		for _, lado in ipairs({ -1, 1 }) do
+			local folha = peca("BrotoFolha", Vector3.new(3.1, 1.15, 1.9),
+				Vector3.new(lado * 1.75, 2.9, 0), Color3.fromRGB(105, 220, 120), Enum.PartType.Ball)
+			folha.CFrame = CFrame.new(folha.Position) * CFrame.Angles(0, 0, math.rad(lado * -28))
+		end
+	end
+	local plantaAltaPecas = {}
+	do
+		local function peca(nome, tamanho, desloc, cor, forma)
+			local p = parte(nome, tamanho, Vector3.new(0, 2.2, 31) + desloc, cor)
+			if forma then
+				p.Shape = forma
+			end
+			p.CanCollide = false
+			p.Transparency = 1
+			table.insert(plantaAltaPecas, p)
+			return p
+		end
+		peca("PlantaAltaCaule", Vector3.new(0.75, 9.5, 0.75), Vector3.new(0, 4.75, 0),
+			Color3.fromRGB(65, 170, 80), Enum.PartType.Cylinder)
+		for _, lado in ipairs({ -1, 1 }) do
+			local folha = peca("PlantaAltaFolha", Vector3.new(4.8, 1.7, 2.7),
+				Vector3.new(lado * 2.7, 4.4, 0), Color3.fromRGB(80, 195, 100), Enum.PartType.Ball)
+			folha.CFrame = CFrame.new(folha.Position) * CFrame.Angles(0, 0, math.rad(lado * -24))
+		end
+		-- Botao fechado no topo (petalas juntinhas)
+		peca("PlantaAltaBotao", Vector3.new(3.6, 4.6, 3.6), Vector3.new(0, 11.4, 0),
+			Color3.fromRGB(120, 190, 85), Enum.PartType.Ball)
+		peca("PlantaAltaBotaoPonta", Vector3.new(2.2, 2.6, 2.2), Vector3.new(0, 13.6, 0),
+			Color3.fromRGB(255, 205, 55), Enum.PartType.Ball)
+	end
+	local girassolPecas = girassol(Vector3.new(0, 2.2, 31), 1.35, {})
+	-- Jardim inteiro de girassois na colina (final da historia)
+	local jardimPecas = {}
+	for _, pos in ipairs({
+		{ -26, 36, 0.8 }, { -17, 40, 1 }, { -9, 35, 0.7 }, { 10, 36, 0.85 },
+		{ 18, 41, 1.05 }, { 27, 37, 0.75 }, { -33, 42, 0.9 }, { 34, 43, 0.95 },
+		{ -14, 30, 0.65 }, { 15, 30, 0.7 },
+	}) do
+		girassol(Vector3.new(pos[1], 1.2, pos[2]), pos[3], jardimPecas)
+	end
+	local function mostrarPecas(pecas, mostrar)
+		for _, p in ipairs(pecas) do
+			p.Transparency = mostrar and 0 or 1
+		end
+	end
+
+	-- Estrela da aventura (final)
+	local estrelaSemente = parte("EstrelaSemente", Vector3.new(1, 1, 1), Vector3.new(0, 22, 31),
+		Color3.fromRGB(255, 215, 60))
+	estrelaSemente.CanCollide = false
+	estrelaSemente.Transparency = 1
+	local bbEstrelaSemente = Instance.new("BillboardGui")
+	bbEstrelaSemente.Size = UDim2.new(0, 130, 0, 130)
+	bbEstrelaSemente.AlwaysOnTop = true
+	bbEstrelaSemente.MaxDistance = 80
+	bbEstrelaSemente.Enabled = false
+	bbEstrelaSemente.Parent = estrelaSemente
+	local rotuloEstrelaSemente = Instance.new("TextLabel")
+	rotuloEstrelaSemente.Size = UDim2.fromScale(1, 1)
+	rotuloEstrelaSemente.BackgroundTransparency = 1
+	rotuloEstrelaSemente.Font = Enum.Font.FredokaOne
+	rotuloEstrelaSemente.TextScaled = true
+	rotuloEstrelaSemente.Text = "⭐"
+	rotuloEstrelaSemente.Parent = bbEstrelaSemente
+
+	deslocamentoAtual = Vector3.zero
+	criarPortal(OFFSET_SEMENTE + Vector3.new(-50, 0, -40), Color3.fromRGB(150, 220, 150), "voltar",
+		Vector3.new(0, 3, -104), Vector3.new(0, 0, 1), "boasVindas", 90)
+
+	-- Estado da aventura
+	-- fases: 0 espera, 1 vento/viagem, 2 ponte, 3 graveto, 4 puxar,
+	-- 5 cavar, 6 plantar, 7 concha, 8 regar, 9 crescimento, 10 final
+	local aventuraSemente = {
+		fase = 0,
+		geracao = 0,
+		participantes = {},
+		carregador = nil, -- jogador levando a semente apertadinha
+		ocupado = false,
+	}
+	local function acenderGuia(guia, ativo)
+		for _, peca in ipairs({ guia.disco, guia.anel }) do
+			peca.Material = ativo and Enum.Material.Neon or Enum.Material.SmoothPlastic
+			peca.Transparency = ativo and 0 or 0.6
+		end
+		guia.bb.Enabled = ativo
+		guia.luz.Enabled = ativo
+	end
+	local function atualizarGuiaSemente(t)
+		local f = aventuraSemente.fase
+		acenderGuia(guiaComecar, f == 0)
+		acenderGuia(guiaPonte, f == 2)
+		acenderGuia(guiaMargem, f == 4)
+		acenderGuia(guiaColina, f == 5 or f == 6 or f == 8)
+		for _, guia in ipairs({ guiaComecar, guiaPonte, guiaMargem, guiaColina }) do
+			if guia.luz.Enabled then
+				guia.luz.Brightness = 1.4 + math.sin(t * 3.4) * 0.55
+			end
+		end
+	end
+	-- Posicoes (mundo) da semente e da folha-barquinho
+	local sementeCentro = OFFSET_SEMENTE + Vector3.new(-10.5, 2.6, -13)
+	local sementeAlvo = sementeCentro
+	local folhaCentro = OFFSET_SEMENTE + Vector3.new(-10.5, 0.8, -13)
+	local folhaAlvo = folhaCentro
+	local naAgua = false
+
+	local function hudSemente(jogador, texto)
+		garantirProgresso(jogador).rotulo.Text = texto
+	end
+	local function hudTodosSemente(chave)
+		for jogador in pairs(aventuraSemente.participantes) do
+			hudSemente(jogador, T(jogador, chave))
+		end
+	end
+	local function textoMissaoSemente(jogador)
+		local chaves = {
+			[0] = "sementeMissao", [1] = "sementeFolha", [2] = "sementePonte",
+			[3] = "sementeGravetoMissao", [4] = "sementePuxar", [5] = "sementeCavar",
+			[6] = "sementePlantar", [7] = "sementeConchaMissao", [8] = "sementeRegar",
+			[9] = "sementeCrescendo", [10] = "sementeVitoria",
+		}
+		return T(jogador, chaves[aventuraSemente.fase] or "sementeMissao")
+	end
+	local function gotinhas(posicao, quantidade, cor)
+		local Debris = game:GetService("Debris")
+		for _ = 1, quantidade do
+			local gota = parte("GotinhaSemente", Vector3.new(0.45, 0.7, 0.45),
+				posicao + Vector3.new(math.random(-5, 5), math.random(2, 6), math.random(-5, 5)),
+				cor or Color3.fromRGB(140, 200, 250), Enum.PartType.Ball)
+			gota.Anchored = false
+			gota.CanCollide = false
+			gota.AssemblyLinearVelocity = Vector3.new(0, -5, 0)
+			Debris:AddItem(gota, 2.5)
+		end
+	end
+	local function folhasVoando()
+		local Debris = game:GetService("Debris")
+		local cores = { Color3.fromRGB(120, 215, 120), Color3.fromRGB(250, 205, 90), Color3.fromRGB(160, 230, 140) }
+		for i = 1, 26 do
+			local folha = parte("FolhaVento", Vector3.new(1.3, 0.25, 0.9),
+				OFFSET_SEMENTE + Vector3.new(math.random(-26, 6), math.random(3, 10), math.random(-20, -6)),
+				cores[(i - 1) % #cores + 1], Enum.PartType.Ball)
+			folha.Anchored = false
+			folha.CanCollide = false
+			folha.AssemblyLinearVelocity = Vector3.new(math.random(10, 20), math.random(1, 5), math.random(2, 8))
+			Debris:AddItem(folha, 3.5)
+		end
+	end
+
+	local function resetarSemente()
+		aventuraSemente.geracao += 1
+		aventuraSemente.fase = 0
+		aventuraSemente.carregador = nil
+		aventuraSemente.ocupado = false
+		naAgua = false
+		virarCesta(0)
+		sementeCentro = OFFSET_SEMENTE + Vector3.new(-10.5, 2.6, -13)
+		sementeAlvo = sementeCentro
+		folhaCentro = OFFSET_SEMENTE + Vector3.new(-10.5, 0.8, -13)
+		folhaAlvo = folhaCentro
+		mostrarFolha(false)
+		for _, item in ipairs(itensSemente) do
+			item.coletado = false
+			mostrarItemSemente(item, false)
+		end
+		buraco.Transparency = 1
+		mostrarPecas(terraSolta, false)
+		mostrarPecas(brotoPecas, false)
+		mostrarPecas(plantaAltaPecas, false)
+		mostrarPecas(girassolPecas, false)
+		mostrarPecas(jardimPecas, false)
+		bbEstrelaSemente.Enabled = false
+		estrelaSemente.Transparency = 1
+		trocarTextoColina("cavar")
+	end
+
+	local function finalizarSemente(geracao)
+		aventuraSemente.fase = 9
+		hudTodosSemente("sementeCrescendo")
+		task.spawn(function()
+			-- Manhas passando: broto, planta alta com botao, girassol
+			task.wait(2.2)
+			if geracao ~= aventuraSemente.geracao then return end
+			mostrarPecas(brotoPecas, true)
+			gotinhas(OFFSET_SEMENTE + Vector3.new(0, 6, 31), 18)
+			task.wait(2.6)
+			if geracao ~= aventuraSemente.geracao then return end
+			mostrarPecas(brotoPecas, false)
+			mostrarPecas(plantaAltaPecas, true)
+			task.wait(2.6)
+			if geracao ~= aventuraSemente.geracao then return end
+			mostrarPecas(plantaAltaPecas, false)
+			mostrarPecas(girassolPecas, true)
+			aventuraSemente.fase = 10
+			hudTodosSemente("sementeVitoria")
+			estrelaSemente.Transparency = 0
+			bbEstrelaSemente.Enabled = true
+			for jogador in pairs(aventuraSemente.participantes) do
+				if jogador.Character then
+					comemorar(jogador.Character)
+				end
+				marcarAventuraConcluida(jogador, "semente")
+			end
+			task.wait(2.4)
+			if geracao ~= aventuraSemente.geracao then return end
+			-- Quando o girassol deu sementes: um jardim inteiro!
+			mostrarPecas(jardimPecas, true)
+			hudTodosSemente("sementeFinal")
+			task.delay(11, function()
+				if geracao == aventuraSemente.geracao and aventuraSemente.fase == 10 then
+					resetarSemente()
+					hudTodosSemente("sementeMissao")
+				end
+			end)
+		end)
+	end
+
+	local function iniciarViagem(jogador)
+		aventuraSemente.participantes[jogador] = true
+		if aventuraSemente.fase ~= 0 then
+			hudSemente(jogador, textoMissaoSemente(jogador))
+			return
+		end
+		aventuraSemente.fase = 1
+		print("[Semente] Ato 1 disparado para " .. jogador.Name)
+		aventuraSemente.geracao += 1
+		local geracao = aventuraSemente.geracao
+		hudTodosSemente("sementeVento")
+		task.spawn(function()
+			-- Vento forte: folhas voando, cestinha vira, semente rola
+			folhasVoando()
+			task.wait(0.7)
+			if geracao ~= aventuraSemente.geracao then return end
+			virarCesta(115)
+			sementeAlvo = OFFSET_SEMENTE + Vector3.new(-18, 3.4, -8)
+			task.wait(1.1)
+			if geracao ~= aventuraSemente.geracao then return end
+			-- Pulou dentro do riacho: respingo e pousa na folha-barquinho
+			sementeAlvo = OFFSET_SEMENTE + Vector3.new(-24, 1.7, zRiacho(-24))
+			folhaCentro = OFFSET_SEMENTE + Vector3.new(-24, 0.75, zRiacho(-24))
+			folhaAlvo = folhaCentro
+			task.wait(1)
+			if geracao ~= aventuraSemente.geracao then return end
+			mostrarFolha(true)
+			naAgua = true
+			gotinhas(sementeAlvo, 30)
+			hudTodosSemente("sementeFolha")
+			-- Correnteza leva a folha rio abaixo ate o galho da ponte
+			for _, x in ipairs({ -8, 6, 18, 26.5 }) do
+				folhaAlvo = OFFSET_SEMENTE + Vector3.new(x, 0.75, zRiacho(x) + 1.5)
+				sementeAlvo = folhaAlvo + Vector3.new(0, 1.15, 0)
+				task.wait(2.1)
+				if geracao ~= aventuraSemente.geracao then return end
+			end
+			aventuraSemente.fase = 2
+			hudTodosSemente("sementePonte")
+		end)
+	end
+	guiaComecar.disco.Touched:Connect(function(toque)
+		local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
+		if jogador then
+			iniciarViagem(jogador)
+		end
+	end)
+
+	-- Ato 2a: esticar a pata da ponte... faltou um pouquinho
+	guiaPonte.disco.Touched:Connect(function(toque)
+		local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
+		if not jogador or aventuraSemente.fase ~= 2 or aventuraSemente.ocupado then
+			return
+		end
+		aventuraSemente.participantes[jogador] = true
+		aventuraSemente.ocupado = true
+		local geracao = aventuraSemente.geracao
+		hudTodosSemente("sementeFaltou")
+		task.delay(2.6, function()
+			if geracao ~= aventuraSemente.geracao then return end
+			aventuraSemente.ocupado = false
+			aventuraSemente.fase = 3
+			mostrarItemSemente(itemGraveto, true)
+			itemGraveto.particulas:Emit(28)
+			hudTodosSemente("sementeGravetoMissao")
+		end)
+	end)
+	-- Ato 2b: pegar o graveto comprido
+	for _, peca in ipairs(itemGraveto.pecas) do
+		peca.Touched:Connect(function(toque)
+			local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
+			if not jogador or aventuraSemente.fase ~= 3 or itemGraveto.coletado then
+				return
+			end
+			itemGraveto.coletado = true
+			aventuraSemente.participantes[jogador] = true
+			mostrarItemSemente(itemGraveto, false)
+			aventuraSemente.fase = 4
+			hudTodosSemente("sementePuxar")
+		end)
+	end
+	-- Ato 2c: puxar a folha devagarinho ate a margem
+	guiaMargem.disco.Touched:Connect(function(toque)
+		local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
+		if not jogador or aventuraSemente.fase ~= 4 or aventuraSemente.ocupado then
+			return
+		end
+		aventuraSemente.participantes[jogador] = true
+		aventuraSemente.ocupado = true
+		local geracao = aventuraSemente.geracao
+		folhaAlvo = OFFSET_SEMENTE + Vector3.new(30, 0.75, -1)
+		sementeAlvo = folhaAlvo + Vector3.new(0, 1.15, 0)
+		task.delay(2.4, function()
+			if geracao ~= aventuraSemente.geracao then return end
+			aventuraSemente.ocupado = false
+			naAgua = false
+			mostrarFolha(false)
+			-- Semente apertadinha: passa a acompanhar quem resgatou
+			aventuraSemente.carregador = jogador
+			aventuraSemente.fase = 5
+			hudTodosSemente("sementeResgatada")
+			task.delay(2.8, function()
+				if geracao == aventuraSemente.geracao and aventuraSemente.fase == 5 then
+					hudTodosSemente("sementeCavar")
+				end
+			end)
+		end)
+	end)
+
+	-- Ato 3: colina (cavar -> plantar -> regar, mesmo tapete guia)
+	guiaColina.disco.Touched:Connect(function(toque)
+		local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
+		if not jogador or aventuraSemente.ocupado then
+			return
+		end
+		local f = aventuraSemente.fase
+		if f ~= 5 and f ~= 6 and f ~= 8 then
+			return
+		end
+		aventuraSemente.participantes[jogador] = true
+		aventuraSemente.ocupado = true
+		local geracao = aventuraSemente.geracao
+		if f == 5 then
+			-- Teo cava o buraco: terra voando e buraco aparece
+			gotinhas(OFFSET_SEMENTE + Vector3.new(0, 4, 31), 22, Color3.fromRGB(140, 95, 60))
+			task.delay(1.6, function()
+				if geracao ~= aventuraSemente.geracao then return end
+				buraco.Transparency = 0
+				mostrarPecas(terraSolta, true)
+				aventuraSemente.ocupado = false
+				aventuraSemente.fase = 6
+				trocarTextoColina("plantar")
+				hudTodosSemente("sementePlantar")
+			end)
+		elseif f == 6 then
+			-- Semente no buraco, coberta com terra (some no montinho)
+			aventuraSemente.carregador = nil
+			sementeAlvo = OFFSET_SEMENTE + Vector3.new(0, 2.3, 31)
+			task.delay(1.8, function()
+				if geracao ~= aventuraSemente.geracao then return end
+				sementeAlvo = OFFSET_SEMENTE + Vector3.new(0, 0.9, 31)
+				aventuraSemente.ocupado = false
+				aventuraSemente.fase = 7
+				mostrarItemSemente(itemConcha, true)
+				itemConcha.particulas:Emit(28)
+				hudTodosSemente("sementeConchaMissao")
+			end)
+		else -- f == 8: regar com a concha
+			gotinhas(OFFSET_SEMENTE + Vector3.new(0, 7, 31), 42)
+			task.delay(1.8, function()
+				if geracao ~= aventuraSemente.geracao then return end
+				aventuraSemente.ocupado = false
+				finalizarSemente(geracao)
+			end)
+		end
+	end)
+	-- Pegar a concha com agua
+	for _, peca in ipairs(itemConcha.pecas) do
+		peca.Touched:Connect(function(toque)
+			local jogador = toque.Parent and Players:GetPlayerFromCharacter(toque.Parent)
+			if not jogador or aventuraSemente.fase ~= 7 or itemConcha.coletado then
+				return
+			end
+			itemConcha.coletado = true
+			aventuraSemente.participantes[jogador] = true
+			mostrarItemSemente(itemConcha, false)
+			aventuraSemente.fase = 8
+			trocarTextoColina("regar")
+			hudTodosSemente("sementeRegar")
+		end)
+	end
+
+	-- Animacao: semente/folha seguindo o alvo (balancando na agua),
+	-- semente acompanhando o carregador, guias pulsando, itens flutuando
+	RunService.Heartbeat:Connect(function(dt)
+		local t = os.clock()
+		atualizarGuiaSemente(t)
+		local pulso = 10 + math.sin(t * 3.2) * 0.6
+		guiaComecar.disco.Size = Vector3.new(1, pulso, pulso)
+		-- Semente apertadinha acompanha quem resgatou
+		local carregador = aventuraSemente.carregador
+		if carregador and carregador.Character then
+			local raiz = carregador.Character:FindFirstChild("HumanoidRootPart")
+			if raiz then
+				sementeAlvo = raiz.Position + raiz.CFrame.LookVector * 2.6 + Vector3.new(0, 1.2, 0)
+			end
+		end
+		sementeCentro = sementeCentro:Lerp(sementeAlvo, math.min(1, dt * 1.5))
+		folhaCentro = folhaCentro:Lerp(folhaAlvo, math.min(1, dt * 1.5))
+		local balanco = naAgua and math.sin(t * 2.4) * 0.22 or 0
+		for _, item in ipairs(sementeGrupo) do
+			item.parte.Position = sementeCentro + item.desloc + Vector3.new(0, balanco, 0)
+		end
+		for _, item in ipairs(folhaGrupo) do
+			item.parte.Position = folhaCentro + item.desloc + Vector3.new(0, balanco * 0.8, 0)
+		end
+		-- Itens da vez flutuando
+		for _, item in ipairs(itensSemente) do
+			local daVez = (item == itemGraveto and aventuraSemente.fase == 3)
+				or (item == itemConcha and aventuraSemente.fase == 7)
+			if daVez and not item.coletado then
+				local sobe = math.sin(t * 2.2) * 0.45 + 0.45
+				for _, p in ipairs(item.pecas) do
+					p.Position = item.bases[p] + Vector3.new(0, sobe, 0)
+				end
+			end
+		end
+	end)
+end
+
+print("[Semente] area pronta: riacho, ponte, colina e girassol registrados")
+deslocamentoAtual = Vector3.zero
+
+print("[Mundo da Nina e do Teo] v33 pronto: bilingue PT/EN, hub com 6 portais, placar + trofeu (4 aventuras), Museu + boss, Chaleira, Nuvem e Semente jogaveis; Biblioteca e Baile em breve!")
